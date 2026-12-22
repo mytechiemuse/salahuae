@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Salah — Prayer Times UAE</title>
+<meta name="description" content="Salah — beautiful UAE prayer times for Dubai: live sky, next-prayer countdown, all six prayer times and a Quran verse of the day.">
+<style>
+  :root{
+    --ink:#ffffff; --ink-dim:rgba(255,255,255,.78); --card:rgba(255,255,255,.10);
+    --card-line:rgba(255,255,255,.18); --gold:#f3c969; --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+    background:#0b1026;
+    transition:background 1.2s ease;
+  }
+  /* ---------- living sky ---------- */
+  .sky{position:fixed;inset:0;z-index:-3;transition:opacity 1.2s ease}
+  .sky-night {background:linear-gradient(180deg,#050914 0%,#0b1026 45%,#1b2340 78%,#2a2a4a 100%)}
+  .sky-fajr  {background:linear-gradient(180deg,#1c2340 0%,#4a3a63 42%,#b85c70 72%,#f0a35e 100%)}
+  .sky-day   {background:linear-gradient(180deg,#2f6fb4 0%,#5f9fd8 45%,#a8d0ee 80%,#e8f2d8 100%)}
+  .sky-asr   {background:linear-gradient(180deg,#3a6ea8 0%,#7fa8cf 40%,#e9c98a 78%,#f7b267 100%)}
+  .sky-maghrib{background:linear-gradient(180deg,#2b2350 0%,#7a3b63 38%,#d95d43 68%,#f7a54d 100%)}
+  .orb{position:fixed;z-index:-2;width:92px;height:92px;border-radius:50%;pointer-events:none;
+    left:50%;top:16%;transform:translate(-50%,0);transition:transform 1.2s ease,background 1.2s ease,box-shadow 1.2s ease,opacity 1.2s ease}
+  .orb-sun{background:radial-gradient(circle at 40% 40%,#fff7d6,#ffd94d 62%,#ffb52e);box-shadow:0 0 60px 18px rgba(255,205,80,.45)}
+  /* Moon kept deliberately faint: it sits behind the content (z-index:-2) and must never distract from or wash out text/cards */
+  .orb-moon{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.30}
+  .orb-low{background:radial-gradient(circle at 40% 40%,#ffe9c4,#ff9d45 65%,#ff7b39);box-shadow:0 0 70px 22px rgba(255,140,60,.5)}
+  .stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+  .stars i{position:absolute;background:#fff;border-radius:50%}
+  .stars-on{opacity:.9}
+  .skyline{position:fixed;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;line-height:0}
+  .skyline svg{width:100%;height:120px;display:block}
+  /* ---------- layout ---------- */
+  .wrap{max-width:560px;margin:0 auto;padding:22px 16px 150px}
+  header{text-align:center;padding:8px 4px 2px}
+  .brand{font-size:1.05rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .brand-ar{font-size:1.5rem;line-height:1.25;color:#fff;font-weight:700;margin-top:3px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .tagline{margin-top:4px;color:var(--ink-dim);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  h1{font-size:2rem;font-weight:800;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+  .dates{margin-top:8px;color:var(--ink-dim);font-size:.95rem;line-height:1.5}
+  .dates .hijri{color:#fff;font-weight:600}
+  .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:7px 12px;font-size:.85rem;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .topbar .tclock{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.08rem}
+  .topbar .tsec{font-size:.6em;font-weight:600;color:var(--ink-dim);margin-left:1px}
+  .topbar .tdate{color:var(--ink-dim);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .tleft{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+  .topbar .tday{font-size:.72rem;color:var(--ink-dim);white-space:nowrap}
+  .hero-reset{margin-top:14px;min-height:48px;padding:10px 20px;border-radius:99px;border:1px solid var(--gold);
+    background:rgba(243,201,105,.16);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;visibility:hidden}
+  .hero-reset.show{visibility:visible}
+  .row{cursor:pointer}
+  .row.viewing{border-color:var(--gold);background:rgba(243,201,105,.22);box-shadow:inset 0 0 0 1px rgba(243,201,105,.55)}
+  .hero{
+    margin-top:20px;background:var(--card);border:1px solid var(--card-line);cursor:pointer;
+    border-radius:var(--radius);padding:22px 18px;text-align:center;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .hero .label{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim)}
+  .hero .next-name{font-size:2.1rem;font-weight:800;margin-top:6px}
+  .hero .next-name .ar{color:var(--gold);font-weight:700}
+  /* hero emphasis: the prayer's TIME is the big figure; the countdown is secondary */
+  .hero .next-time{font-size:2.9rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .countdown{margin-top:10px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:center;gap:10px}
+  .countdown span{font-size:1.35rem;font-weight:700;letter-spacing:.04em}
+  .countdown small{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+  .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:16px;overflow:hidden}
+  .progress b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);border-radius:99px}
+  .list{margin-top:18px;display:grid;gap:10px;touch-action:pan-y}
+  .row{
+    display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;
+    background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:background .35s ease,border-color .35s ease;
+  }
+  .row .ic{font-size:1.35rem;width:34px;text-align:center;flex:none}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{font-size:1.08rem;display:block}
+  .row .nm span{color:var(--ink-dim);font-size:.92rem}
+  .row .tm{font-size:1.22rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+  .row .tm small{display:block;font-size:.68rem;letter-spacing:.14em;color:var(--ink-dim);font-weight:600}
+  .row.now{border-color:var(--gold);background:rgba(243,201,105,.14)}
+  .row.passed{opacity:.55}
+  .badge{font-size:.62rem;font-weight:800;letter-spacing:.12em;background:var(--gold);color:#3a2a00;
+    border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
+  .badge-view{background:#fff;color:#22304f}
+  .hint{margin-top:10px;text-align:center;color:var(--ink-dim);font-size:.8rem;letter-spacing:.02em}
+  .verse{
+    margin-top:18px;background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);
+    padding:22px 18px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .verse .label{font-size:.75rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .verse .ar{font-size:1.55rem;line-height:2.1;margin-top:12px;direction:rtl;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .verse .en{margin-top:12px;font-size:1.02rem;line-height:1.65;color:#fff;font-style:italic}
+  .verse .ref{margin-top:12px;color:var(--ink-dim);font-size:.88rem}
+  /* ---------- qibla dial ---------- */
+  .dial{position:relative;width:180px;height:180px;margin:16px auto 6px;border-radius:50%;
+    border:1px solid var(--card-line);background:rgba(255,255,255,.05)}
+  .dial-rot{position:absolute;inset:0;transition:transform .9s ease}
+  .qrim{position:absolute;left:50%;top:8px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--gold)}
+  .qline{position:absolute;left:50%;top:56px;width:3px;height:34px;margin-left:-1.5px;border-radius:2px;
+    background:linear-gradient(180deg,var(--gold),rgba(243,201,105,.20))}
+  .qdot{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold)}
+  .dl{position:absolute;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink-dim)}
+  .dl-n{top:7px;left:50%;transform:translateX(-50%)}
+  .dl-s{bottom:7px;left:50%;transform:translateX(-50%)}
+  .dl-e{right:9px;top:50%;transform:translateY(-50%)}
+  .dl-w{left:9px;top:50%;transform:translateY(-50%)}
+  .qdeg{font-size:2rem;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
+  .qname{color:var(--ink-dim);margin-top:2px;font-size:.98rem}
+  /* ---------- islamic dates ---------- */
+  .occ{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+  .occ:last-of-type{border-bottom:none}
+  .occ .on{flex:1;min-width:0}
+  .occ .on b{font-size:1rem;display:block}
+  .occ .on span{color:var(--ink-dim);font-size:.85rem}
+  .occ .od{flex:none;color:var(--gold);font-weight:700;font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}
+  footer{margin-top:20px;text-align:center;color:var(--ink-dim);font-size:.8rem;line-height:1.7;padding:0 8px}
+  footer .copyright{font-size:.72rem;opacity:.7}
+  .refresh{
+    margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 26px;border-radius:99px;border:1px solid var(--card-line);
+    background:rgba(255,255,255,.14);color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;min-width:200px;
+  }
+  .city-picker{margin:16px auto 0;max-width:340px;text-align:center}
+  .city-picker label{display:block;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);font-weight:700;margin-bottom:8px}
+  .city-picker select{
+    width:100%;min-height:40px;padding:7px 32px 7px 13px;border-radius:99px;cursor:pointer;
+    border:1px solid var(--card-line);background:rgba(10,14,32,.55);color:#fff;
+    font-size:.9rem;font-weight:700;text-align:center;font-family:inherit;
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f3c969' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .city-picker select option{color:#111;background:#fff}
+  .wsearch{display:flex;gap:8px}
+  .wsearch input{flex:1;min-width:0;min-height:46px;padding:10px 14px;border-radius:99px;
+    border:1px solid var(--card-line);background:rgba(10,14,32,.55);color:#fff;
+    font-size:.95rem;font-family:inherit;outline:none;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .wsearch input::placeholder{color:rgba(255,255,255,.45)}
+  .wsearch button{flex:none;min-height:46px;padding:10px 18px;border-radius:99px;border:1px solid var(--gold);
+    background:rgba(243,201,105,.16);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .wres{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:48px;margin-top:8px;
+    padding:9px 14px;border-radius:14px;border:1px solid var(--card-line);background:var(--card);color:#fff;
+    font-family:inherit;cursor:pointer;text-align:left;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .wres b{font-size:.98rem}
+  .wres span{color:var(--ink-dim);font-size:.82rem}
+  .city-status{min-height:1.25em;margin-top:8px;font-size:.85rem;color:var(--ink-dim)}
+  .tabs{display:flex;gap:8px;margin:2px 0 4px}
+  .tabs button{
+    flex:1;min-height:40px;padding:6px 8px;border-radius:99px;border:1px solid var(--card-line);
+    background:var(--card);color:#fff;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .tabs button.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+  /* ---------- monthly timetable ---------- */
+  .mnav{display:flex;align-items:center;gap:10px;margin-top:18px}
+  .mnav button{flex:none;width:48px;min-height:48px;border-radius:99px;border:1px solid var(--card-line);
+    background:var(--card);color:#fff;font-size:1.3rem;font-weight:700;cursor:pointer;font-family:inherit;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .mnav .mtitle{flex:1;text-align:center;min-width:0}
+  .mnav .mtitle b{font-size:1.15rem;display:block}
+  .mnav .mtitle span{color:var(--gold);font-size:.85rem;font-weight:600}
+  /* the table area scrolls on its own (both ways if ever needed) — the page never does */
+  .mtable-scroll{margin-top:14px;max-height:68vh;overflow:auto;border:1px solid var(--card-line);
+    border-radius:var(--radius);background:var(--card);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .mtable{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  .mtable th,.mtable td{padding:7px 5px;text-align:right;font-size:.8rem;white-space:nowrap}
+  .mtable th:first-child,.mtable td:first-child{text-align:left;padding-left:10px}
+  .mtable th:last-child,.mtable td:last-child{padding-right:10px}
+  .mtable thead th{position:sticky;top:0;z-index:2;background:rgba(10,14,32,.94);color:var(--gold);
+    font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--card-line)}
+  .mtable tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+  .mtable td .dw{color:var(--ink-dim);font-size:.72rem}
+  .mtable tbody tr{cursor:pointer}
+  .mtable tr.sel td{background:rgba(243,201,105,.18);font-weight:700}
+  .mtable tr.sel td:first-child{color:var(--gold)}
+  .dates .greg{color:#fff;font-weight:600}
+  .wlocal{margin-top:6px;color:var(--ink-dim);font-size:.95rem;font-variant-numeric:tabular-nums}
+  .wlocal b{color:#fff}
+  @media (min-width:520px){ .hero .next-time{font-size:3.4rem} h1{font-size:2.3rem} }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<div class="sky sky-night" id="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="orb orb-moon" id="orb"></div>
+<div class="skyline" aria-hidden="true">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,86 L60,86 L60,70 L96,70 L96,86 L150,86 L150,58 L168,58 L168,44 L176,30 L184,44 L184,58 L202,58 L202,86 L268,86 L268,66 L330,66 L330,86 L392,86 L392,50 L404,50 L404,34 L420,18 L436,34 L436,50 L448,50 L448,86 L520,86 L520,62 L560,62 L560,40 L574,40 L574,22 L582,8 L590,22 L590,40 L604,40 L604,62 L644,62 L644,86 L716,86 L716,56 L734,56 L734,86 L800,86 L800,68 L862,68 L862,86 L928,86 L928,46 L940,46 L940,28 L956,12 L972,28 L972,46 L984,46 L984,86 L1050,86 L1050,64 L1112,64 L1112,86 L1180,86 L1180,54 L1196,54 L1196,38 L1204,24 L1212,38 L1212,54 L1228,54 L1228,86 L1300,86 L1300,72 L1360,72 L1360,86 L1440,86 L1440,120 Z"/>
+  </svg>
+</div>
+
+<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span></div>
+<div class="wrap">
+  <header id="uaeHead">
+    <div class="brand">Salah</div>
+    <div class="brand-ar">صلاة</div>
+    <div class="tagline">Prayer Times · UAE</div>
+    <h1 id="cityName">Dubai</h1>
+    <div class="dates">
+      <div class="hijri" id="hijriDate">12 Rajab 1448 AH</div>
+    </div>
+  </header>
+  <header id="worldHead" hidden>
+    <div class="tagline">Prayer Times · World</div>
+    <h1 id="wCityName">Chennai</h1>
+    <div class="dates">
+      <div class="hijri" id="wHijri"></div>
+      <div class="wlocal" id="wLocal"></div>
+    </div>
+  </header>
+  <header id="monthHead" hidden>
+    <div class="tagline">Monthly Timetable</div>
+    <h1 id="mCityName">Dubai</h1>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Region">
+    <button type="button" id="tabUae" class="on">UAE</button>
+    <button type="button" id="tabWorld">World</button>
+    <button type="button" id="tabMonthly">Monthly</button>
+  </div>
+  <div class="city-picker" id="cityPickerTop">
+    <label for="citySel">Choose your city</label>
+    <select id="citySel">
+      <option value="Dubai" selected>Dubai</option>
+      <option value="Abu Dhabi">Abu Dhabi</option>
+      <option value="Sharjah">Sharjah</option>
+      <option value="Ajman">Ajman</option>
+      <option value="Ras Al Khaimah">Ras Al Khaimah</option>
+      <option value="Fujairah">Fujairah</option>
+      <option value="Umm Al Quwain">Umm Al Quwain</option>
+    </select>
+    <div class="city-status" id="cityStatus"></div>
+  </div>
+  <div id="uaeView">
+  <section class="hero" id="heroCard" aria-live="polite" tabindex="0" title="Tap for the next prayer">
+    <div class="label" id="heroLabel">Next prayer</div>
+    <div class="next-name"><span id="nextName">Isha</span> <span class="ar" id="nextAr">العشاء</span></div>
+    <div class="next-time" id="nextTime">6:56 PM</div>
+    <div class="countdown"><small>remaining</small><span id="cd">--:--:--</span></div>
+    <div class="progress"><b id="prog"></b></div>
+    <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
+  </section>
+  <div class="hint">Tap a prayer to view it · tap again for the next</div>
+
+  <section class="list" id="list"></section>
+
+  <section class="verse">
+    <div class="label">Qibla Direction</div>
+    <div class="dial" aria-hidden="true"><div class="dial-rot" id="qRot"><div class="qrim"></div><div class="qline"></div></div><div class="qdot"></div><span class="dl dl-n">N</span><span class="dl dl-e">E</span><span class="dl dl-s">S</span><span class="dl dl-w">W</span></div>
+    <div class="qdeg" id="qDeg">—</div>
+    <div class="qname" id="qName">—</div>
+    <div class="ref">Direction from this city — use your phone's compass to face it.</div>
+  </section>
+
+  <section class="verse">
+    <div class="label">Verse of the Day</div>
+    <div class="ar" id="verseAr">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
+    <div class="en" id="verseEn">&ldquo;Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.&rdquo;</div>
+    <div class="ref" id="verseRef">Quran 13:28 · Surah Ar-Ra'd (The Thunder) · Translation: Saheeh International</div>
+  </section>
+
+  <section class="verse" id="occCard" hidden>
+    <div class="label">Islamic Dates</div>
+    <div id="occList"></div>
+    <div class="ref">Dates follow the calculated calendar and can shift by a day with moon sighting — follow official UAE announcements.</div>
+  </section>
+
+  <button class="refresh" id="refreshBtn" type="button">↻ Refresh times</button>
+
+  <footer>
+    <span class="copyright">© Salahuae. All rights reserved.</span>
+  </footer>
+  </div><!-- /uaeView -->
+
+  <div id="worldView" hidden>
+    <div class="city-picker">
+      <label for="wSearch">Search a city</label>
+      <div class="wsearch">
+        <input id="wSearch" type="search" placeholder="Search any city in the world…" autocomplete="off">
+        <button type="button" id="wSearchBtn">Search</button>
+      </div>
+      <div id="wResults"></div>
+      <div class="city-status" id="wSearchStatus"></div>
+    </div>
+    <div class="city-picker">
+      <label for="wCountrySel">Country</label>
+      <select id="wCountrySel"></select>
+    </div>
+    <div class="city-picker">
+      <label for="wCitySel">City</label>
+      <select id="wCitySel"></select>
+      <div class="city-status" id="wStatus"></div>
+    </div>
+    <section class="list" id="wlist"></section>
+    <section class="verse">
+      <div class="label">Qibla Direction</div>
+      <div class="dial" aria-hidden="true"><div class="dial-rot" id="wqRot"><div class="qrim"></div><div class="qline"></div></div><div class="qdot"></div><span class="dl dl-n">N</span><span class="dl dl-e">E</span><span class="dl dl-s">S</span><span class="dl dl-w">W</span></div>
+      <div class="qdeg" id="wqDeg">—</div>
+      <div class="qname" id="wqName">—</div>
+      <div class="ref">Direction from this city — use your phone's compass to face it.</div>
+    </section>
+    <footer>
+      <span class="copyright">© Salahuae. All rights reserved.</span>
+    </footer>
+  </div><!-- /worldView -->
+
+  <div id="monthView" hidden>
+    <div class="mnav">
+      <button type="button" id="mPrev" aria-label="Previous month">‹</button>
+      <div class="mtitle"><b id="mTitle">—</b><span id="mHijri"></span></div>
+      <button type="button" id="mNext" aria-label="Next month">›</button>
+    </div>
+    <div class="city-status" id="mStatus"></div>
+    <div class="mtable-scroll">
+      <table class="mtable" aria-label="Monthly prayer timetable">
+        <thead><tr><th>Date</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead>
+        <tbody id="mBody"></tbody>
+      </table>
+    </div>
+    <footer>
+      <span class="copyright">© Salahuae. All rights reserved.</span>
+    </footer>
+  </div><!-- /monthView -->
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* Fallback snapshot: Aladhan API, Dubai, method 16, fetched 21 Dec 2026.
+     The page re-fetches live for the visitor's actual date on load. */
+  var FALLBACK = {
+    timings:{Fajr:"05:37",Sunrise:"07:00",Dhuhr:"12:20",Asr:"15:14",Maghrib:"17:37",Isha:"18:56"},
+    greg:"Monday, 21 December 2026",
+    hijri:"12 Rajab 1448 AH"
+  };
+  var PRAYERS = [
+    {key:"Fajr",   en:"Fajr",    ar:"الفجر",   icon:"🌄"},
+    {key:"Sunrise",en:"Sunrise", ar:"الشروق",  icon:"🌅"},
+    {key:"Dhuhr",  en:"Dhuhr",   ar:"الظهر",   icon:"☀️"},
+    {key:"Asr",    en:"Asr",     ar:"العصر",   icon:"🌤️"},
+    {key:"Maghrib",en:"Maghrib", ar:"المغرب",  icon:"🌇"},
+    {key:"Isha",   en:"Isha",    ar:"العشاء",  icon:"🌙"}
+  ];
+  var state = {timings:FALLBACK.timings, dates:[], nextIdx:0, prevTime:null, nextTime:null, city:"Dubai", tomorrowFajr:null, viewIdx:null, tomorrowDates:null, greg:"", todayData:null, tab:"uae", hijriObj:{day:12, month:7, year:1448}};
+  /* UAE emirate capitals. Timings always come live from the Aladhan API for the
+     selected city (timingsByCity, method 16 = UAE). The lat/lon pairs are only a
+     fallback if the API cannot resolve a city name — never hand-entered offsets. */
+  var CITIES = [
+    {name:"Dubai",          lat:25.2048, lon:55.2708},
+    {name:"Abu Dhabi",      lat:24.4539, lon:54.3773},
+    {name:"Sharjah",        lat:25.3463, lon:55.4209},
+    {name:"Ajman",          lat:25.4052, lon:55.5136},
+    {name:"Ras Al Khaimah", lat:25.8007, lon:55.9762},
+    {name:"Fujairah",       lat:25.1164, lon:56.3418},
+    {name:"Umm Al Quwain",  lat:25.5647, lon:55.5556}
+  ];
+  function cityObj(name){
+    for(var i=0;i<CITIES.length;i++){ if(CITIES[i].name===name) return CITIES[i]; }
+    return CITIES[0];
+  }
+  /* Qibla bearing: great-circle initial bearing from a city to the Kaaba
+     (21.4225°N, 39.8262°E), computed locally — deterministic, no API needed.
+     Sanity-checked: Dubai comes out at 258°. */
+  var KAABA={lat:21.4225, lon:39.8262};
+  function qiblaBearing(lat, lon){
+    var la1=lat*Math.PI/180, la2=KAABA.lat*Math.PI/180;
+    var dl=(KAABA.lon-lon)*Math.PI/180;
+    var y=Math.sin(dl);
+    var x=Math.cos(la1)*Math.tan(la2)-Math.sin(la1)*Math.cos(dl);
+    return (Math.atan2(y,x)*180/Math.PI+360)%360;
+  }
+  function setQibla(rotId, degId, nameId, lat, lon, cityName){
+    var b=qiblaBearing(lat, lon);
+    var rot=$(rotId); if(rot) rot.style.transform="rotate("+b.toFixed(1)+"deg)";
+    setText($(degId), Math.round(b)+"°");
+    setText($(nameId), cityName);
+  }
+  function cityUrl(dd, c){
+    return "https://api.aladhan.com/v1/timingsByCity/"+dd+"?city="+encodeURIComponent(c.name)+"&country=United%20Arab%20Emirates&method=16";
+  }
+  function coordUrl(dd, c){
+    return "https://api.aladhan.com/v1/timings/"+dd+"?latitude="+c.lat+"&longitude="+c.lon+"&method=16";
+  }
+  function fetchTimings(dd, c){
+    function ok(j){ if(j && j.data && j.data.timings) return j.data; throw new Error("no timings"); }
+    return fetch(cityUrl(dd, c)).then(function(r){return r.json();}).then(ok)
+      .catch(function(){ return fetch(coordUrl(dd, c)).then(function(r){return r.json();}).then(ok); });
+  }
+  function dateStr(d){ return pad(d.getDate())+"-"+pad(d.getMonth()+1)+"-"+d.getFullYear(); }
+
+  function $(id){return document.getElementById(id);}
+  function parseT(s, base){
+    var p=s.split(":"); var d=new Date(base); d.setHours(+p[0],+p[1],0,0); return d;
+  }
+  function fmt12(d){
+    var h=d.getHours(), m=d.getMinutes(), ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
+    return h+":"+(m<10?"0":"")+m+" "+ap;
+  }
+  function pad(n){return (n<10?"0":"")+n;}
+  /* Guarded DOM writes: assigning textContent / className / style forces style
+     recalculation and repaint even when the value is identical. With backdrop-filter
+     cards layered over the fixed sky/orb/stars, those redundant writes are exactly
+     what flashes on a phone GPU — so every recurring write below only happens when
+     the value has actually changed. */
+  function setText(el, val){ if(el && el.textContent!==val) el.textContent=val; }
+  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1;
+  function fmtClockMain(d){
+    var h=d.getHours(); h=h%12; if(h===0)h=12;
+    return h+":"+pad(d.getMinutes());
+  }
+  function fmtClockSec(d){
+    var ap=d.getHours()>=12?"PM":"AM";
+    return ":"+pad(d.getSeconds())+" "+ap;
+  }
+  function fmtTopDate(d){
+    var mos=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return d.getDate()+" "+mos[d.getMonth()]+" "+d.getFullYear();
+  }
+  function fmtTopDay(d){
+    var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    return days[d.getDay()];
+  }
+
+  function buildList(){
+    var html="";
+    PRAYERS.forEach(function(p,i){
+      html+='<div class="row" id="row-'+p.key+'" role="button" tabindex="0" data-idx="'+i+'" aria-label="Count down to '+p.en+'">'+
+        '<div class="ic">'+p.icon+'</div>'+
+        '<div class="nm"><b>'+p.en+'<span class="badge" id="badge-'+p.key+'" style="display:none">Next</span><span class="badge badge-view" id="vbadge-'+p.key+'" style="display:none">Viewing</span></b><span>'+p.ar+'</span></div>'+
+        '<div class="tm"><span id="tm-'+p.key+'">--:--</span></div></div>';
+    });
+    $("list").innerHTML=html;
+    var rows=$("list").querySelectorAll(".row");
+    for(var r=0;r<rows.length;r++){
+      (function(el){
+        function pick(){
+          var i=+el.getAttribute("data-idx");
+          if(state.viewIdx===i){
+            /* tapping the selected prayer again steps to the NEXT one in the
+               day order; stepping past Isha returns to automatic mode */
+            state.viewIdx = (i>=PRAYERS.length-1) ? null : i+1;
+          } else { state.viewIdx=i; }
+          tick();
+        }
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+      })(rows[r]);
+    }
+  }
+
+  /* Stepping: advance the pin to the next prayer in the day order. From the
+     last prayer (Isha) it wraps back to automatic next-prayer mode; from
+     automatic mode it steps on from the prayer the hero is displaying. */
+  function advance(){
+    var cur = (state.viewIdx!==null && state.viewIdx!==undefined) ? state.viewIdx : state.nextIdx;
+    state.viewIdx = (cur>=PRAYERS.length-1) ? null : cur+1;
+    tick();
+  }
+
+  function phaseFor(idx, now, dates){
+    /* idx = index of next prayer; the current period is the one before it */
+    var period = (idx===0) ? 5 : idx-1; /* before Fajr => Isha period (night) */
+    switch(period){
+      case 0: return {sky:"sky-fajr",   orb:"orb-sun",  orbT:"translate(-50%,26vh)", stars:false}; /* Fajr->Sunrise dawn */
+      case 1: return {sky:"sky-day",    orb:"orb-sun",  orbT:"translate(-50%,0)",    stars:false}; /* morning */
+      case 2: return {sky:"sky-day",    orb:"orb-sun",  orbT:"translate(-50%,-4vh)", stars:false}; /* afternoon to Asr */
+      case 3: return {sky:"sky-asr",    orb:"orb-low",  orbT:"translate(-50%,18vh)", stars:false}; /* Asr->Maghrib golden */
+      case 4: return {sky:"sky-maghrib",orb:"orb-low",  orbT:"translate(-50%,34vh)", stars:false}; /* sunset */
+      default:return {sky:"sky-night",  orb:"orb-moon", orbT:"translate(-50%,0)",    stars:true }; /* night */
+    }
+  }
+
+  function tick(){
+    var now=new Date();
+    setText($("topClock"), fmtClockMain(now));
+    setText($("topClockSec"), fmtClockSec(now));
+    setText($("topDate"), fmtTopDate(now));
+    setText($("topDay"), fmtTopDay(now));
+    if(state.tab==="world") updateWorldClock();
+    if(!state.dates.length) return;
+    var idx=-1, i;
+    for(i=0;i<state.dates.length;i++){ if(now < state.dates[i]){ idx=i; break; } }
+    var autoNextTime, autoNextIdx, autoPrevTime, autoTomorrow=false;
+    if(idx===-1){
+      autoNextIdx=0; autoTomorrow=true;
+      if(state.tomorrowDates){ autoNextTime=state.tomorrowDates[0]; }
+      else if(state.tomorrowFajr){ autoNextTime=state.tomorrowFajr; }
+      else { autoNextTime=new Date(state.dates[0]); autoNextTime.setDate(autoNextTime.getDate()+1); }
+      autoPrevTime=state.dates[5];
+      fetchTomorrow();
+    } else { autoNextIdx=idx; autoNextTime=state.dates[idx]; autoPrevTime = idx===0 ? null : state.dates[idx-1]; }
+    state.nextIdx=autoNextIdx;
+    /* target: pinned prayer if one is selected, else the automatic next prayer.
+       The list always shows today; a pinned prayer that has already passed
+       counts to tomorrow's occurrence of it (internal fetch only). */
+    var targetIdx=autoNextIdx, targetTime=autoNextTime, prevTime=autoPrevTime, isTomorrow=autoTomorrow, viewing=false;
+    if(state.viewIdx!==null && state.viewIdx!==undefined){
+      var vi=state.viewIdx;
+      viewing=true; targetIdx=vi;
+      var todayT=state.dates[vi];
+      if(now < todayT){ targetTime=todayT; isTomorrow=false; prevTime = vi===0 ? null : state.dates[vi-1]; }
+      else {
+        isTomorrow=true;
+        if(state.tomorrowDates){ targetTime=state.tomorrowDates[vi]; }
+        else { targetTime=new Date(todayT); targetTime.setDate(targetTime.getDate()+1); }
+        prevTime=todayT;
+        fetchTomorrow();
+      }
+    }
+    var p=PRAYERS[targetIdx];
+    setText($("nextName"), p.en); setText($("nextAr"), p.ar);
+    setText($("nextTime"), fmt12(targetTime));
+    if(viewing){ setText($("heroLabel"), isTomorrow ? ("Tomorrow · "+p.en) : ("Counting to "+p.en)); }
+    else { setText($("heroLabel"), autoTomorrow ? "First prayer tomorrow" : "Next prayer"); }
+    var rb=$("resetBtn"); if(rb) rb.classList.toggle("show", viewing);
+    var diff=Math.max(0, targetTime-now);
+    var h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+    setText($("cd"), pad(h)+":"+pad(m)+":"+pad(s));
+    var progW=0;
+    if(prevTime){ var span=targetTime-prevTime; progW=Math.round(Math.min(100,Math.max(0,(now-prevTime)/span*100))*10)/10; }
+    if(progW!==lastProgW){ lastProgW=progW; $("prog").style.width=progW+"%"; }
+    /* the list always shows today: badge the real next prayer while it is
+       still ahead today; after Isha the next prayer is tomorrow's Fajr,
+       which is not in today's list, so nothing is badged */
+    var nextHere = !autoTomorrow;
+    PRAYERS.forEach(function(pp,i){
+      var row=$("row-"+pp.key); if(!row) return;
+      row.classList.toggle("now", nextHere && i===autoNextIdx);
+      row.classList.toggle("viewing", viewing && i===targetIdx);
+      row.classList.toggle("passed", state.dates[i] && now>=state.dates[i]);
+      var b=$("badge-"+pp.key);
+      if(b){ var bw=(nextHere && i===autoNextIdx)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
+      var vb=$("vbadge-"+pp.key);
+      if(vb){ var vw=(viewing && i===targetIdx)?"inline-block":"none"; if(vb.style.display!==vw) vb.style.display=vw; }
+    });
+    /* The sky follows the real live period only, and the fixed sky/orb/stars
+       layers are re-applied ONLY when the phase actually changes, so an
+       ordinary second never repaints them. */
+    var ph=phaseFor(autoNextIdx, now, state.dates);
+    var skyCls="sky "+ph.sky;
+    if(skyCls!==lastSkyCls){ lastSkyCls=skyCls; $("sky").className=skyCls; }
+    var orbCls="orb "+ph.orb;
+    if(orbCls!==lastOrbCls || ph.orbT!==lastOrbT){
+      lastOrbCls=orbCls; lastOrbT=ph.orbT;
+      var orb=$("orb"); orb.className=orbCls; orb.style.transform=ph.orbT;
+    }
+    var starsCls="stars"+(ph.stars?" stars-on":"");
+    if(starsCls!==lastStarsCls){ lastStarsCls=starsCls; $("stars").className=starsCls; }
+  }
+
+  var tomorrowLoading=false;
+  function fetchTomorrow(){
+    if(tomorrowLoading || state.tomorrowFajr) return; tomorrowLoading=true;
+    var c=cityObj(state.city);
+    var t=new Date(); t.setDate(t.getDate()+1);
+    fetchTimings(dateStr(t), c)
+      .then(function(data){
+        var base=new Date(); base.setDate(base.getDate()+1);
+        state.tomorrowDates=PRAYERS.map(function(pp){ return parseT(data.timings[pp.key], base); });
+        state.tomorrowFajr=state.tomorrowDates[0]; /* real tomorrow Fajr for the selected city */
+        tick();
+      })
+      .catch(function(){ tomorrowLoading=false; });
+  }
+
+  function applyData(timings, greg, hijri){
+    state.timings=timings;
+    state.todayData={timings:timings, greg:greg||"", hijri:hijri||""};
+    var base=new Date();
+    state.dates=PRAYERS.map(function(p){ return parseT(timings[p.key], base); });
+    paintToday();
+    tick();
+  }
+
+  /* Paint the prayer list + header dates. The main view always shows today —
+     there is no day switching (the full month lives in the Monthly tab). */
+  function paintToday(){
+    var data = state.todayData;
+    if(!data) return;
+    var base=new Date();
+    PRAYERS.forEach(function(p){
+      setText($("tm-"+p.key), fmt12(parseT(data.timings[p.key], base)));
+    });
+    if(data.hijri) setText($("hijriDate"), data.hijri);
+  }
+
+  function setCityUI(name){
+    $("cityName").textContent=name;
+    var qc=cityObj(name);
+    setQibla("qRot","qDeg","qName", qc.lat, qc.lon, name);
+    document.title="Salah — Prayer Times · "+name;
+    var sel=$("citySel"); if(sel) sel.value=name;
+  }
+
+  function loadCity(name){
+    var c=cityObj(name);
+    var prev=state.city;
+    var prevTomorrow={fajr:state.tomorrowFajr, dates:state.tomorrowDates};
+    state.city=c.name;
+    state.tomorrowFajr=null; state.tomorrowDates=null; state.viewIdx=null; tomorrowLoading=false;
+    setCityUI(c.name);
+    $("cityStatus").textContent="Loading times for "+c.name+"…";
+    fetchTimings(dateStr(new Date()), c)
+      .then(function(data){
+        var d=data.date;
+        var greg=d.gregorian.weekday.en+", "+d.gregorian.day+" "+d.gregorian.month.en+" "+d.gregorian.year;
+        var hijri=d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH";
+        state.hijriObj={day:+d.hijri.day, month:d.hijri.month.number, year:+d.hijri.year};
+        applyData(data.timings, greg, hijri);
+        loadOccasions();
+        $("cityStatus").textContent="";
+        try{ localStorage.setItem("pt-city", c.name); }catch(e){}
+      })
+      .catch(function(){
+        if(c.name==="Dubai"){
+          /* fall back to the baked Dubai snapshot so header and timings always match */
+          applyData(FALLBACK.timings);
+          $("cityStatus").textContent="Showing saved times for Dubai";
+        } else {
+          /* never show one city's timings under another city's name — revert to the
+             previous city, whose timings (and tomorrow cache) are still valid */
+          state.city=prev;
+          state.tomorrowFajr=prevTomorrow.fajr; state.tomorrowDates=prevTomorrow.dates;
+          tomorrowLoading=false;
+          setCityUI(prev);
+          $("cityStatus").textContent="Couldn't load "+c.name+" — showing "+prev;
+          paintToday();
+        }
+      });
+  }
+
+  /* Verse of the day: rotate a small curated list by day-of-year, fetch from alquran.cloud */
+  var VERSES=[ "2:152","2:255","2:286","3:160","13:28","14:7","40:60","55:13","65:3","94:6" ];
+  function loadVerse(){
+    var now=new Date();
+    var start=new Date(now.getFullYear(),0,0);
+    var doy=Math.floor((now-start)/86400000);
+    var ref=VERSES[doy % VERSES.length];
+    fetch("https://api.alquran.cloud/v1/ayah/"+ref+"/editions/quran-uthmani,en.sahih")
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.data&&j.data.length===2){
+          var ar=j.data[0], en=j.data[1];
+          $("verseAr").textContent=ar.text;
+          $("verseEn").textContent="\u201C"+en.text.replace(/\\+$/,"")+"\u201D";
+          $("verseRef").textContent="Quran "+ar.surah.number+":"+ar.numberInSurah+" · Surah "+ar.surah.englishName+" ("+ar.surah.englishNameTranslation+") · Translation: Saheeh International";
+        }
+      }).catch(function(){ /* baked fallback verse stays */ });
+  }
+
+  /* ---------- Islamic special dates ----------
+     The next upcoming occasions, worked out from today's Hijri date (taken
+     from the timings response). Candidates from this Hijri year and the
+     next are converted to Gregorian with Aladhan's hToG endpoint and the
+     next 6 are shown. If the conversions fail, the card simply stays
+     hidden — wrong dates are never shown. */
+  var OCCASIONS=[
+    {m:1,  d:1,  name:"Islamic New Year"},
+    {m:1,  d:10, name:"Ashura"},
+    {m:3,  d:12, name:"Mawlid"},
+    {m:7,  d:27, name:"Isra wal Mi'raj"},
+    {m:8,  d:15, name:"Mid-Sha'ban"},
+    {m:9,  d:1,  name:"Ramadan begins"},
+    {m:9,  d:27, name:"Laylat al-Qadr"},
+    {m:10, d:1,  name:"Eid al-Fitr"},
+    {m:12, d:9,  name:"Day of Arafah"},
+    {m:12, d:10, name:"Eid al-Adha"}
+  ];
+  var occKey="";
+  function loadOccasions(){
+    var hj=state.hijriObj; if(!hj) return;
+    var key=hj.year+"-"+hj.month+"-"+hj.day;
+    if(key===occKey) return; occKey=key;
+    var cands=[];
+    [hj.year, hj.year+1].forEach(function(y){
+      OCCASIONS.forEach(function(o){
+        if(y===hj.year && (o.m<hj.month || (o.m===hj.month && o.d<hj.day))) return;
+        cands.push({y:y, m:o.m, d:o.d, name:o.name});
+      });
+    });
+    /* Hijri order is Gregorian order too (the calendar is monotonic) */
+    cands.sort(function(a,b){ return (a.y-b.y)||(a.m-b.m)||(a.d-b.d); });
+    cands=cands.slice(0,6);
+    Promise.all(cands.map(function(c){
+      var hd=pad(c.d)+"-"+pad(c.m)+"-"+c.y;
+      return fetch("https://api.aladhan.com/v1/hToG/"+hd)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(j && j.data && j.data.gregorian && j.data.hijri) return {occ:c, greg:j.data.gregorian, hijri:j.data.hijri};
+          return null;
+        })
+        .catch(function(){ return null; });
+    })).then(function(list){
+      var ok=[];
+      for(var i=0;i<list.length;i++){ if(list[i]) ok.push(list[i]); }
+      if(!ok.length){ occKey=""; return; } /* stay hidden; allow a later retry */
+      renderOccasions(ok);
+    }).catch(function(){ occKey=""; });
+  }
+  function renderOccasions(list){
+    var today=new Date(); today.setHours(0,0,0,0);
+    var html="";
+    list.forEach(function(it){
+      var gp=String(it.greg.date).split("-");
+      var gd=new Date(+gp[2], (+gp[1])-1, +gp[0]);
+      var days=Math.round((gd-today)/86400000);
+      var when = days<=0 ? "Today" : (days===1 ? "Tomorrow" : "in "+days+" days");
+      html+='<div class="occ"><div class="on"><b>'+it.occ.name+'</b><span>'+
+        (+it.greg.day)+" "+it.greg.month.en+" "+it.greg.year+" · "+
+        (+it.hijri.day)+" "+it.hijri.month.en+" "+it.hijri.year+" AH</span></div>"+
+        '<div class="od">'+when+'</div></div>';
+    });
+    $("occList").innerHTML=html;
+    $("occCard").hidden=false;
+  }
+
+  /* ---------- World tab ----------
+     Lookup view for expats: pick a country + city, get that city's own prayer
+     times from Aladhan timingsByCity with the country's own calculation
+     method. Correct method per country matters — a wrong method means wrong
+     times and lost trust, so the method travels with the country entry. */
+  /* World cities carry their well-known coordinates so the Qibla bearing
+     can be computed locally for whichever city is selected. */
+  var WORLD=[
+    {country:"India",          method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai",lat:13.0827,lon:80.2707},{n:"Delhi",lat:28.6139,lon:77.2090},{n:"Agartala",lat:23.8315,lon:91.2868},{n:"Aizawl",lat:23.7271,lon:92.7176},{n:"Amaravati",lat:16.5062,lon:80.3910},{n:"Bengaluru",lat:12.9716,lon:77.5946},{n:"Bhopal",lat:23.2599,lon:77.4126},{n:"Bhubaneswar",lat:20.2961,lon:85.8245},{n:"Chandigarh",lat:30.7333,lon:76.7794},{n:"Dehradun",lat:30.3165,lon:78.0322},{n:"Gandhinagar",lat:23.2232,lon:72.6500},{n:"Gangtok",lat:27.3389,lon:88.6065},{n:"Guwahati",lat:26.1445,lon:91.7362},{n:"Hyderabad",lat:17.3850,lon:78.4867},{n:"Imphal",lat:24.8170,lon:93.9368},{n:"Itanagar",lat:27.0844,lon:93.6053},{n:"Jaipur",lat:26.9124,lon:75.7873},{n:"Jammu",lat:32.7027,lon:74.8784},{n:"Kohima",lat:25.6751,lon:94.1086},{n:"Kolkata",lat:22.5726,lon:88.3639},{n:"Lucknow",lat:26.8467,lon:80.9462},{n:"Mumbai",lat:19.0760,lon:72.8777},{n:"Panaji",lat:15.4909,lon:73.8278},{n:"Patna",lat:25.5941,lon:85.1376},{n:"Port Blair",lat:11.6234,lon:92.7265},{n:"Puducherry",lat:11.9416,lon:79.8083},{n:"Raipur",lat:21.2514,lon:81.6296},{n:"Ranchi",lat:23.3441,lon:85.3096},{n:"Shillong",lat:25.5788,lon:91.8933},{n:"Shimla",lat:31.1048,lon:77.1734},{n:"Srinagar",lat:34.0837,lon:74.7973},{n:"Thiruvananthapuram",lat:8.5241,lon:76.9366}]},
+    {country:"Pakistan",       method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Karachi",lat:24.8607,lon:67.0011},{n:"Islamabad",lat:33.7294,lon:73.0931},{n:"Lahore",lat:31.5204,lon:74.3587},{n:"Peshawar",lat:34.0151,lon:71.5249},{n:"Quetta",lat:30.1798,lon:66.9750}]},
+    {country:"Bangladesh",     method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Dhaka",lat:23.8103,lon:90.4125},{n:"Barishal",lat:22.7010,lon:90.3535},{n:"Chattogram",lat:22.3569,lon:91.7832},{n:"Khulna",lat:22.8456,lon:89.5403},{n:"Mymensingh",lat:24.7471,lon:90.4203},{n:"Rajshahi",lat:24.3745,lon:88.6042},{n:"Rangpur",lat:25.7439,lon:89.2752},{n:"Sylhet",lat:24.9045,lon:91.8699}]},
+    {country:"Sri Lanka",      method:3,  methodName:"Muslim World League", cities:[{n:"Colombo",lat:6.9271,lon:79.8612},{n:"Anuradhapura",lat:8.3114,lon:80.4037},{n:"Badulla",lat:6.9934,lon:81.0550},{n:"Galle",lat:6.0535,lon:80.2210},{n:"Jaffna",lat:9.6615,lon:80.0255},{n:"Kandy",lat:7.2906,lon:80.6337},{n:"Kurunegala",lat:7.4863,lon:80.3623},{n:"Ratnapura",lat:6.6828,lon:80.3998},{n:"Trincomalee",lat:8.5874,lon:81.2152}]},
+    {country:"Saudi Arabia",   method:4,  methodName:"Umm Al-Qura University, Makkah", cities:[{n:"Makkah",lat:21.3891,lon:39.8579},{n:"Madinah",lat:24.5247,lon:39.5692},{n:"Riyadh",lat:24.7136,lon:46.6753},{n:"Abha",lat:18.2465,lon:42.5117},{n:"Al Bahah",lat:20.0129,lon:41.4677},{n:"Arar",lat:30.9593,lon:41.0172},{n:"Buraydah",lat:26.3260,lon:43.9750},{n:"Dammam",lat:26.4207,lon:50.0888},{n:"Hail",lat:27.5114,lon:41.6900},{n:"Jazan",lat:16.8892,lon:42.5706},{n:"Najran",lat:17.5656,lon:44.2289},{n:"Sakaka",lat:29.9697,lon:40.2064},{n:"Tabuk",lat:28.3835,lon:36.5662}]},
+    {country:"Qatar",          method:10, methodName:"Qatar", cities:[{n:"Doha",lat:25.2854,lon:51.5310},{n:"Al Rayyan",lat:25.2919,lon:51.4244},{n:"Al Wakrah",lat:25.1659,lon:51.5973},{n:"Al Khor",lat:25.6804,lon:51.4968}]},
+    {country:"Kuwait",         method:9,  methodName:"Kuwait", cities:[{n:"Kuwait City",lat:29.3759,lon:47.9774},{n:"Ahmadi",lat:29.0772,lon:48.0653},{n:"Al Jahra",lat:29.3375,lon:47.6833},{n:"Farwaniya",lat:29.2775,lon:47.9590},{n:"Hawalli",lat:29.3329,lon:48.0292},{n:"Mubarak Al-Kabeer",lat:29.2572,lon:48.0572}]},
+    {country:"Oman",           method:3,  methodName:"Muslim World League", cities:[{n:"Muscat",lat:23.5880,lon:58.3829},{n:"Buraimi",lat:24.2509,lon:55.7938},{n:"Haima",lat:19.9589,lon:56.2758},{n:"Ibri",lat:23.2254,lon:56.5157},{n:"Ibra",lat:22.6900,lon:58.5333},{n:"Khasab",lat:26.1799,lon:56.2477},{n:"Nizwa",lat:22.9333,lon:57.5333},{n:"Rustaq",lat:23.3906,lon:57.4244},{n:"Salalah",lat:17.0151,lon:54.0924},{n:"Sohar",lat:24.3420,lon:56.7299},{n:"Sur",lat:22.5667,lon:59.5289}]},
+    {country:"Malaysia",       method:17, methodName:"JAKIM (Jabatan Kemajuan Islam Malaysia)", cities:[{n:"Kuala Lumpur",lat:3.1390,lon:101.6869},{n:"Alor Setar",lat:6.1254,lon:100.3673},{n:"George Town",lat:5.4164,lon:100.3327},{n:"Ipoh",lat:4.5975,lon:101.0901},{n:"Johor Bahru",lat:1.4927,lon:103.7414},{n:"Kangar",lat:6.4414,lon:100.1986},{n:"Kota Bharu",lat:6.1333,lon:102.2383},{n:"Kota Kinabalu",lat:5.9804,lon:116.0735},{n:"Kuala Terengganu",lat:5.3302,lon:103.1408},{n:"Kuantan",lat:3.8167,lon:103.3333},{n:"Kuching",lat:1.5533,lon:110.3592},{n:"Malacca City",lat:2.1896,lon:102.2501},{n:"Putrajaya",lat:2.9264,lon:101.6964},{n:"Seremban",lat:2.7258,lon:101.9424},{n:"Shah Alam",lat:3.0738,lon:101.5183}]},
+    {country:"Singapore",      method:11, methodName:"MUIS (Majlis Ugama Islam Singapura)", cities:[{n:"Singapore",lat:1.3521,lon:103.8198}]},
+    {country:"United States",  method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Washington",lat:38.9072,lon:-77.0369},{n:"Albany",lat:42.6526,lon:-73.7562},{n:"Annapolis",lat:38.9784,lon:-76.4922},{n:"Atlanta",lat:33.7490,lon:-84.3880},{n:"Augusta",lat:44.3106,lon:-69.7795},{n:"Austin",lat:30.2672,lon:-97.7431},{n:"Baton Rouge",lat:30.4515,lon:-91.1546},{n:"Bismarck",lat:46.8083,lon:-100.7837},{n:"Boise",lat:43.6150,lon:-116.2023},{n:"Boston",lat:42.3601,lon:-71.0589},{n:"Carson City",lat:39.1638,lon:-119.7674},{n:"Charleston",lat:38.3498,lon:-81.6326},{n:"Cheyenne",lat:41.1400,lon:-104.8202},{n:"Columbia",lat:34.0007,lon:-81.0348},{n:"Columbus",lat:39.9612,lon:-82.9988},{n:"Concord",lat:43.2081,lon:-71.5376},{n:"Denver",lat:39.7392,lon:-104.9903},{n:"Des Moines",lat:41.5868,lon:-93.6250},{n:"Dover",lat:39.1582,lon:-75.5244},{n:"Frankfort",lat:38.1867,lon:-84.8754},{n:"Harrisburg",lat:40.2732,lon:-76.8867},{n:"Hartford",lat:41.7658,lon:-72.6734},{n:"Helena",lat:46.5891,lon:-112.0391},{n:"Honolulu",lat:21.3099,lon:-157.8581},{n:"Indianapolis",lat:39.7684,lon:-86.1581},{n:"Jackson",lat:32.2988,lon:-90.1848},{n:"Jefferson City",lat:38.5767,lon:-92.1735},{n:"Juneau",lat:58.3019,lon:-134.4197},{n:"Lansing",lat:42.7325,lon:-84.5555},{n:"Lincoln",lat:40.8136,lon:-96.7026},{n:"Little Rock",lat:34.7465,lon:-92.2896},{n:"Madison",lat:43.0731,lon:-89.4012},{n:"Montgomery",lat:32.3792,lon:-86.3077},{n:"Montpelier",lat:44.2601,lon:-72.5754},{n:"Nashville",lat:36.1627,lon:-86.7816},{n:"Oklahoma City",lat:35.4676,lon:-97.5164},{n:"Olympia",lat:47.0379,lon:-122.9007},{n:"Phoenix",lat:33.4484,lon:-112.0740},{n:"Pierre",lat:44.3683,lon:-100.3510},{n:"Providence",lat:41.8240,lon:-71.4128},{n:"Raleigh",lat:35.7796,lon:-78.6382},{n:"Richmond",lat:37.5407,lon:-77.4360},{n:"Sacramento",lat:38.5816,lon:-121.4944},{n:"Saint Paul",lat:44.9537,lon:-93.0900},{n:"Salem",lat:44.9429,lon:-123.0351},{n:"Salt Lake City",lat:40.7608,lon:-111.8910},{n:"Santa Fe",lat:35.6870,lon:-105.9378},{n:"Springfield",lat:39.7817,lon:-89.6501},{n:"Tallahassee",lat:30.4383,lon:-84.2807},{n:"Topeka",lat:39.0473,lon:-95.6752},{n:"Trenton",lat:40.2206,lon:-74.7597}]},
+    {country:"Canada",         method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Toronto",lat:43.6532,lon:-79.3832},{n:"Ottawa",lat:45.4215,lon:-75.6972},{n:"Charlottetown",lat:46.2382,lon:-63.1311},{n:"Edmonton",lat:53.5461,lon:-113.4938},{n:"Fredericton",lat:45.9636,lon:-66.6431},{n:"Halifax",lat:44.6488,lon:-63.5752},{n:"Quebec City",lat:46.8139,lon:-71.2080},{n:"Regina",lat:50.4452,lon:-104.6189},{n:"St. John's",lat:47.5615,lon:-52.7126},{n:"Victoria",lat:48.4284,lon:-123.3656},{n:"Winnipeg",lat:49.8951,lon:-97.1384}]},
+    {country:"United Kingdom", method:3,  methodName:"Muslim World League", cities:[{n:"London",lat:51.5074,lon:-0.1278},{n:"Belfast",lat:54.5973,lon:-5.9301},{n:"Cardiff",lat:51.4816,lon:-3.1791},{n:"Edinburgh",lat:55.9533,lon:-3.1883}]},
+    {country:"Australia",      method:3,  methodName:"Muslim World League", cities:[{n:"Sydney",lat:-33.8688,lon:151.2093},{n:"Canberra",lat:-35.2809,lon:149.1300},{n:"Adelaide",lat:-34.9285,lon:138.6007},{n:"Brisbane",lat:-27.4698,lon:153.0251},{n:"Darwin",lat:-12.4634,lon:130.8456},{n:"Hobart",lat:-42.8821,lon:147.3272},{n:"Melbourne",lat:-37.8136,lon:144.9631},{n:"Perth",lat:-31.9505,lon:115.8605}]}
+  ];
+  function worldCityCoords(c, cityName){
+    for(var i=0;i<c.cities.length;i++){ if(c.cities[i].n===cityName) return c.cities[i]; }
+    return null;
+  }
+  var world={loaded:false, city:"", tz:null, timings:null, place:null};
+  function worldCountry(name){
+    for(var i=0;i<WORLD.length;i++){ if(WORLD[i].country===name) return WORLD[i]; }
+    return WORLD[0];
+  }
+  /* API timings can carry suffixes in some locales — parse the leading HH:MM only */
+  function parseHM(s){
+    var m=/^(\d{1,2}):(\d{2})/.exec(String(s||""));
+    if(!m) return null;
+    return {h:+m[1], m:+m[2], mins:(+m[1])*60+(+m[2])};
+  }
+  function fmt12HM(hm){
+    var h=hm.h, ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
+    return h+":"+(hm.m<10?"0":"")+hm.m+" "+ap;
+  }
+  function tzParts(tz){
+    try{
+      var fmt=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      var ps=fmt.formatToParts(new Date()), o={};
+      for(var i=0;i<ps.length;i++) o[ps[i].type]=ps[i].value;
+      o.hour=(+o.hour)%24; /* some engines report midnight as 24 */
+      return o;
+    }catch(e){ return null; }
+  }
+  function buildWorldList(){
+    var html="";
+    PRAYERS.forEach(function(p){
+      html+='<div class="row" id="wrow-'+p.key+'">'+
+        '<div class="ic">'+p.icon+'</div>'+
+        '<div class="nm"><b>'+p.en+'<span class="badge" id="wbadge-'+p.key+'" style="display:none">Next</span></b><span>'+p.ar+'</span></div>'+
+        '<div class="tm"><span id="wtm-'+p.key+'">--:--</span></div></div>';
+    });
+    $("wlist").innerHTML=html;
+  }
+  function fillWorldCities(){
+    var c=worldCountry($("wCountrySel").value);
+    var html="";
+    c.cities.forEach(function(o){ html+='<option value="'+o.n+'">'+o.n+'</option>'; });
+    $("wCitySel").innerHTML=html;
+  }
+  function worldUrl(dd, city, c){
+    return "https://api.aladhan.com/v1/timingsByCity/"+dd+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(c.country)+"&method="+c.method;
+  }
+  function fetchWorld(dd, city, c){
+    return fetch(worldUrl(dd, city, c)).then(function(r){return r.json();}).then(function(j){
+      if(j && j.data && j.data.timings) return j.data; throw new Error("no timings");
+    });
+  }
+  /* ---------- World search ----------
+     Search ANY place: geocode with the free OpenStreetMap Nominatim API,
+     then load that place's prayer times from Aladhan's by-coordinates
+     endpoint, with the calculation method chosen from the result's country
+     code. Coordinates and times always come from those APIs — never
+     invented. The Qibla card and the Monthly view follow the place too. */
+  var CC_METHOD={
+    "IN":{m:1,  n:"University of Islamic Sciences, Karachi"},
+    "PK":{m:1,  n:"University of Islamic Sciences, Karachi"},
+    "BD":{m:1,  n:"University of Islamic Sciences, Karachi"},
+    "US":{m:2,  n:"Islamic Society of North America (ISNA)"},
+    "CA":{m:2,  n:"Islamic Society of North America (ISNA)"},
+    "SA":{m:4,  n:"Umm Al-Qura University, Makkah"},
+    "EG":{m:5,  n:"Egyptian General Authority of Survey"},
+    "KW":{m:9,  n:"Kuwait"},
+    "QA":{m:10, n:"Qatar"},
+    "SG":{m:11, n:"MUIS (Majlis Ugama Islam Singapura)"},
+    "TR":{m:13, n:"Diyanet, Turkey"},
+    "AE":{m:16, n:"UAE method (method 16)"},
+    "MY":{m:17, n:"JAKIM (Jabatan Kemajuan Islam Malaysia)"}
+  };
+  function methodForCC(cc){
+    return CC_METHOD[String(cc||"").toUpperCase()] || {m:3, n:"Muslim World League"};
+  }
+  function coordsUrl(dd, lat, lon, method){
+    return "https://api.aladhan.com/v1/timings/"+dd+"?latitude="+lat+"&longitude="+lon+"&method="+method;
+  }
+  function fetchWorldCoords(dd, lat, lon, method){
+    return fetch(coordsUrl(dd, lat, lon, method)).then(function(r){return r.json();}).then(function(j){
+      if(j && j.data && j.data.timings) return j.data; throw new Error("no timings");
+    });
+  }
+  function loadWorldPlace(pl){
+    world.place=pl; world.city=pl.name; world.tz=null; world.timings=null;
+    $("wCityName").textContent=pl.name+(pl.country ? ", "+pl.country : "");
+
+    setQibla("wqRot","wqDeg","wqName", pl.lat, pl.lon, pl.name);
+    $("wStatus").textContent="Loading times for "+pl.name+"…";
+    fetchWorldCoords(dateStr(new Date()), pl.lat, pl.lon, pl.method)
+      .then(function(data){
+        /* as with the preset cities: if the place's own local date (from the
+           API's timezone) differs from the requested date, refetch for ITS
+           today so the times and dates shown belong together */
+        var tz=data.meta && data.meta.timezone;
+        if(tz){
+          var p=tzParts(tz);
+          if(p){
+            var localStr=p.day+"-"+p.month+"-"+p.year;
+            if(localStr!==dateStr(new Date())) return fetchWorldCoords(localStr, pl.lat, pl.lon, pl.method);
+          }
+        }
+        return data;
+      })
+      .then(function(data){
+        renderWorld(data);
+        $("wStatus").textContent="";
+      })
+      .catch(function(){
+        $("wStatus").textContent="Couldn't load times for "+pl.name+" — please try again";
+      });
+  }
+  function escHtml(s){
+    return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function placeNameOf(r){
+    var a=r.address||{};
+    return a.city||a.town||a.village||a.municipality||a.county||a.state||(r.display_name ? r.display_name.split(",")[0] : "")||r.name||"";
+  }
+  function placeSubOf(r){
+    var a=r.address||{}, bits=[];
+    if(a.state && a.state!==placeNameOf(r)) bits.push(a.state);
+    if(a.country) bits.push(a.country);
+    return bits.join(", ");
+  }
+  var searchResults=[];
+  function doSearch(){
+    var q=$("wSearch").value.trim();
+    if(!q) return;
+    $("wSearchStatus").textContent="Searching…";
+    $("wResults").innerHTML="";
+    fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=en&q="+encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        if(!list || !list.length){ $("wSearchStatus").textContent="No place found — try another spelling"; return; }
+        $("wSearchStatus").textContent="";
+        searchResults=list;
+        var html="";
+        list.forEach(function(r, i){
+          html+='<button type="button" class="wres" data-i="'+i+'"><b>'+escHtml(placeNameOf(r))+'</b><span>'+escHtml(placeSubOf(r))+'</span></button>';
+        });
+        $("wResults").innerHTML=html;
+        var btns=$("wResults").querySelectorAll(".wres");
+        for(var i=0;i<btns.length;i++){
+          (function(btn){
+            btn.addEventListener("click", function(){ choosePlace(searchResults[+btn.getAttribute("data-i")]); });
+          })(btns[i]);
+        }
+      })
+      .catch(function(){ $("wSearchStatus").textContent="No place found — try another spelling"; });
+  }
+  function choosePlace(r){
+    if(!r) return;
+    var a=r.address||{};
+    var mm=methodForCC(a.country_code);
+    var pl={name:placeNameOf(r), country:a.country||"", lat:parseFloat(r.lat), lon:parseFloat(r.lon),
+      method:mm.m, methodName:mm.n};
+    if(!pl.name || isNaN(pl.lat) || isNaN(pl.lon)){
+      $("wSearchStatus").textContent="No place found — try another spelling";
+      return;
+    }
+    $("wResults").innerHTML="";
+    $("wSearchStatus").textContent="";
+    loadWorldPlace(pl);
+  }
+  function loadWorld(){
+    var c=worldCountry($("wCountrySel").value);
+    var city=$("wCitySel").value;
+    world.city=city; world.tz=null; world.timings=null; world.place=null;
+    $("wCityName").textContent=city;
+
+    var wco=worldCityCoords(c, city);
+    if(wco) setQibla("wqRot","wqDeg","wqName", wco.lat, wco.lon, city);
+    $("wStatus").textContent="Loading times for "+city+"…";
+    fetchWorld(dateStr(new Date()), city, c)
+      .then(function(data){
+        /* The requested date is the visitor's date; if the city's own local
+           date (from the API's timezone) differs, refetch for ITS today so
+           the times and the date shown always belong together. */
+        var tz=data.meta && data.meta.timezone;
+        if(tz){
+          var p=tzParts(tz);
+          if(p){
+            var localStr=p.day+"-"+p.month+"-"+p.year;
+            if(localStr!==dateStr(new Date())) return fetchWorld(localStr, city, c);
+          }
+        }
+        return data;
+      })
+      .then(function(data){
+        renderWorld(data);
+        $("wStatus").textContent="";
+      })
+      .catch(function(){
+        $("wStatus").textContent="Couldn't load times for "+city+" — please try again";
+      });
+  }
+  function renderWorld(data){
+    var d=data.date;
+    world.tz=(data.meta && data.meta.timezone) || null;
+    world.timings=data.timings;
+    $("wHijri").textContent=d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH";
+    PRAYERS.forEach(function(p){
+      var hm=parseHM(data.timings[p.key]);
+      var el=$("wtm-"+p.key); if(el) el.textContent= hm ? fmt12HM(hm) : "--:--";
+    });
+    updateWorldClock();
+  }
+  var wClockHtml=null, wNextSig=null;
+  function updateWorldClock(){
+    var el=$("wLocal"); if(!el) return;
+    if(!world.tz || !world.timings){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); return; }
+    var parts=tzParts(world.tz);
+    if(!parts){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); return; }
+    var disp="";
+    try{
+      disp=new Intl.DateTimeFormat("en-US",{timeZone:world.tz,weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date());
+    }catch(e){}
+    var html=disp ? ("Local time in "+world.city+" · <b>"+disp+"</b>") : "";
+    if(html!==wClockHtml){ wClockHtml=html; el.innerHTML=html; }
+    markWorldNext(parts.hour*60+parts.minute);
+  }
+  function markWorldNext(nowMins){
+    var nextKey=null, passedCount=0;
+    if(nowMins!==null && nowMins!==undefined && world.timings){
+      for(var i=0;i<PRAYERS.length;i++){
+        var hm=parseHM(world.timings[PRAYERS[i].key]);
+        if(hm && hm.mins>nowMins && nextKey===null){ nextKey=PRAYERS[i].key; }
+        if(hm && hm.mins<=nowMins){ passedCount++; }
+      }
+    }
+    /* the highlight only moves when the city's minute crosses a prayer — skip the
+       DOM writes on every other second */
+    var sig=(nextKey||"-")+"|"+passedCount+"|"+(world.timings?1:0);
+    if(sig===wNextSig) return;
+    wNextSig=sig;
+    PRAYERS.forEach(function(p){
+      var row=$("wrow-"+p.key); if(!row) return;
+      var hm=world.timings?parseHM(world.timings[p.key]):null;
+      row.classList.toggle("now", p.key===nextKey);
+      row.classList.toggle("passed", nowMins!==null && nowMins!==undefined && !!hm && hm.mins<=nowMins);
+      var b=$("wbadge-"+p.key);
+      if(b){ var bw=(p.key===nextKey)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
+    });
+  }
+  function setTab(t){
+    var from=state.tab;
+    state.tab=t;
+    $("tabUae").classList.toggle("on", t==="uae");
+    $("tabWorld").classList.toggle("on", t==="world");
+    $("tabMonthly").classList.toggle("on", t==="monthly");
+    $("uaeHead").hidden = t!=="uae";
+    $("worldHead").hidden = t!=="world";
+    $("monthHead").hidden = t!=="monthly";
+    $("uaeView").hidden = t!=="uae";
+    $("worldView").hidden = t!=="world";
+    $("monthView").hidden = t!=="monthly";
+    $("cityPickerTop").hidden = t==="world";
+    if(t==="world"){
+      if(!world.loaded){ world.loaded=true; loadWorld(); }
+      updateWorldClock();
+    }
+    if(t==="monthly"){ ensureMonth(from); }
+  }
+
+  /* ---------- Monthly timetable ----------
+     A separate full-month view for the currently selected city — the UAE
+     tab's city, or the World tab's city when the owner comes from there.
+     Data comes fresh from Aladhan calendarByCity for that city with its own
+     calculation method — never computed offsets. The city name, month title,
+     Hijri line and table are only replaced together, on a successful load,
+     so a failed month can never be shown under another month's label. */
+  var MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var month={ctx:null, ctxKey:"", ctxWorld:false, y:0, m:0, loaded:false, shownLabel:"", shownCity:""};
+  var monthReq=0; /* token guarding against out-of-order responses */
+  function uaeMonthCtx(){
+    return {city:state.city, country:"United Arab Emirates", method:16,
+      methodName:"UAE method (method 16)", tz:"Asia/Dubai"};
+  }
+  function worldMonthCtx(){
+    if(world.place){
+      return {city:world.place.name, country:world.place.country||"", method:world.place.method,
+        methodName:world.place.methodName, tz:world.tz,
+        coords:{lat:world.place.lat, lon:world.place.lon}};
+    }
+    var c=worldCountry($("wCountrySel").value);
+    return {city:$("wCitySel").value, country:c.country, method:c.method,
+      methodName:c.methodName, tz:world.tz};
+  }
+  function ensureMonth(from){
+    /* coming from the World tab → world's city; from the UAE tab → UAE city;
+       re-tapping Monthly while already there keeps the current context */
+    var useWorld = (from==="world") || (from!=="uae" && month.ctxWorld);
+    var ctx = useWorld ? worldMonthCtx() : uaeMonthCtx();
+    month.ctxWorld=useWorld;
+    var key=ctx.city+"|"+ctx.country+"|"+ctx.method+(ctx.coords ? "|"+ctx.coords.lat+","+ctx.coords.lon : "");
+    if(month.loaded && month.ctxKey===key) return; /* same city: keep the month on screen */
+    month.ctxKey=key; month.ctx=ctx;
+    var now=new Date();
+    loadMonth(ctx, month.y || now.getFullYear(), month.m || (now.getMonth()+1));
+  }
+  function fetchMonth(y, m, ctx){
+    var url = ctx.coords
+      ? "https://api.aladhan.com/v1/calendar/"+y+"/"+m+"?latitude="+ctx.coords.lat+"&longitude="+ctx.coords.lon+"&method="+ctx.method
+      : "https://api.aladhan.com/v1/calendarByCity/"+y+"/"+m+"?city="+encodeURIComponent(ctx.city)+"&country="+encodeURIComponent(ctx.country)+"&method="+ctx.method;
+    return fetch(url).then(function(r){return r.json();}).then(function(j){
+      if(j && j.data && j.data.length) return j.data; throw new Error("no calendar");
+    });
+  }
+  function loadMonth(ctx, y, m){
+    var req=++monthReq;
+    $("mStatus").textContent="Loading "+MONTHS_EN[m-1]+" "+y+" for "+ctx.city+"…";
+    fetchMonth(y, m, ctx)
+      .then(function(days){
+        if(req!==monthReq) return; /* a newer request superseded this one */
+        renderMonth(ctx, y, m, days);
+        $("mStatus").textContent="";
+      })
+      .catch(function(){
+        if(req!==monthReq) return;
+        $("mStatus").textContent = month.loaded
+          ? "Couldn't load "+MONTHS_EN[m-1]+" "+y+" for "+ctx.city+" — showing "+month.shownLabel+" for "+month.shownCity
+          : "Couldn't load "+MONTHS_EN[m-1]+" "+y+" for "+ctx.city+" — please try again";
+      });
+  }
+  function monthTodayStr(ctx){
+    /* "DD-MM-YYYY" in the city's own timezone when it is known (UAE cities
+       are all Asia/Dubai; the World context reuses the timezone its timings
+       call reported). Falls back to the visitor's own date. */
+    if(ctx.tz){
+      var p=tzParts(ctx.tz);
+      if(p) return p.day+"-"+p.month+"-"+p.year;
+    }
+    return dateStr(new Date());
+  }
+  function renderMonth(ctx, y, m, days){
+    month.y=y; month.m=m; month.loaded=true;
+    month.shownLabel=MONTHS_EN[m-1]+" "+y;
+    month.shownCity=ctx.city;
+    $("mCityName").textContent=ctx.city;
+    $("mTitle").textContent=month.shownLabel;
+    /* Hijri month(s) this Gregorian month spans */
+    var h0=days[0].date.hijri, h1=days[days.length-1].date.hijri, hijriTxt;
+    if(h0.month.number===h1.month.number && String(h0.year)===String(h1.year)){
+      hijriTxt=h0.month.en+" "+h0.year+" AH";
+    } else if(String(h0.year)===String(h1.year)){
+      hijriTxt=h0.month.en+" – "+h1.month.en+" "+h1.year+" AH";
+    } else {
+      hijriTxt=h0.month.en+" "+h0.year+" – "+h1.month.en+" "+h1.year+" AH";
+    }
+    $("mHijri").textContent=hijriTxt;
+    var todayStr=monthTodayStr(ctx);
+    var html="";
+    days.forEach(function(d){
+      var g=d.date.gregorian;
+      html+='<tr'+(g.date===todayStr?' class="sel"':'')+'><td><b>'+(+g.day)+'</b> <span class="dw">'+g.weekday.en.slice(0,3)+'</span></td>';
+      PRAYERS.forEach(function(p){
+        var hm=parseHM(d.timings[p.key]);
+        html+='<td>'+(hm ? fmt12HM(hm) : "--:--")+'</td>';
+      });
+      html+='</tr>';
+    });
+    $("mBody").innerHTML=html;
+  }
+  function stepMonth(dir){
+    var y=month.y, m=month.m;
+    if(!month.loaded || !month.ctx){ var now=new Date(); y=now.getFullYear(); m=now.getMonth()+1; }
+    else { m+=dir; if(m<1){ m=12; y--; } if(m>12){ m=1; y++; } }
+    if(month.ctx) loadMonth(month.ctx, y, m);
+  }
+
+  /* stars */
+  (function(){
+    var html="";
+    for(var i=0;i<44;i++){
+      var x=(Math.random()*100).toFixed(1), y=(Math.random()*55).toFixed(1), s=(Math.random()*1.6+0.6).toFixed(1);
+      html+='<i style="left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px;opacity:'+(0.35+Math.random()*0.6).toFixed(2)+'"></i>';
+    }
+    $("stars").innerHTML=html;
+  })();
+
+  buildList();
+  applyData(FALLBACK.timings, FALLBACK.greg, FALLBACK.hijri);
+  var savedCity=null;
+  try{ savedCity=localStorage.getItem("pt-city"); }catch(e){}
+  if(savedCity && cityObj(savedCity).name===savedCity && savedCity!=="Dubai"){ loadCity(savedCity); }
+  else { loadCity("Dubai"); }
+  loadVerse();
+  loadOccasions();
+  setInterval(tick, 1000);
+  $("citySel").addEventListener("change", function(){ loadCity(this.value); });
+  $("resetBtn").addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); state.viewIdx=null; tick(); });
+  /* tapping the hero card steps to the next prayer, same as re-tapping the
+     selected row; the reset button inside it stops propagation (above) */
+  $("heroCard").addEventListener("click", function(){ advance(); });
+  $("heroCard").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); advance(); } });
+  $("refreshBtn").addEventListener("click", function(){ loadCity(state.city); loadVerse(); });
+  $("tabUae").addEventListener("click", function(){ setTab("uae"); });
+  $("tabWorld").addEventListener("click", function(){ setTab("world"); });
+  $("tabMonthly").addEventListener("click", function(){ setTab("monthly"); });
+  $("mPrev").addEventListener("click", function(){ stepMonth(-1); });
+  $("mNext").addEventListener("click", function(){ stepMonth(1); });
+  /* the gold highlight is a movable tab, not locked to today: tapping any day
+     row moves it there (colour only — no shake, scale or layout shift). Each
+     fresh render (load, month or city change) starts it on today again. */
+  $("mBody").addEventListener("click", function(e){
+    var tr=e.target;
+    while(tr && tr.tagName!=="TR") tr=tr.parentNode;
+    if(!tr || tr.parentNode!==$("mBody")) return;
+    var cur=$("mBody").querySelectorAll("tr.sel");
+    for(var i=0;i<cur.length;i++) cur[i].classList.remove("sel");
+    tr.classList.add("sel");
+  });
+  /* world selects: countries from WORLD (India first), cities follow the country */
+  (function(){
+    var html="";
+    WORLD.forEach(function(c){ html+='<option value="'+c.country+'">'+c.country+'</option>'; });
+    $("wCountrySel").innerHTML=html;
+    fillWorldCities();
+    buildWorldList();
+  })();
+  $("wCountrySel").addEventListener("change", function(){ fillWorldCities(); loadWorld(); });
+  $("wCitySel").addEventListener("change", function(){ loadWorld(); });
+  $("wSearchBtn").addEventListener("click", doSearch);
+  $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
+})();
+</script>
+</body>
+</html>
