@@ -11,6 +11,10 @@
     --card-line:rgba(255,255,255,.18); --gold:#f3c969; --radius:18px;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* the hidden attribute must always win: a view given an explicit display
+     (e.g. the desktop grid on #uaeView) would otherwise stay on screen when
+     another tab is selected — this was the desktop "views stacked" bug */
+  [hidden]{display:none!important}
   html{scroll-behavior:smooth}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -52,6 +56,23 @@
   .topbar .tdate{color:var(--ink-dim);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar .tleft{display:flex;flex-direction:column;line-height:1.3;min-width:0}
   .topbar .tday{font-size:.72rem;color:var(--ink-dim);white-space:nowrap}
+  /* dark-mode toggle: a plain icon button at the end of the top bar — no
+     box, no border, so the top bar stays plain text as designed */
+  .theme-btn{flex:none;width:38px;height:38px;margin:-7px -2px -7px 0;padding:0;border:none;background:none;
+    cursor:pointer;color:var(--gold);display:flex;align-items:center;justify-content:center}
+  .theme-btn svg{width:21px;height:21px;display:block}
+  .theme-btn .ico-sun{display:none}
+  body.dark .theme-btn .ico-sun{display:block}
+  body.dark .theme-btn .ico-moon{display:none}
+  /* Dark mode: the living sky is pinned to the deep night palette whatever
+     the time of day — night gradient, faint moon, stars out. Cards, rows,
+     badges and text already use the same translucent whites and gold in
+     both themes, so everything stays readable. Pure CSS override: the
+     phase machinery and its guarded writes are untouched. */
+  body.dark .sky{background:linear-gradient(180deg,#050914 0%,#0b1026 45%,#1b2340 78%,#2a2a4a 100%)}
+  body.dark .stars{opacity:.9}
+  body.dark .orb{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);
+    box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.30}
   .hero-reset{margin-top:14px;min-height:48px;padding:10px 20px;border-radius:99px;border:1px solid var(--gold);
     background:rgba(243,201,105,.16);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;visibility:hidden}
   .hero-reset.show{visibility:visible}
@@ -89,31 +110,15 @@
   .row.passed{opacity:.55}
   .badge{font-size:.62rem;font-weight:800;letter-spacing:.12em;background:var(--gold);color:#3a2a00;
     border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
-  .badge-view{background:#fff;color:#22304f}
   .hint{margin-top:10px;text-align:center;color:var(--ink-dim);font-size:.8rem;letter-spacing:.02em}
   .verse{
     margin-top:18px;background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);
     padding:22px 18px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   }
   .verse .label{font-size:.75rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700}
-  .verse .ar{font-size:1.55rem;line-height:2.1;margin-top:12px;direction:rtl;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
-  .verse .en{margin-top:12px;font-size:1.02rem;line-height:1.65;color:#fff;font-style:italic}
+  .verse .ar{font-size:1.72rem;line-height:2.1;margin-top:12px;direction:rtl;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .verse .en{margin-top:12px;font-size:1.14rem;line-height:1.65;color:#fff;font-style:italic}
   .verse .ref{margin-top:12px;color:var(--ink-dim);font-size:.88rem}
-  /* ---------- qibla dial ---------- */
-  .dial{position:relative;width:180px;height:180px;margin:16px auto 6px;border-radius:50%;
-    border:1px solid var(--card-line);background:rgba(255,255,255,.05)}
-  .dial-rot{position:absolute;inset:0;transition:transform .9s ease}
-  .qrim{position:absolute;left:50%;top:8px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--gold)}
-  .qline{position:absolute;left:50%;top:56px;width:3px;height:34px;margin-left:-1.5px;border-radius:2px;
-    background:linear-gradient(180deg,var(--gold),rgba(243,201,105,.20))}
-  .qdot{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold)}
-  .dl{position:absolute;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink-dim)}
-  .dl-n{top:7px;left:50%;transform:translateX(-50%)}
-  .dl-s{bottom:7px;left:50%;transform:translateX(-50%)}
-  .dl-e{right:9px;top:50%;transform:translateY(-50%)}
-  .dl-w{left:9px;top:50%;transform:translateY(-50%)}
-  .qdeg{font-size:2rem;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
-  .qname{color:var(--ink-dim);margin-top:2px;font-size:.98rem}
   /* ---------- islamic dates ---------- */
   .occ{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
   .occ:last-of-type{border-bottom:none}
@@ -223,17 +228,8 @@
     .city-picker select{min-height:52px;font-size:1rem}
     .wsearch input,.wsearch button{min-height:52px}
     .verse{padding:28px 26px}
-    .verse .ar{font-size:1.8rem}
-    .verse .en{font-size:1.12rem}
-    .dial{width:230px;height:230px}
-    .qrim{top:10px}
-    .qline{top:72px;height:43px}
-    .dl{font-size:.82rem}
-    .dl-n{top:9px}
-    .dl-s{bottom:9px}
-    .dl-e{right:12px}
-    .dl-w{left:12px}
-    .qdeg{font-size:2.4rem}
+    .verse .ar{font-size:2rem}
+    .verse .en{font-size:1.25rem}
     .mnav .mtitle b{font-size:1.3rem}
     .mtable-scroll{max-height:74vh}
     .mtable th,.mtable td{padding:11px 10px;font-size:.95rem}
@@ -241,14 +237,16 @@
     .mtable td .dw{font-size:.8rem}
     .refresh{font-size:1rem}
   }
-  /* Wide desktop: the three lower cards (Qibla, Verse of the Day, Islamic
-     Dates) sit two-abreast. Grid auto-flow follows the DOM, so the visual
-     order is unchanged; everything else spans the full column. */
+  /* Wide desktop: the lower cards (Verse of the Day, Islamic Dates) each
+     span the full column under the prayer list — the verse's centred Arabic
+     and the dates' wide rows both read better full-width than side by side.
+     Grid auto-flow follows the DOM, so the visual order is unchanged;
+     everything else spans the full column too. */
   @media (min-width:1200px){
     #uaeView{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     #uaeView>*{margin-top:0}
     #uaeView>.hero{grid-column:1/-1;margin-top:20px}
-    #uaeView>.hint,#uaeView>.list,#uaeView>.refresh,#uaeView>footer{grid-column:1/-1}
+    #uaeView>.hint,#uaeView>.list,#uaeView>.verse,#uaeView>.refresh,#uaeView>footer{grid-column:1/-1}
     #uaeView>.refresh{justify-self:center}
   }
   @media (prefers-reduced-motion: reduce){
@@ -266,7 +264,7 @@
   </svg>
 </div>
 
-<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span></div>
+<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand">Salah</div>
@@ -321,14 +319,6 @@
   <section class="list" id="list"></section>
 
   <section class="verse">
-    <div class="label">Qibla Direction</div>
-    <div class="dial" aria-hidden="true"><div class="dial-rot" id="qRot"><div class="qrim"></div><div class="qline"></div></div><div class="qdot"></div><span class="dl dl-n">N</span><span class="dl dl-e">E</span><span class="dl dl-s">S</span><span class="dl dl-w">W</span></div>
-    <div class="qdeg" id="qDeg">—</div>
-    <div class="qname" id="qName">—</div>
-    <div class="ref">Direction from this city — use your phone's compass to face it.</div>
-  </section>
-
-  <section class="verse">
     <div class="label">Verse of the Day</div>
     <div class="ar" id="verseAr">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
     <div class="en" id="verseEn">&ldquo;Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.&rdquo;</div>
@@ -368,13 +358,6 @@
       <div class="city-status" id="wStatus"></div>
     </div>
     <section class="list" id="wlist"></section>
-    <section class="verse">
-      <div class="label">Qibla Direction</div>
-      <div class="dial" aria-hidden="true"><div class="dial-rot" id="wqRot"><div class="qrim"></div><div class="qline"></div></div><div class="qdot"></div><span class="dl dl-n">N</span><span class="dl dl-e">E</span><span class="dl dl-s">S</span><span class="dl dl-w">W</span></div>
-      <div class="qdeg" id="wqDeg">—</div>
-      <div class="qname" id="wqName">—</div>
-      <div class="ref">Direction from this city — use your phone's compass to face it.</div>
-    </section>
     <footer>
       <span class="copyright">© Salahuae. All rights reserved.</span>
     </footer>
@@ -434,23 +417,6 @@
     for(var i=0;i<CITIES.length;i++){ if(CITIES[i].name===name) return CITIES[i]; }
     return CITIES[0];
   }
-  /* Qibla bearing: great-circle initial bearing from a city to the Kaaba
-     (21.4225°N, 39.8262°E), computed locally — deterministic, no API needed.
-     Sanity-checked: Dubai comes out at 258°. */
-  var KAABA={lat:21.4225, lon:39.8262};
-  function qiblaBearing(lat, lon){
-    var la1=lat*Math.PI/180, la2=KAABA.lat*Math.PI/180;
-    var dl=(KAABA.lon-lon)*Math.PI/180;
-    var y=Math.sin(dl);
-    var x=Math.cos(la1)*Math.tan(la2)-Math.sin(la1)*Math.cos(dl);
-    return (Math.atan2(y,x)*180/Math.PI+360)%360;
-  }
-  function setQibla(rotId, degId, nameId, lat, lon, cityName){
-    var b=qiblaBearing(lat, lon);
-    var rot=$(rotId); if(rot) rot.style.transform="rotate("+b.toFixed(1)+"deg)";
-    setText($(degId), Math.round(b)+"°");
-    setText($(nameId), cityName);
-  }
   function cityUrl(dd, c){
     return "https://api.aladhan.com/v1/timingsByCity/"+dd+"?city="+encodeURIComponent(c.name)+"&country=United%20Arab%20Emirates&method=16";
   }
@@ -502,7 +468,7 @@
     PRAYERS.forEach(function(p,i){
       html+='<div class="row" id="row-'+p.key+'" role="button" tabindex="0" data-idx="'+i+'" aria-label="Count down to '+p.en+'">'+
         '<div class="ic">'+p.icon+'</div>'+
-        '<div class="nm"><b>'+p.en+'<span class="badge" id="badge-'+p.key+'" style="display:none">Next</span><span class="badge badge-view" id="vbadge-'+p.key+'" style="display:none">Viewing</span></b><span>'+p.ar+'</span></div>'+
+        '<div class="nm"><b>'+p.en+'<span class="badge" id="badge-'+p.key+'" style="display:none">Next</span></b><span>'+p.ar+'</span></div>'+
         '<div class="tm"><span id="tm-'+p.key+'">--:--</span></div></div>';
     });
     $("list").innerHTML=html;
@@ -606,8 +572,6 @@
       row.classList.toggle("passed", state.dates[i] && now>=state.dates[i]);
       var b=$("badge-"+pp.key);
       if(b){ var bw=(nextHere && i===autoNextIdx)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
-      var vb=$("vbadge-"+pp.key);
-      if(vb){ var vw=(viewing && i===targetIdx)?"inline-block":"none"; if(vb.style.display!==vw) vb.style.display=vw; }
     });
     /* The sky follows the real live period only, and the fixed sky/orb/stars
        layers are re-applied ONLY when the phase actually changes, so an
@@ -662,8 +626,6 @@
 
   function setCityUI(name){
     $("cityName").textContent=name;
-    var qc=cityObj(name);
-    setQibla("qRot","qDeg","qName", qc.lat, qc.lon, name);
     document.title="Salah — Prayer Times · "+name;
     var sel=$("citySel"); if(sel) sel.value=name;
   }
@@ -795,28 +757,22 @@
      times from Aladhan timingsByCity with the country's own calculation
      method. Correct method per country matters — a wrong method means wrong
      times and lost trust, so the method travels with the country entry. */
-  /* World cities carry their well-known coordinates so the Qibla bearing
-     can be computed locally for whichever city is selected. */
   var WORLD=[
-    {country:"India",          method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai",lat:13.0827,lon:80.2707},{n:"Delhi",lat:28.6139,lon:77.2090},{n:"Agartala",lat:23.8315,lon:91.2868},{n:"Aizawl",lat:23.7271,lon:92.7176},{n:"Amaravati",lat:16.5062,lon:80.3910},{n:"Bengaluru",lat:12.9716,lon:77.5946},{n:"Bhopal",lat:23.2599,lon:77.4126},{n:"Bhubaneswar",lat:20.2961,lon:85.8245},{n:"Chandigarh",lat:30.7333,lon:76.7794},{n:"Dehradun",lat:30.3165,lon:78.0322},{n:"Gandhinagar",lat:23.2232,lon:72.6500},{n:"Gangtok",lat:27.3389,lon:88.6065},{n:"Guwahati",lat:26.1445,lon:91.7362},{n:"Hyderabad",lat:17.3850,lon:78.4867},{n:"Imphal",lat:24.8170,lon:93.9368},{n:"Itanagar",lat:27.0844,lon:93.6053},{n:"Jaipur",lat:26.9124,lon:75.7873},{n:"Jammu",lat:32.7027,lon:74.8784},{n:"Kohima",lat:25.6751,lon:94.1086},{n:"Kolkata",lat:22.5726,lon:88.3639},{n:"Lucknow",lat:26.8467,lon:80.9462},{n:"Mumbai",lat:19.0760,lon:72.8777},{n:"Panaji",lat:15.4909,lon:73.8278},{n:"Patna",lat:25.5941,lon:85.1376},{n:"Port Blair",lat:11.6234,lon:92.7265},{n:"Puducherry",lat:11.9416,lon:79.8083},{n:"Raipur",lat:21.2514,lon:81.6296},{n:"Ranchi",lat:23.3441,lon:85.3096},{n:"Shillong",lat:25.5788,lon:91.8933},{n:"Shimla",lat:31.1048,lon:77.1734},{n:"Srinagar",lat:34.0837,lon:74.7973},{n:"Thiruvananthapuram",lat:8.5241,lon:76.9366}]},
-    {country:"Pakistan",       method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Karachi",lat:24.8607,lon:67.0011},{n:"Islamabad",lat:33.7294,lon:73.0931},{n:"Lahore",lat:31.5204,lon:74.3587},{n:"Peshawar",lat:34.0151,lon:71.5249},{n:"Quetta",lat:30.1798,lon:66.9750}]},
-    {country:"Bangladesh",     method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Dhaka",lat:23.8103,lon:90.4125},{n:"Barishal",lat:22.7010,lon:90.3535},{n:"Chattogram",lat:22.3569,lon:91.7832},{n:"Khulna",lat:22.8456,lon:89.5403},{n:"Mymensingh",lat:24.7471,lon:90.4203},{n:"Rajshahi",lat:24.3745,lon:88.6042},{n:"Rangpur",lat:25.7439,lon:89.2752},{n:"Sylhet",lat:24.9045,lon:91.8699}]},
-    {country:"Sri Lanka",      method:3,  methodName:"Muslim World League", cities:[{n:"Colombo",lat:6.9271,lon:79.8612},{n:"Anuradhapura",lat:8.3114,lon:80.4037},{n:"Badulla",lat:6.9934,lon:81.0550},{n:"Galle",lat:6.0535,lon:80.2210},{n:"Jaffna",lat:9.6615,lon:80.0255},{n:"Kandy",lat:7.2906,lon:80.6337},{n:"Kurunegala",lat:7.4863,lon:80.3623},{n:"Ratnapura",lat:6.6828,lon:80.3998},{n:"Trincomalee",lat:8.5874,lon:81.2152}]},
-    {country:"Saudi Arabia",   method:4,  methodName:"Umm Al-Qura University, Makkah", cities:[{n:"Makkah",lat:21.3891,lon:39.8579},{n:"Madinah",lat:24.5247,lon:39.5692},{n:"Riyadh",lat:24.7136,lon:46.6753},{n:"Abha",lat:18.2465,lon:42.5117},{n:"Al Bahah",lat:20.0129,lon:41.4677},{n:"Arar",lat:30.9593,lon:41.0172},{n:"Buraydah",lat:26.3260,lon:43.9750},{n:"Dammam",lat:26.4207,lon:50.0888},{n:"Hail",lat:27.5114,lon:41.6900},{n:"Jazan",lat:16.8892,lon:42.5706},{n:"Najran",lat:17.5656,lon:44.2289},{n:"Sakaka",lat:29.9697,lon:40.2064},{n:"Tabuk",lat:28.3835,lon:36.5662}]},
-    {country:"Qatar",          method:10, methodName:"Qatar", cities:[{n:"Doha",lat:25.2854,lon:51.5310},{n:"Al Rayyan",lat:25.2919,lon:51.4244},{n:"Al Wakrah",lat:25.1659,lon:51.5973},{n:"Al Khor",lat:25.6804,lon:51.4968}]},
-    {country:"Kuwait",         method:9,  methodName:"Kuwait", cities:[{n:"Kuwait City",lat:29.3759,lon:47.9774},{n:"Ahmadi",lat:29.0772,lon:48.0653},{n:"Al Jahra",lat:29.3375,lon:47.6833},{n:"Farwaniya",lat:29.2775,lon:47.9590},{n:"Hawalli",lat:29.3329,lon:48.0292},{n:"Mubarak Al-Kabeer",lat:29.2572,lon:48.0572}]},
-    {country:"Oman",           method:3,  methodName:"Muslim World League", cities:[{n:"Muscat",lat:23.5880,lon:58.3829},{n:"Buraimi",lat:24.2509,lon:55.7938},{n:"Haima",lat:19.9589,lon:56.2758},{n:"Ibri",lat:23.2254,lon:56.5157},{n:"Ibra",lat:22.6900,lon:58.5333},{n:"Khasab",lat:26.1799,lon:56.2477},{n:"Nizwa",lat:22.9333,lon:57.5333},{n:"Rustaq",lat:23.3906,lon:57.4244},{n:"Salalah",lat:17.0151,lon:54.0924},{n:"Sohar",lat:24.3420,lon:56.7299},{n:"Sur",lat:22.5667,lon:59.5289}]},
-    {country:"Malaysia",       method:17, methodName:"JAKIM (Jabatan Kemajuan Islam Malaysia)", cities:[{n:"Kuala Lumpur",lat:3.1390,lon:101.6869},{n:"Alor Setar",lat:6.1254,lon:100.3673},{n:"George Town",lat:5.4164,lon:100.3327},{n:"Ipoh",lat:4.5975,lon:101.0901},{n:"Johor Bahru",lat:1.4927,lon:103.7414},{n:"Kangar",lat:6.4414,lon:100.1986},{n:"Kota Bharu",lat:6.1333,lon:102.2383},{n:"Kota Kinabalu",lat:5.9804,lon:116.0735},{n:"Kuala Terengganu",lat:5.3302,lon:103.1408},{n:"Kuantan",lat:3.8167,lon:103.3333},{n:"Kuching",lat:1.5533,lon:110.3592},{n:"Malacca City",lat:2.1896,lon:102.2501},{n:"Putrajaya",lat:2.9264,lon:101.6964},{n:"Seremban",lat:2.7258,lon:101.9424},{n:"Shah Alam",lat:3.0738,lon:101.5183}]},
-    {country:"Singapore",      method:11, methodName:"MUIS (Majlis Ugama Islam Singapura)", cities:[{n:"Singapore",lat:1.3521,lon:103.8198}]},
-    {country:"United States",  method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Washington",lat:38.9072,lon:-77.0369},{n:"Albany",lat:42.6526,lon:-73.7562},{n:"Annapolis",lat:38.9784,lon:-76.4922},{n:"Atlanta",lat:33.7490,lon:-84.3880},{n:"Augusta",lat:44.3106,lon:-69.7795},{n:"Austin",lat:30.2672,lon:-97.7431},{n:"Baton Rouge",lat:30.4515,lon:-91.1546},{n:"Bismarck",lat:46.8083,lon:-100.7837},{n:"Boise",lat:43.6150,lon:-116.2023},{n:"Boston",lat:42.3601,lon:-71.0589},{n:"Carson City",lat:39.1638,lon:-119.7674},{n:"Charleston",lat:38.3498,lon:-81.6326},{n:"Cheyenne",lat:41.1400,lon:-104.8202},{n:"Columbia",lat:34.0007,lon:-81.0348},{n:"Columbus",lat:39.9612,lon:-82.9988},{n:"Concord",lat:43.2081,lon:-71.5376},{n:"Denver",lat:39.7392,lon:-104.9903},{n:"Des Moines",lat:41.5868,lon:-93.6250},{n:"Dover",lat:39.1582,lon:-75.5244},{n:"Frankfort",lat:38.1867,lon:-84.8754},{n:"Harrisburg",lat:40.2732,lon:-76.8867},{n:"Hartford",lat:41.7658,lon:-72.6734},{n:"Helena",lat:46.5891,lon:-112.0391},{n:"Honolulu",lat:21.3099,lon:-157.8581},{n:"Indianapolis",lat:39.7684,lon:-86.1581},{n:"Jackson",lat:32.2988,lon:-90.1848},{n:"Jefferson City",lat:38.5767,lon:-92.1735},{n:"Juneau",lat:58.3019,lon:-134.4197},{n:"Lansing",lat:42.7325,lon:-84.5555},{n:"Lincoln",lat:40.8136,lon:-96.7026},{n:"Little Rock",lat:34.7465,lon:-92.2896},{n:"Madison",lat:43.0731,lon:-89.4012},{n:"Montgomery",lat:32.3792,lon:-86.3077},{n:"Montpelier",lat:44.2601,lon:-72.5754},{n:"Nashville",lat:36.1627,lon:-86.7816},{n:"Oklahoma City",lat:35.4676,lon:-97.5164},{n:"Olympia",lat:47.0379,lon:-122.9007},{n:"Phoenix",lat:33.4484,lon:-112.0740},{n:"Pierre",lat:44.3683,lon:-100.3510},{n:"Providence",lat:41.8240,lon:-71.4128},{n:"Raleigh",lat:35.7796,lon:-78.6382},{n:"Richmond",lat:37.5407,lon:-77.4360},{n:"Sacramento",lat:38.5816,lon:-121.4944},{n:"Saint Paul",lat:44.9537,lon:-93.0900},{n:"Salem",lat:44.9429,lon:-123.0351},{n:"Salt Lake City",lat:40.7608,lon:-111.8910},{n:"Santa Fe",lat:35.6870,lon:-105.9378},{n:"Springfield",lat:39.7817,lon:-89.6501},{n:"Tallahassee",lat:30.4383,lon:-84.2807},{n:"Topeka",lat:39.0473,lon:-95.6752},{n:"Trenton",lat:40.2206,lon:-74.7597}]},
-    {country:"Canada",         method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Toronto",lat:43.6532,lon:-79.3832},{n:"Ottawa",lat:45.4215,lon:-75.6972},{n:"Charlottetown",lat:46.2382,lon:-63.1311},{n:"Edmonton",lat:53.5461,lon:-113.4938},{n:"Fredericton",lat:45.9636,lon:-66.6431},{n:"Halifax",lat:44.6488,lon:-63.5752},{n:"Quebec City",lat:46.8139,lon:-71.2080},{n:"Regina",lat:50.4452,lon:-104.6189},{n:"St. John's",lat:47.5615,lon:-52.7126},{n:"Victoria",lat:48.4284,lon:-123.3656},{n:"Winnipeg",lat:49.8951,lon:-97.1384}]},
-    {country:"United Kingdom", method:3,  methodName:"Muslim World League", cities:[{n:"London",lat:51.5074,lon:-0.1278},{n:"Belfast",lat:54.5973,lon:-5.9301},{n:"Cardiff",lat:51.4816,lon:-3.1791},{n:"Edinburgh",lat:55.9533,lon:-3.1883}]},
-    {country:"Australia",      method:3,  methodName:"Muslim World League", cities:[{n:"Sydney",lat:-33.8688,lon:151.2093},{n:"Canberra",lat:-35.2809,lon:149.1300},{n:"Adelaide",lat:-34.9285,lon:138.6007},{n:"Brisbane",lat:-27.4698,lon:153.0251},{n:"Darwin",lat:-12.4634,lon:130.8456},{n:"Hobart",lat:-42.8821,lon:147.3272},{n:"Melbourne",lat:-37.8136,lon:144.9631},{n:"Perth",lat:-31.9505,lon:115.8605}]}
+    {country:"India",          method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai"},{n:"Delhi"},{n:"Agartala"},{n:"Aizawl"},{n:"Amaravati"},{n:"Bengaluru"},{n:"Bhopal"},{n:"Bhubaneswar"},{n:"Chandigarh"},{n:"Dehradun"},{n:"Gandhinagar"},{n:"Gangtok"},{n:"Guwahati"},{n:"Hyderabad"},{n:"Imphal"},{n:"Itanagar"},{n:"Jaipur"},{n:"Jammu"},{n:"Kohima"},{n:"Kolkata"},{n:"Lucknow"},{n:"Mumbai"},{n:"Panaji"},{n:"Patna"},{n:"Port Blair"},{n:"Puducherry"},{n:"Raipur"},{n:"Ranchi"},{n:"Shillong"},{n:"Shimla"},{n:"Srinagar"},{n:"Thiruvananthapuram"}]},
+    {country:"Pakistan",       method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Karachi"},{n:"Islamabad"},{n:"Lahore"},{n:"Peshawar"},{n:"Quetta"}]},
+    {country:"Bangladesh",     method:1,  methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Dhaka"},{n:"Barishal"},{n:"Chattogram"},{n:"Khulna"},{n:"Mymensingh"},{n:"Rajshahi"},{n:"Rangpur"},{n:"Sylhet"}]},
+    {country:"Sri Lanka",      method:3,  methodName:"Muslim World League", cities:[{n:"Colombo"},{n:"Anuradhapura"},{n:"Badulla"},{n:"Galle"},{n:"Jaffna"},{n:"Kandy"},{n:"Kurunegala"},{n:"Ratnapura"},{n:"Trincomalee"}]},
+    {country:"Saudi Arabia",   method:4,  methodName:"Umm Al-Qura University, Makkah", cities:[{n:"Makkah"},{n:"Madinah"},{n:"Riyadh"},{n:"Abha"},{n:"Al Bahah"},{n:"Arar"},{n:"Buraydah"},{n:"Dammam"},{n:"Hail"},{n:"Jazan"},{n:"Najran"},{n:"Sakaka"},{n:"Tabuk"}]},
+    {country:"Qatar",          method:10, methodName:"Qatar", cities:[{n:"Doha"},{n:"Al Rayyan"},{n:"Al Wakrah"},{n:"Al Khor"}]},
+    {country:"Kuwait",         method:9,  methodName:"Kuwait", cities:[{n:"Kuwait City"},{n:"Ahmadi"},{n:"Al Jahra"},{n:"Farwaniya"},{n:"Hawalli"},{n:"Mubarak Al-Kabeer"}]},
+    {country:"Oman",           method:3,  methodName:"Muslim World League", cities:[{n:"Muscat"},{n:"Buraimi"},{n:"Haima"},{n:"Ibri"},{n:"Ibra"},{n:"Khasab"},{n:"Nizwa"},{n:"Rustaq"},{n:"Salalah"},{n:"Sohar"},{n:"Sur"}]},
+    {country:"Malaysia",       method:17, methodName:"JAKIM (Jabatan Kemajuan Islam Malaysia)", cities:[{n:"Kuala Lumpur"},{n:"Alor Setar"},{n:"George Town"},{n:"Ipoh"},{n:"Johor Bahru"},{n:"Kangar"},{n:"Kota Bharu"},{n:"Kota Kinabalu"},{n:"Kuala Terengganu"},{n:"Kuantan"},{n:"Kuching"},{n:"Malacca City"},{n:"Putrajaya"},{n:"Seremban"},{n:"Shah Alam"}]},
+    {country:"Singapore",      method:11, methodName:"MUIS (Majlis Ugama Islam Singapura)", cities:[{n:"Singapore"}]},
+    {country:"United States",  method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Washington"},{n:"Albany"},{n:"Annapolis"},{n:"Atlanta"},{n:"Augusta"},{n:"Austin"},{n:"Baton Rouge"},{n:"Bismarck"},{n:"Boise"},{n:"Boston"},{n:"Carson City"},{n:"Charleston"},{n:"Cheyenne"},{n:"Columbia"},{n:"Columbus"},{n:"Concord"},{n:"Denver"},{n:"Des Moines"},{n:"Dover"},{n:"Frankfort"},{n:"Harrisburg"},{n:"Hartford"},{n:"Helena"},{n:"Honolulu"},{n:"Indianapolis"},{n:"Jackson"},{n:"Jefferson City"},{n:"Juneau"},{n:"Lansing"},{n:"Lincoln"},{n:"Little Rock"},{n:"Madison"},{n:"Montgomery"},{n:"Montpelier"},{n:"Nashville"},{n:"Oklahoma City"},{n:"Olympia"},{n:"Phoenix"},{n:"Pierre"},{n:"Providence"},{n:"Raleigh"},{n:"Richmond"},{n:"Sacramento"},{n:"Saint Paul"},{n:"Salem"},{n:"Salt Lake City"},{n:"Santa Fe"},{n:"Springfield"},{n:"Tallahassee"},{n:"Topeka"},{n:"Trenton"}]},
+    {country:"Canada",         method:2,  methodName:"Islamic Society of North America (ISNA)", cities:[{n:"Toronto"},{n:"Ottawa"},{n:"Charlottetown"},{n:"Edmonton"},{n:"Fredericton"},{n:"Halifax"},{n:"Quebec City"},{n:"Regina"},{n:"St. John's"},{n:"Victoria"},{n:"Winnipeg"}]},
+    {country:"United Kingdom", method:3,  methodName:"Muslim World League", cities:[{n:"London"},{n:"Belfast"},{n:"Cardiff"},{n:"Edinburgh"}]},
+    {country:"Australia",      method:3,  methodName:"Muslim World League", cities:[{n:"Sydney"},{n:"Canberra"},{n:"Adelaide"},{n:"Brisbane"},{n:"Darwin"},{n:"Hobart"},{n:"Melbourne"},{n:"Perth"}]}
   ];
-  function worldCityCoords(c, cityName){
-    for(var i=0;i<c.cities.length;i++){ if(c.cities[i].n===cityName) return c.cities[i]; }
-    return null;
-  }
   var world={loaded:false, city:"", tz:null, timings:null, place:null};
   function worldCountry(name){
     for(var i=0;i<WORLD.length;i++){ if(WORLD[i].country===name) return WORLD[i]; }
@@ -870,7 +826,7 @@
      then load that place's prayer times from Aladhan's by-coordinates
      endpoint, with the calculation method chosen from the result's country
      code. Coordinates and times always come from those APIs — never
-     invented. The Qibla card and the Monthly view follow the place too. */
+     invented. The Monthly view follows the place too. */
   var CC_METHOD={
     "IN":{m:1,  n:"University of Islamic Sciences, Karachi"},
     "PK":{m:1,  n:"University of Islamic Sciences, Karachi"},
@@ -900,8 +856,6 @@
   function loadWorldPlace(pl){
     world.place=pl; world.city=pl.name; world.tz=null; world.timings=null;
     $("wCityName").textContent=pl.name+(pl.country ? ", "+pl.country : "");
-
-    setQibla("wqRot","wqDeg","wqName", pl.lat, pl.lon, pl.name);
     $("wStatus").textContent="Loading times for "+pl.name+"…";
     fetchWorldCoords(dateStr(new Date()), pl.lat, pl.lon, pl.method)
       .then(function(data){
@@ -984,9 +938,6 @@
     var city=$("wCitySel").value;
     world.city=city; world.tz=null; world.timings=null; world.place=null;
     $("wCityName").textContent=city;
-
-    var wco=worldCityCoords(c, city);
-    if(wco) setQibla("wqRot","wqDeg","wqName", wco.lat, wco.lon, city);
     $("wStatus").textContent="Loading times for "+city+"…";
     fetchWorld(dateStr(new Date()), city, c)
       .then(function(data){
@@ -1195,6 +1146,28 @@
     $("stars").innerHTML=html;
   })();
 
+  /* Dark mode: the toggle pins the sky to the night palette (the CSS does
+     the painting via body.dark — sky gradient, moon, stars). The choice is
+     remembered where localStorage is available; default is the normal
+     time-of-day sky. Applied once here and once per tap — no per-second
+     writes. */
+  var darkMode=false;
+  try{ darkMode = localStorage.getItem("pt-theme")==="dark"; }catch(e){}
+  function applyTheme(){
+    document.body.classList.toggle("dark", darkMode);
+    var b=$("themeBtn");
+    if(b){
+      b.setAttribute("aria-label", darkMode ? "Switch to light mode" : "Switch to dark mode");
+      b.title = darkMode ? "Light mode" : "Dark mode";
+    }
+  }
+  applyTheme();
+  $("themeBtn").addEventListener("click", function(){
+    darkMode=!darkMode;
+    try{ localStorage.setItem("pt-theme", darkMode ? "dark" : "light"); }catch(e){}
+    applyTheme();
+  });
+
   buildList();
   applyData(FALLBACK.timings, FALLBACK.greg, FALLBACK.hijri);
   var savedCity=null;
@@ -1204,7 +1177,12 @@
   loadVerse();
   loadOccasions();
   setInterval(tick, 1000);
-  $("citySel").addEventListener("change", function(){ loadCity(this.value); });
+  $("citySel").addEventListener("change", function(){
+    loadCity(this.value);
+    /* if the Monthly view is on screen for a UAE city, follow the picker so
+       the table and the selector never show different cities */
+    if(state.tab==="monthly" && !month.ctxWorld){ month.ctxKey=""; ensureMonth("uae"); }
+  });
   $("resetBtn").addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); state.viewIdx=null; tick(); });
   /* tapping the hero card steps to the next prayer, same as re-tapping the
      selected row; the reset button inside it stops propagation (above) */
