@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050914"/>
+      <stop offset="0.45" stop-color="#0b1026"/>
+      <stop offset="1" stop-color="#1b2340"/>
+    </linearGradient>
+    <mask id="carve">
+      <circle cx="256" cy="205" r="133" fill="#fff"/>
+      <circle cx="312" cy="165" r="114" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="205" r="133" fill="#f3c969" mask="url(#carve)"/>
+  <polygon fill="#f3c969" points="325,110 331,131 352,138 331,145 325,166 319,145 298,138 319,131"/>
+  <text x="256" y="425" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="54" font-weight="700" letter-spacing="20" fill="#f3c969">SALAH</text>
+</svg>
