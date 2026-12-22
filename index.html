@@ -179,17 +179,17 @@
   .mtable-scroll{margin-top:14px;max-height:68vh;overflow:auto;border:1px solid var(--card-line);
     border-radius:var(--radius);background:var(--card);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .mtable{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-  .mtable th,.mtable td{padding:7px 5px;text-align:right;font-size:.8rem;white-space:nowrap}
-  .mtable th:first-child,.mtable td:first-child{text-align:left;padding-left:10px}
-  .mtable th:last-child,.mtable td:last-child{padding-right:10px}
-  .mtable thead th{position:sticky;top:0;z-index:2;background:rgba(10,14,32,.94);color:var(--gold);
-    font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--card-line)}
-  .mtable tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
-  .mtable td .dw{color:var(--ink-dim);font-size:.72rem}
-  .mtable tbody tr{cursor:pointer}
-  .mtable tr.sel td{background:rgba(243,201,105,.18);font-weight:700}
-  .mtable tr.sel td:first-child{color:var(--gold)}
+  .mgrid{display:grid;grid-template-columns:1fr;gap:10px;padding:10px;font-variant-numeric:tabular-nums}
+  .mday{border:1px solid var(--card-line);border-radius:14px;padding:10px 12px;cursor:pointer;background:rgba(255,255,255,.02)}
+  .mday-h{display:flex;align-items:baseline;gap:8px}
+  .mday-h b{font-size:1.3rem;line-height:1;color:#fff}
+  .mday-h .dw{color:var(--ink-dim);font-size:.78rem;font-weight:600}
+  .mday-h .mh{margin-left:auto;color:var(--gold);font-size:.75rem;font-weight:600;white-space:nowrap}
+  .mday-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin-top:9px}
+  .mday-grid .mp span{display:block;color:var(--ink-dim);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase}
+  .mday-grid .mp b{font-size:.88rem;font-weight:600;color:var(--ink)}
+  .mday.sel{border-color:var(--gold);background:rgba(243,201,105,.16);box-shadow:inset 0 0 0 1px var(--gold)}
+  .mday.sel .mday-h b{color:var(--gold)}
   .dates .greg{color:#fff;font-weight:600}
   .wlocal{margin-top:6px;color:var(--ink-dim);font-size:.95rem;font-variant-numeric:tabular-nums}
   .wlocal b{color:#fff}
@@ -232,9 +232,10 @@
     .verse .en{font-size:1.25rem}
     .mnav .mtitle b{font-size:1.3rem}
     .mtable-scroll{max-height:74vh}
-    .mtable th,.mtable td{padding:11px 10px;font-size:.95rem}
-    .mtable thead th{font-size:.74rem}
-    .mtable td .dw{font-size:.8rem}
+    .mgrid{grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+    .mday{padding:12px 14px}
+    .mday-grid .mp b{font-size:.95rem}
+    .mday-h .dw{font-size:.85rem}
     .refresh{font-size:1rem}
   }
   /* Wide desktop: the lower cards (Verse of the Day, Islamic Dates) each
@@ -351,10 +352,6 @@
     <div class="city-picker">
       <label for="wCountrySel">Country</label>
       <select id="wCountrySel"></select>
-    </div>
-    <div class="city-picker">
-      <label for="wCitySel">City</label>
-      <select id="wCitySel"></select>
       <div class="city-status" id="wStatus"></div>
     </div>
     <section class="list" id="wlist"></section>
@@ -371,10 +368,7 @@
     </div>
     <div class="city-status" id="mStatus"></div>
     <div class="mtable-scroll">
-      <table class="mtable" aria-label="Monthly prayer timetable">
-        <thead><tr><th>Date</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead>
-        <tbody id="mBody"></tbody>
-      </table>
+      <div class="mgrid" id="mBody" role="table" aria-label="Monthly prayer timetable"></div>
     </div>
     <footer>
       <span class="copyright">© Salahuae. All rights reserved.</span>
@@ -813,7 +807,7 @@
      method. Correct method per country matters — a wrong method means wrong
      times and lost trust, so the method travels with the country entry. */
   var WORLD=[
-    {country:"India", method:1, methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai",la:13.0827,lo:80.2707},{n:"Delhi",la:28.6139,lo:77.209},{n:"Agartala",la:23.8315,lo:91.2868},{n:"Aizawl",la:23.7307,lo:92.7173},{n:"Amaravati",la:16.5062,lo:80.348},{n:"Bengaluru",la:12.9716,lo:77.5946},{n:"Bhopal",la:23.2599,lo:77.4126},{n:"Bhubaneswar",la:20.2961,lo:85.8245},{n:"Chandigarh",la:30.7333,lo:76.7794},{n:"Dehradun",la:30.3165,lo:78.0322},{n:"Gandhinagar",la:23.2232,lo:72.65},{n:"Gangtok",la:27.3389,lo:88.6065},{n:"Guwahati",la:26.1445,lo:91.7362},{n:"Hyderabad",la:17.385,lo:78.4867},{n:"Imphal",la:24.817,lo:93.9368},{n:"Itanagar",la:27.0844,lo:93.6053},{n:"Jaipur",la:26.9124,lo:75.7873},{n:"Jammu",la:32.7266,lo:74.857},{n:"Kohima",la:25.6751,lo:94.1086},{n:"Kolkata",la:22.5726,lo:88.3639},{n:"Lucknow",la:26.8467,lo:80.9462},{n:"Mumbai",la:19.076,lo:72.8777},{n:"Panaji",la:15.4909,lo:73.8278},{n:"Patna",la:25.5941,lo:85.1376},{n:"Port Blair",la:11.6234,lo:92.7265},{n:"Puducherry",la:11.9416,lo:79.8083},{n:"Raipur",la:21.2514,lo:81.6296},{n:"Ranchi",la:23.3441,lo:85.3096},{n:"Shillong",la:25.5788,lo:91.8933},{n:"Shimla",la:31.1048,lo:77.1734},{n:"Srinagar",la:34.0837,lo:74.7973},{n:"Thiruvananthapuram",la:8.5241,lo:76.9366}]},
+    {country:"India", method:1, methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai",la:13.0827,lo:80.2707},{n:"New Delhi",la:28.6139,lo:77.209},{n:"Agartala",la:23.8315,lo:91.2868},{n:"Aizawl",la:23.7307,lo:92.7173},{n:"Amaravati",la:16.5062,lo:80.348},{n:"Bengaluru",la:12.9716,lo:77.5946},{n:"Bhopal",la:23.2599,lo:77.4126},{n:"Bhubaneswar",la:20.2961,lo:85.8245},{n:"Chandigarh",la:30.7333,lo:76.7794},{n:"Dehradun",la:30.3165,lo:78.0322},{n:"Gandhinagar",la:23.2232,lo:72.65},{n:"Gangtok",la:27.3389,lo:88.6065},{n:"Guwahati",la:26.1445,lo:91.7362},{n:"Hyderabad",la:17.385,lo:78.4867},{n:"Imphal",la:24.817,lo:93.9368},{n:"Itanagar",la:27.0844,lo:93.6053},{n:"Jaipur",la:26.9124,lo:75.7873},{n:"Jammu",la:32.7266,lo:74.857},{n:"Kohima",la:25.6751,lo:94.1086},{n:"Kolkata",la:22.5726,lo:88.3639},{n:"Lucknow",la:26.8467,lo:80.9462},{n:"Mumbai",la:19.076,lo:72.8777},{n:"Panaji",la:15.4909,lo:73.8278},{n:"Patna",la:25.5941,lo:85.1376},{n:"Port Blair",la:11.6234,lo:92.7265},{n:"Puducherry",la:11.9416,lo:79.8083},{n:"Raipur",la:21.2514,lo:81.6296},{n:"Ranchi",la:23.3441,lo:85.3096},{n:"Shillong",la:25.5788,lo:91.8933},{n:"Shimla",la:31.1048,lo:77.1734},{n:"Srinagar",la:34.0837,lo:74.7973},{n:"Thiruvananthapuram",la:8.5241,lo:76.9366}]},
     {country:"Afghanistan", method:3, methodName:"Muslim World League", byCoords:true, cities:[{n:"Kabul",la:34.5553,lo:69.2075}]},
     {country:"Albania", method:3, methodName:"Muslim World League", byCoords:true, cities:[{n:"Tirana",la:41.3275,lo:19.8187}]},
     {country:"Algeria", method:3, methodName:"Muslim World League", byCoords:true, cities:[{n:"Algiers",la:36.7538,lo:3.0588}]},
@@ -1015,6 +1009,24 @@
     for(var i=0;i<WORLD.length;i++){ if(WORLD[i].country===name) return WORLD[i]; }
     return WORLD[0];
   }
+  /* The World tab has no city picker (owner's order): choosing a country
+     loads its CAPITAL. Capitals for the multi-city countries, matched to
+     the city names in the dataset; every other country in WORLD carries
+     its capital as its single city. Any other city is found via search. */
+  var WORLD_CAPITAL={
+    "India":"New Delhi", "Pakistan":"Islamabad", "Bangladesh":"Dhaka",
+    "Sri Lanka":"Colombo", "Saudi Arabia":"Riyadh", "Qatar":"Doha",
+    "Kuwait":"Kuwait City", "Malaysia":"Kuala Lumpur", "Singapore":"Singapore",
+    "United States":"Washington", "Canada":"Ottawa", "United Kingdom":"London",
+    "Australia":"Canberra", "Oman":"Muscat"
+  };
+  function capitalCityOf(c){
+    var want=WORLD_CAPITAL[c.country];
+    if(want){
+      for(var i=0;i<c.cities.length;i++){ if(c.cities[i].n===want) return c.cities[i]; }
+    }
+    return c.cities[0];
+  }
   /* API timings can carry suffixes in some locales — parse the leading HH:MM only */
   function parseHM(s){
     var m=/^(\d{1,2}):(\d{2})/.exec(String(s||""));
@@ -1043,12 +1055,6 @@
         '<div class="tm"><span id="wtm-'+p.key+'">--:--</span></div></div>';
     });
     $("wlist").innerHTML=html;
-  }
-  function fillWorldCities(){
-    var c=worldCountry($("wCountrySel").value);
-    var html="";
-    c.cities.forEach(function(o){ html+='<option value="'+o.n+'">'+o.n+'</option>'; });
-    $("wCitySel").innerHTML=html;
   }
   function worldUrl(dd, city, c){
     return "https://api.aladhan.com/v1/timingsByCity/"+dd+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(c.country)+"&method="+c.method;
@@ -1177,18 +1183,15 @@
   }
   function loadWorld(){
     var c=worldCountry($("wCountrySel").value);
-    var city=$("wCitySel").value;
+    var cap=capitalCityOf(c);
+    var city=cap.n;
     /* capital-only entries load by coordinates (the same tested path the
        search flow uses), so their times resolve reliably anywhere on Earth
        and the Monthly view follows the place */
     if(c.byCoords){
-      for(var ci=0;ci<c.cities.length;ci++){
-        if(c.cities[ci].n===city){
-          loadWorldPlace({name:city, country:c.country, lat:c.cities[ci].la, lon:c.cities[ci].lo,
-            method:c.method, methodName:c.methodName});
-          return;
-        }
-      }
+      loadWorldPlace({name:city, country:c.country, lat:cap.la, lon:cap.lo,
+        method:c.method, methodName:c.methodName});
+      return;
     }
     world.city=city; world.tz=null; world.timings=null; world.place=null;
     $("wCityName").textContent=city;
@@ -1305,7 +1308,7 @@
         coords:{lat:world.place.lat, lon:world.place.lon}};
     }
     var c=worldCountry($("wCountrySel").value);
-    return {city:$("wCitySel").value, country:c.country, method:c.method,
+    return {city:capitalCityOf(c).n, country:c.country, method:c.method,
       methodName:c.methodName, tz:world.tz};
   }
   function ensureMonth(from){
@@ -1399,13 +1402,15 @@
     var todayStr=monthTodayStr(ctx);
     var html="";
     days.forEach(function(d){
-      var g=d.date.gregorian;
-      html+='<tr'+(g.date===todayStr?' class="sel"':'')+'><td><b>'+(+g.day)+'</b> <span class="dw">'+g.weekday.en.slice(0,3)+'</span></td>';
+      var g=d.date.gregorian, hj=d.date.hijri;
+      html+='<div class="mday'+(g.date===todayStr?' sel':'')+'" role="row"><div class="mday-h"><b>'+(+g.day)+'</b><span class="dw">'+g.weekday.en.slice(0,3)+'</span>'
+        +(hj ? '<span class="mh">'+(+hj.day)+' '+hj.month.en+'</span>' : '')
+        +'</div><div class="mday-grid">';
       PRAYERS.forEach(function(p){
         var hm=parseHM(d.timings[p.key]);
-        html+='<td>'+(hm ? fmt12HM(hm) : "--:--")+'</td>';
+        html+='<div class="mp"><span>'+p.en+'</span><b>'+(hm ? fmt12HM(hm) : "--:--")+'</b></div>';
       });
-      html+='</tr>';
+      html+='</div></div>';
     });
     $("mBody").innerHTML=html;
   }
@@ -1475,26 +1480,25 @@
   $("mPrev").addEventListener("click", function(){ stepMonth(-1); });
   $("mNext").addEventListener("click", function(){ stepMonth(1); });
   /* the gold highlight is a movable tab, not locked to today: tapping any day
-     row moves it there (colour only — no shake, scale or layout shift). Each
+     box moves it there (colour only — no shake, scale or layout shift). Each
      fresh render (load, month or city change) starts it on today again. */
   $("mBody").addEventListener("click", function(e){
-    var tr=e.target;
-    while(tr && tr.tagName!=="TR") tr=tr.parentNode;
-    if(!tr || tr.parentNode!==$("mBody")) return;
-    var cur=$("mBody").querySelectorAll("tr.sel");
+    var box=e.target;
+    while(box && !(box.classList && box.classList.contains("mday"))) box=box.parentNode;
+    if(!box || box.parentNode!==$("mBody")) return;
+    var cur=$("mBody").querySelectorAll(".mday.sel");
     for(var i=0;i<cur.length;i++) cur[i].classList.remove("sel");
-    tr.classList.add("sel");
+    box.classList.add("sel");
   });
-  /* world selects: countries from WORLD (India first), cities follow the country */
+  /* world picker: countries from WORLD (India first); choosing one loads
+     its capital — other cities come from the search box */
   (function(){
     var html="";
     WORLD.forEach(function(c){ html+='<option value="'+c.country+'">'+c.country+'</option>'; });
     $("wCountrySel").innerHTML=html;
-    fillWorldCities();
     buildWorldList();
   })();
-  $("wCountrySel").addEventListener("change", function(){ fillWorldCities(); loadWorld(); });
-  $("wCitySel").addEventListener("change", function(){ loadWorld(); });
+  $("wCountrySel").addEventListener("change", function(){ loadWorld(); });
   $("wSearchBtn").addEventListener("click", doSearch);
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
 })();
