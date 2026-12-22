@@ -189,6 +189,68 @@
   .wlocal{margin-top:6px;color:var(--ink-dim);font-size:.95rem;font-variant-numeric:tabular-nums}
   .wlocal b{color:#fff}
   @media (min-width:520px){ .hero .next-time{font-size:3.4rem} h1{font-size:2.3rem} }
+  /* ---------- desktop scale-up ----------
+     Owner feedback: on a PC monitor the page sat as a small phone-width
+     column in a sea of sky. Everything in these two blocks applies ONLY at
+     desktop widths — below 1024px not a single rule changes, so the mobile
+     layout stays pixel-identical. The root font steps to 18px (112.5%), so
+     every rem size grows together; the top bar and the footer line are
+     pinned to their exact mobile pixel sizes so they stay unchanged. */
+  @media (min-width:1024px){
+    html{font-size:18px}
+    .wrap{max-width:940px;padding:30px 24px 170px}
+    .topbar{font-size:13.6px}
+    .topbar .tclock{font-size:17.3px}
+    .topbar .tday{font-size:11.5px}
+    footer{font-size:12.8px}
+    footer .copyright{font-size:11.5px}
+    .brand{font-size:1.2rem}
+    .brand-ar{font-size:1.8rem}
+    h1{font-size:2.6rem}
+    .hero{padding:30px 26px}
+    .hero .next-name{font-size:2.5rem}
+    .hero .next-time{font-size:4.2rem}
+    .countdown span{font-size:1.7rem}
+    .progress{height:10px}
+    .hero-reset{font-size:1rem}
+    .row{min-height:84px;padding:18px 24px;gap:16px}
+    .row .ic{font-size:1.6rem;width:44px}
+    .row .nm b{font-size:1.2rem}
+    .row .nm span{font-size:1rem}
+    .row .tm{font-size:1.45rem}
+    .tabs button{min-height:52px;font-size:1rem}
+    .city-picker{max-width:460px}
+    .city-picker select{min-height:52px;font-size:1rem}
+    .wsearch input,.wsearch button{min-height:52px}
+    .verse{padding:28px 26px}
+    .verse .ar{font-size:1.8rem}
+    .verse .en{font-size:1.12rem}
+    .dial{width:230px;height:230px}
+    .qrim{top:10px}
+    .qline{top:72px;height:43px}
+    .dl{font-size:.82rem}
+    .dl-n{top:9px}
+    .dl-s{bottom:9px}
+    .dl-e{right:12px}
+    .dl-w{left:12px}
+    .qdeg{font-size:2.4rem}
+    .mnav .mtitle b{font-size:1.3rem}
+    .mtable-scroll{max-height:74vh}
+    .mtable th,.mtable td{padding:11px 10px;font-size:.95rem}
+    .mtable thead th{font-size:.74rem}
+    .mtable td .dw{font-size:.8rem}
+    .refresh{font-size:1rem}
+  }
+  /* Wide desktop: the three lower cards (Qibla, Verse of the Day, Islamic
+     Dates) sit two-abreast. Grid auto-flow follows the DOM, so the visual
+     order is unchanged; everything else spans the full column. */
+  @media (min-width:1200px){
+    #uaeView{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+    #uaeView>*{margin-top:0}
+    #uaeView>.hero{grid-column:1/-1;margin-top:20px}
+    #uaeView>.hint,#uaeView>.list,#uaeView>.refresh,#uaeView>footer{grid-column:1/-1}
+    #uaeView>.refresh{justify-self:center}
+  }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
