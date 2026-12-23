@@ -308,7 +308,14 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<link rel="icon" type="image/svg+xml" href="icon.svg"></head>
+<link rel="icon" type="image/svg+xml" href="icon.svg"><style>
+/* Bright-sky readability: at day/Asr the sky is pale, so letters switch to dark on light glass */
+body:not(.dark):has(.sky-day),body:not(.dark):has(.sky-asr){--ink:#152030;--ink-dim:rgba(21,32,48,.82);--card:rgba(255,255,255,.52);--card-line:rgba(21,32,48,.2);--gold:#9a6a0c}
+body:not(.dark):has(.sky-day) .progress,body:not(.dark):has(.sky-asr) .progress{background:rgba(21,32,48,.22)}
+body:not(.dark):has(.sky-day) .verse .en,body:not(.dark):has(.sky-asr) .verse .en{color:#152030}
+body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.viewing{background:rgba(243,201,105,.4)}
+</style>
+</head>
 <body>
 <div class="sky sky-night" id="sky"></div>
 <div class="stars" id="stars"></div>
