@@ -159,6 +159,13 @@
   #stickyBar[hidden]{display:none}
   #stickyBar b{color:var(--gold);font-variant-numeric:tabular-nums}
   body.sb-on{padding-bottom:52px}
+  .apphelp-btn{background:none;border:0;color:var(--gold);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:10px 6px;text-decoration:underline}
+  #installHelp{position:fixed;inset:0;z-index:70;background:rgba(4,6,12,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+  #installHelp[hidden]{display:none}
+  #installHelp .ih-card{background:#141b31;border:1px solid var(--gold);border-radius:16px;max-width:420px;width:100%;padding:22px;color:#eef2ff}
+  #installHelp h3{margin:0 0 10px;color:var(--gold);font-size:1.05rem}
+  #installHelp p{margin:0 0 8px;font-size:.94rem;line-height:1.55}
+  #installHelp .ih-close{margin-top:12px;background:var(--gold);color:#141b31;border:0;border-radius:99px;padding:10px 22px;font-weight:700;cursor:pointer;min-height:44px}
   footer .copyright{font-size:.72rem;opacity:.7}
   .refresh{
     margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;
@@ -382,7 +389,8 @@ if ('serviceWorker' in navigator) {
   <button class="refresh" id="refreshBtn" type="button">↻ Refresh times</button>
 
   <footer>
-    <span class="copyright">© Salahuae. All rights reserved.</span>
+    <span class="copyright">© Salahuae. All rights reserved.</span><br>
+    <button type="button" id="installHelpBtn" class="apphelp-btn">📲 Get the Salah app</button>
   </footer>
   </div><!-- /uaeView -->
 
@@ -1551,6 +1559,13 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 <div id="stickyBar" hidden><span id="sbText"></span></div>
+<div id="installHelp" hidden>
+  <div class="ih-card">
+    <h3>📲 Get the Salah app — free</h3>
+    <p id="ihText"></p>
+    <button type="button" class="ih-close" id="ihClose">Close</button>
+  </div>
+</div>
 <div id="installBar" hidden>
   <div class="ib-text" id="installText"><b>Get the Salah app</b> — one tap, no Play Store</div>
   <button type="button" id="installBtn">Install</button>
@@ -1582,6 +1597,9 @@ if ('serviceWorker' in navigator) {
   if(/iPhone|iPad|iPod/.test(ua) && !/CriOS|FxiOS/.test(ua)){
     txt.innerHTML='<b>Get the Salah app</b> — tap Share, then "Add to Home Screen"';
     btn.style.display='none'; show();
+  } else if(/iPhone|iPad|iPod/.test(ua)){
+    txt.innerHTML='<b>Get the Salah app</b> — open this page in <b>Safari</b>, then Share → "Add to Home Screen"';
+    btn.style.display='none'; show();
   }
 })();
 </script>
@@ -1604,6 +1622,31 @@ if ('serviceWorker' in navigator) {
     new IntersectionObserver(function(en){ heroVisible=en[0].isIntersecting; sync(); },{threshold:0.15}).observe(hero);
   } else { heroVisible=false; }
   setInterval(sync, 500); sync();
+})();
+</script>
+<script>
+(function(){
+  var help=document.getElementById('installHelp'), txt=document.getElementById('ihText'),
+      openBtn=document.getElementById('installHelpBtn');
+  if(!help||!openBtn) return;
+  var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(ua), safari=ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  var msg;
+  if(ios && safari){
+    msg='On iPhone, apps install only through Safari — you are in Safari, perfect. Tap the <b>Share</b> button (the square with an arrow), then tap <b>"Add to Home Screen"</b>, then <b>Add</b>. The Salah icon will appear on your home screen.';
+  } else if(ios){
+    msg='On iPhone, this browser cannot install apps. Tap the <b>menu (…)</b> and choose <b>"Open in Safari"</b>. In Safari, tap <b>Share</b> → <b>"Add to Home Screen"</b> → <b>Add</b>.';
+  } else if(/Android/.test(ua) && /Chrome/.test(ua) && !/EdgA/.test(ua)){
+    msg='Tap the <b>⋮ menu</b> at the top right of Chrome, then tap <b>"Install app"</b> (or "Add to Home screen"), then <b>Install</b>. The Salah icon will appear on your home screen.';
+  } else if(/Android/.test(ua)){
+    msg='For the smoothest install, open this link in <b>Chrome</b>. In Chrome, tap the <b>⋮ menu</b> → <b>"Install app"</b> → <b>Install</b>.';
+  } else {
+    msg='On a computer, look for the <b>install icon</b> at the right end of the address bar in Chrome or Edge, and click <b>Install</b>.';
+  }
+  txt.innerHTML=msg;
+  openBtn.addEventListener('click', function(){ help.hidden=false; });
+  document.getElementById('ihClose').addEventListener('click', function(){ help.hidden=true; });
+  help.addEventListener('click', function(e){ if(e.target===help) help.hidden=true; });
 })();
 </script>
 </body>
