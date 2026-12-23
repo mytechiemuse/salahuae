@@ -149,12 +149,16 @@
   .occ .on span{color:var(--ink-dim);font-size:.85rem}
   .occ .od{flex:none;color:var(--gold);font-weight:700;font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}
   footer{margin-top:20px;text-align:center;color:var(--ink-dim);font-size:.8rem;line-height:1.7;padding:0 8px}
-  #installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  #installBar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
   #installBar[hidden]{display:none}
   #installBar .ib-text{flex:1;font-size:.86rem;line-height:1.35;color:#eef2ff}
   #installBar .ib-text b{color:var(--gold)}
   #installBtn{background:var(--gold);color:#141b31;border:0;border-radius:99px;padding:9px 18px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
   #installClose{background:transparent;border:0;color:var(--ink-dim);font-size:1.05rem;cursor:pointer;padding:6px 8px;min-height:40px}
+  #stickyBar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(9,13,26,.94);border-top:1px solid var(--gold);padding:9px 16px calc(9px + env(safe-area-inset-bottom));text-align:center;font-size:.92rem;color:#eef2ff}
+  #stickyBar[hidden]{display:none}
+  #stickyBar b{color:var(--gold);font-variant-numeric:tabular-nums}
+  body.sb-on{padding-bottom:52px}
   footer .copyright{font-size:.72rem;opacity:.7}
   .refresh{
     margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;
@@ -1546,6 +1550,7 @@ if ('serviceWorker' in navigator) {
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
 })();
 </script>
+<div id="stickyBar" hidden><span id="sbText"></span></div>
 <div id="installBar" hidden>
   <div class="ib-text" id="installText"><b>Get the Salah app</b> — one tap, no Play Store</div>
   <button type="button" id="installBtn">Install</button>
@@ -1578,6 +1583,27 @@ if ('serviceWorker' in navigator) {
     txt.innerHTML='<b>Get the Salah app</b> — tap Share, then "Add to Home Screen"';
     btn.style.display='none'; show();
   }
+})();
+</script>
+<script>
+(function(){
+  var bar=document.getElementById('stickyBar'), sb=document.getElementById('sbText'),
+      hero=document.getElementById('heroCard'), heroVisible=true, last='';
+  function sync(){
+    var n=document.getElementById('nextName'), t=document.getElementById('nextTime'),
+        c=document.getElementById('cd'), l=document.getElementById('heroLabel');
+    if(!n||!t||!c) return;
+    var label=(l&&l.textContent)||'Next prayer';
+    var html=label+' &middot; <b>'+n.textContent+' '+t.textContent+'</b> &middot; <b>'+c.textContent+'</b> remaining';
+    if(html!==last){ sb.innerHTML=html; last=html; }
+    var show=!heroVisible && hero.offsetParent!==null;
+    if(show && bar.hidden){ bar.hidden=false; document.body.classList.add('sb-on'); }
+    if(!show && !bar.hidden){ bar.hidden=true; document.body.classList.remove('sb-on'); }
+  }
+  if('IntersectionObserver' in window && hero){
+    new IntersectionObserver(function(en){ heroVisible=en[0].isIntersecting; sync(); },{threshold:0.15}).observe(hero);
+  } else { heroVisible=false; }
+  setInterval(sync, 500); sync();
 })();
 </script>
 </body>
