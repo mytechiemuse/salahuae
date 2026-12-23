@@ -149,6 +149,12 @@
   .occ .on span{color:var(--ink-dim);font-size:.85rem}
   .occ .od{flex:none;color:var(--gold);font-weight:700;font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}
   footer{margin-top:20px;text-align:center;color:var(--ink-dim);font-size:.8rem;line-height:1.7;padding:0 8px}
+  #installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  #installBar[hidden]{display:none}
+  #installBar .ib-text{flex:1;font-size:.86rem;line-height:1.35;color:#eef2ff}
+  #installBar .ib-text b{color:var(--gold)}
+  #installBtn{background:var(--gold);color:#141b31;border:0;border-radius:99px;padding:9px 18px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
+  #installClose{background:transparent;border:0;color:var(--ink-dim);font-size:1.05rem;cursor:pointer;padding:6px 8px;min-height:40px}
   footer .copyright{font-size:.72rem;opacity:.7}
   .refresh{
     margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;
@@ -1538,6 +1544,40 @@ if ('serviceWorker' in navigator) {
   $("wCountrySel").addEventListener("change", function(){ loadWorld(); });
   $("wSearchBtn").addEventListener("click", doSearch);
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
+})();
+</script>
+<div id="installBar" hidden>
+  <div class="ib-text" id="installText"><b>Get the Salah app</b> — one tap, no Play Store</div>
+  <button type="button" id="installBtn">Install</button>
+  <button type="button" id="installClose" aria-label="Dismiss">✕</button>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('installBar'), btn=document.getElementById('installBtn'),
+      txt=document.getElementById('installText'), deferred=null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(standalone) return;
+  try{ if(localStorage.getItem('pt-install-dismissed')==='1') return; }catch(e){}
+  function show(){ bar.hidden=false; }
+  function hide(){ bar.hidden=true; }
+  document.getElementById('installClose').addEventListener('click', function(){
+    hide(); try{ localStorage.setItem('pt-install-dismissed','1'); }catch(e){}
+  });
+  window.addEventListener('beforeinstallprompt', function(ev){
+    ev.preventDefault(); deferred=ev; show();
+  });
+  window.addEventListener('appinstalled', function(){ hide(); });
+  btn.addEventListener('click', function(){
+    if(deferred){
+      deferred.prompt();
+      deferred.userChoice.then(function(){ deferred=null; hide(); });
+    }
+  });
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/.test(ua) && !/CriOS|FxiOS/.test(ua)){
+    txt.innerHTML='<b>Get the Salah app</b> — tap Share, then "Add to Home Screen"';
+    btn.style.display='none'; show();
+  }
 })();
 </script>
 </body>
