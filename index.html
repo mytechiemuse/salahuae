@@ -442,7 +442,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
 .bsa-btn{font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.2;padding:11px 20px;border-radius:999px;border:1.5px solid var(--bsa-acc,#cfa14f);background:rgba(127,127,127,.08);color:var(--bsa-txt,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .bsa-btn:active{transform:scale(.96)}
 .bsa-fb{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
-.bsa-fb[hidden]{display:none!important}</style><div class="bsa-row" style="--bsa-acc:#f3c969;--bsa-txt:#ffffff" role="group" aria-label="Share or install this website"><button type="button" class="bsa-btn" id="bsaShare">&#8599; Share</button><button type="button" class="bsa-btn" id="bsaInstall">&#128242; Install App</button><span class="bsa-fb" id="bsaFb" hidden><a class="bsa-btn" id="bsaWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="bsa-btn" id="bsaCopy">Copy link</button></span></div><footer>
+.bsa-fb[hidden]{display:none!important}</style><div class="bsa-row" style="--bsa-acc:#f3c969;--bsa-txt:#ffffff" role="group" aria-label="Share or install this website"><button type="button" class="bsa-btn" id="bsaShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color:var(--bsa-acc);flex:none"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2l7.2 4.4"/></g><g fill="currentColor"><circle cx="18" cy="5" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="19" r="3.2"/></g></svg> Share</button><button type="button" class="bsa-btn" id="bsaInstall">&#128242; Install App</button><span class="bsa-fb" id="bsaFb" hidden><a class="bsa-btn" id="bsaWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="bsa-btn" id="bsaCopy">Copy link</button></span></div><footer>
     <span class="copyright">© Salahuae. All rights reserved.</span><br>
     <button type="button" id="installHelpBtn" class="apphelp-btn"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#f3c969" stroke-width="1.8"/><line x1="10.5" y1="18.6" x2="13.5" y2="18.6" stroke="#f3c969" stroke-width="1.8" stroke-linecap="round"/></svg>Get the UAE Salah app</button>
   </footer>
@@ -1616,6 +1616,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   <div class="ih-card">
     <h3>📲 Get the UAE Salah app — free</h3>
     <p id="ihText"></p>
+    <p style="margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-dim)">100% free. It only adds this website as an app on your phone — nothing else will be installed. No sign-up, remove anytime.</p>
     <button type="button" class="ih-close" id="ihClose">Close</button>
   </div>
 </div>
@@ -1668,7 +1669,10 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     msg='On iPhone, apps install only through Safari — you are in Safari, perfect. Tap the <b>Share</b> button (the square with an arrow), then tap <b>"Add to Home Screen"</b>, then <b>Add</b>. The Salah icon will appear on your home screen.';
   } else if(ios){
     msg='On iPhone, this browser cannot install apps. Tap the <b>menu (…)</b> and choose <b>"Open in Safari"</b>. In Safari, tap <b>Share</b> → <b>"Add to Home Screen"</b> → <b>Add</b>.';
-  } else if(/Android/.test(ua) && /Chrome/.test(ua) && !/EdgA/.test(ua)){
+  } else if(/WhatsApp|FBAN|FBAV|Instagram|; wv\)/.test(ua)){
+    msg='You are opening this inside <b>WhatsApp or another app</b>, which cannot install apps. Tap the <b>⋮ three dots</b> at the top right and choose <b>"Open in Chrome"</b>. Then in Chrome tap <b>⋮</b> → <b>"Install app"</b>. If "Open in Chrome" does not appear: copy the link, open the Chrome app, paste the link there, then tap <b>⋮</b> → <b>"Install app"</b>. The Salah icon will appear on your home screen.';
+  
+} else if(/Android/.test(ua) && /Chrome/.test(ua) && !/EdgA/.test(ua)){
     msg='Tap the <b>⋮ menu</b> at the top right of Chrome, then tap <b>"Install app"</b> (or "Add to Home screen"), then <b>Install</b>. The Salah icon will appear on your home screen.';
   } else if(/Android/.test(ua)){
     msg='For the smoothest install, open this link in <b>Chrome</b>. In Chrome, tap the <b>⋮ menu</b> → <b>"Install app"</b> → <b>Install</b>.';
