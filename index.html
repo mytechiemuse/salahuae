@@ -32,7 +32,7 @@
 <style>
   :root{
     --ink:#ffffff; --ink-dim:rgba(255,255,255,.78); --card:rgba(255,255,255,.10);
-    --card-line:rgba(255,255,255,.18); --gold:#f3c969; --radius:18px;
+    --card-line:rgba(255,255,255,.18); --gold:#f3c969; --radius:18px; --topbar-bg:#090d1a;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   /* the hidden attribute must always win: a view given an explicit display
@@ -57,7 +57,7 @@
     left:50%;top:16%;transform:translate(-50%,0);transition:transform 1.2s ease,background 1.2s ease,box-shadow 1.2s ease,opacity 1.2s ease}
   .orb-sun{background:radial-gradient(circle at 40% 40%,#fff7d6,#ffd94d 62%,#ffb52e);box-shadow:0 0 60px 18px rgba(255,205,80,.45)}
   /* Moon kept deliberately faint: it sits behind the content (z-index:-2) and must never distract from or wash out text/cards */
-  .orb-moon{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.30}
+  .orb-moon{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.05}
   .orb-low{background:radial-gradient(circle at 40% 40%,#ffe9c4,#ff9d45 65%,#ff7b39);box-shadow:0 0 70px 22px rgba(255,140,60,.5)}
   .stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
   .stars i{position:absolute;background:#fff;border-radius:50%}
@@ -74,7 +74,8 @@
   .dates{margin-top:8px;color:var(--ink-dim);font-size:.95rem;line-height:1.5}
   .dates .hijri{color:#fff;font-weight:600}
   .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;
-    padding:7px 12px;font-size:.85rem;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+    padding:7px 12px;font-size:.85rem;text-shadow:0 1px 8px rgba(0,0,0,.35);
+    background:var(--topbar-bg);border-bottom:1px solid var(--card-line)}
   .topbar .tclock{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.08rem}
   .topbar .tsec{font-size:.6em;font-weight:600;color:var(--ink-dim);margin-left:1px}
   .topbar .tdate{color:var(--ink-dim);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -96,7 +97,7 @@
   body.dark .sky{background:linear-gradient(180deg,#050914 0%,#0b1026 45%,#1b2340 78%,#2a2a4a 100%)}
   body.dark .stars{opacity:.9}
   body.dark .orb{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);
-    box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.30}
+    box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.05}
   .hero-reset{margin-top:14px;min-height:48px;padding:10px 20px;border-radius:99px;border:1px solid var(--gold);
     background:rgba(243,201,105,.16);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;visibility:hidden}
   .hero-reset.show{visibility:visible}
@@ -151,16 +152,15 @@
   .occ .on span{color:var(--ink-dim);font-size:.85rem}
   .occ .od{flex:none;color:var(--gold);font-weight:700;font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}
   footer{margin-top:20px;text-align:center;color:var(--ink-dim);font-size:.8rem;line-height:1.7;padding:0 8px}
-  #installBar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  #installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
   #installBar[hidden]{display:none}
   #installBar .ib-text{flex:1;font-size:.86rem;line-height:1.35;color:#eef2ff}
   #installBar .ib-text b{color:var(--gold)}
   #installBtn{background:var(--gold);color:#141b31;border:0;border-radius:99px;padding:9px 18px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
   #installClose{background:transparent;border:0;color:var(--ink-dim);font-size:1.05rem;cursor:pointer;padding:6px 8px;min-height:40px}
-  #stickyBar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(9,13,26,.94);border-top:1px solid var(--gold);padding:9px 16px calc(9px + env(safe-area-inset-bottom));text-align:center;font-size:.92rem;color:#eef2ff}
-  #stickyBar[hidden]{display:none}
-  #stickyBar b{color:var(--gold);font-variant-numeric:tabular-nums}
-  body.sb-on{padding-bottom:52px}
+  /* 2026-12-24: the fixed bottom countdown bar was removed — it sat on top of the
+     prayer rows / verse text whenever the page was scrolled. The hero card already
+     shows the same next-prayer countdown, so nothing was lost. */
   .apphelp-btn{display:inline-flex;align-items:center;gap:9px;background:none;border:1.5px solid var(--gold);border-radius:999px;color:var(--gold);font:inherit;font-size:1rem;font-weight:800;cursor:pointer;padding:11px 18px;min-height:48px;text-decoration:none}
   #installHelp{position:fixed;inset:0;z-index:70;background:rgba(4,6,12,.72);display:flex;align-items:center;justify-content:center;padding:20px}
   #installHelp[hidden]{display:none}
@@ -336,7 +336,7 @@ if ('serviceWorker' in navigator) {
 </script>
 <link rel="icon" type="image/svg+xml" href="icon.svg"><style>
 /* Bright-sky readability: at day/Asr the sky is pale, so letters switch to dark on light glass */
-body:not(.dark):has(.sky-day),body:not(.dark):has(.sky-asr){--ink:#152030;--ink-dim:rgba(21,32,48,.82);--card:rgba(255,255,255,.52);--card-line:rgba(21,32,48,.2);--gold:#9a6a0c}
+body:not(.dark):has(.sky-day),body:not(.dark):has(.sky-asr){--ink:#152030;--ink-dim:rgba(21,32,48,.82);--card:rgba(255,255,255,.52);--card-line:rgba(21,32,48,.2);--gold:#9a6a0c;--topbar-bg:#e9f0f9}
 body:not(.dark):has(.sky-day) .progress,body:not(.dark):has(.sky-asr) .progress{background:rgba(21,32,48,.22)}
 body:not(.dark):has(.sky-day) .verse .en,body:not(.dark):has(.sky-asr) .verse .en{color:#152030}
 body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.viewing{background:rgba(243,201,105,.4)}
@@ -1608,7 +1608,6 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
 })();
 </script>
-<div id="stickyBar" hidden><span id="sbText"></span></div>
 <div id="installHelp" hidden>
   <div class="ih-card">
     <h3>📲 Get the UAE Salah app — free</h3>
@@ -1651,27 +1650,6 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     txt.innerHTML='<b>Get the UAE Salah app</b> — open this page in <b>Safari</b>, then Share → "Add to Home Screen"';
     btn.style.display='none'; show();
   }
-})();
-</script>
-<script>
-(function(){
-  var bar=document.getElementById('stickyBar'), sb=document.getElementById('sbText'),
-      hero=document.getElementById('heroCard'), heroVisible=true, last='';
-  function sync(){
-    var n=document.getElementById('nextName'), t=document.getElementById('nextTime'),
-        c=document.getElementById('cd'), l=document.getElementById('heroLabel');
-    if(!n||!t||!c) return;
-    var label=(l&&l.textContent)||'Next prayer';
-    var html=label+' &middot; <b>'+n.textContent+' '+t.textContent+'</b> &middot; <b>'+c.textContent+'</b> remaining';
-    if(html!==last){ sb.innerHTML=html; last=html; }
-    var show=!heroVisible && hero.offsetParent!==null;
-    if(show && bar.hidden){ bar.hidden=false; document.body.classList.add('sb-on'); }
-    if(!show && !bar.hidden){ bar.hidden=true; document.body.classList.remove('sb-on'); }
-  }
-  if('IntersectionObserver' in window && hero){
-    new IntersectionObserver(function(en){ heroVisible=en[0].isIntersecting; sync(); },{threshold:0.15}).observe(hero);
-  } else { heroVisible=false; }
-  setInterval(sync, 500); sync();
 })();
 </script>
 <script>
