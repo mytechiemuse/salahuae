@@ -438,7 +438,11 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
 
   <button class="refresh" id="refreshBtn" type="button">↻ Refresh times</button>
 
-  <footer>
+  <style>.bsa-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 12px 8px;text-align:center}
+.bsa-btn{font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.2;padding:11px 20px;border-radius:999px;border:1.5px solid var(--bsa-acc,#cfa14f);background:rgba(127,127,127,.08);color:var(--bsa-txt,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.bsa-btn:active{transform:scale(.96)}
+.bsa-fb{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.bsa-fb[hidden]{display:none!important}</style><div class="bsa-row" style="--bsa-acc:#f3c969;--bsa-txt:#ffffff" role="group" aria-label="Share or install this website"><button type="button" class="bsa-btn" id="bsaShare">&#8599; Share</button><button type="button" class="bsa-btn" id="bsaInstall">&#128242; Install App</button><span class="bsa-fb" id="bsaFb" hidden><a class="bsa-btn" id="bsaWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="bsa-btn" id="bsaCopy">Copy link</button></span></div><footer>
     <span class="copyright">© Salahuae. All rights reserved.</span><br>
     <button type="button" id="installHelpBtn" class="apphelp-btn"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#f3c969" stroke-width="1.8"/><line x1="10.5" y1="18.6" x2="13.5" y2="18.6" stroke="#f3c969" stroke-width="1.8" stroke-linecap="round"/></svg>Get the UAE Salah app</button>
   </footer>
@@ -1793,5 +1797,5 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   paint();
 })();
 </script>
-</body>
+<script>(function(){var sb=document.getElementById('bsaShare'),ib=document.getElementById('bsaInstall'),fb=document.getElementById('bsaFb'),wa=document.getElementById('bsaWa'),cp=document.getElementById('bsaCopy');if(!sb||!ib)return;var canon=document.querySelector('link[rel="canonical"]');var url=(canon&&canon.href)||location.href.split('#')[0];var title=document.title||'';wa.href='https://wa.me/?text='+encodeURIComponent(title+' '+url);if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true){ib.style.display='none';}var mdp=null;window.addEventListener('beforeinstallprompt',function(e){mdp=e;});sb.addEventListener('click',function(){if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(function(){});}else{fb.hidden=!fb.hidden;}});cp.addEventListener('click',function(){function done(){cp.textContent='Copied \u2713';setTimeout(function(){cp.textContent='Copy link';},2200);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){window.prompt('Copy this link:',url);});}else{window.prompt('Copy this link:',url);}});ib.addEventListener('click',function(){if(mdp){var p=mdp;mdp=null;p.prompt();if(p.userChoice){p.userChoice.then(function(){},function(){});}return;}var n=document.getElementById('installHelpBtn');if(n){n.click();}});})();</script></body>
 </html>
