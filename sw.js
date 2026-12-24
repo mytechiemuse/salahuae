@@ -1,12 +1,13 @@
-/* Salah — service worker (salah-v3)
+/* Salah — service worker (salah-v4)
    Prayer times must never get stuck stale: the document is NETWORK-FIRST
    (fresh page wins whenever online; the cache is only an offline fallback).
    Same-origin static assets (icons, manifest) are cache-first.
    Cross-origin requests (prayer-time APIs, analytics) go straight to the
-   network and are never intercepted. */
+   network and are never intercepted.
+   v4 adds Web Push: prayer-start reminders sent by the salah-push Worker. */
 'use strict';
 
-var CACHE = 'salah-v3';
+var CACHE = 'salah-v4';
 var CORE = [
   './',
   './index.html',
@@ -77,4 +78,43 @@ self.addEventListener('fetch', function (event) {
     );
   }
   // Everything else (APIs, analytics): straight to network, untouched.
+});
+
+/* Prayer-start reminders (Web Push). Payload: {title, body, tag, url}. */
+self.addEventListener('push', function (event) {
+  var data = { title: 'Salah Reminder', body: 'Prayer time', tag: 'salah-reminder', url: './' };
+  if (event.data) {
+    try {
+      var j = event.data.json();
+      if (j.title) data.title = j.title;
+      if (j.body) data.body = j.body;
+      if (j.tag) data.tag = j.tag;
+      if (j.url) data.url = j.url;
+    } catch (e) {
+      var t = event.data.text();
+      if (t) data.body = t;
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './pwa-icons-png/icon-192.png',
+      badge: './pwa-icons-png/icon-192.png',
+      tag: data.tag,
+      data: { url: data.url }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf('/salahuae/') > -1 && 'focus' in list[i]) return list[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })
+  );
 });

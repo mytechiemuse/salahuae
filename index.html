@@ -174,6 +174,18 @@
     min-height:48px;padding:12px 26px;border-radius:99px;border:1px solid var(--card-line);
     background:rgba(255,255,255,.14);color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;min-width:200px;
   }
+  .remind{
+    margin:18px auto 0;display:flex;align-items:center;gap:12px;max-width:520px;
+    background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);padding:12px 16px;
+  }
+  .remind svg{flex:none;color:var(--gold)}
+  .remind .remind-txt{flex:1;text-align:left;font-weight:700;font-size:.95rem}
+  .remind .remind-txt small{display:block;font-weight:600;font-size:.78rem;color:var(--ink-dim);margin-top:2px}
+  .remind button{
+    flex:none;min-height:44px;padding:9px 18px;border-radius:99px;border:1px solid var(--gold);
+    background:rgba(243,201,105,.16);color:#fff;font-size:.88rem;font-weight:700;cursor:pointer;
+  }
+  .remind button:disabled{opacity:.55;cursor:default}
   .city-picker{margin:16px auto 0;max-width:340px;text-align:center}
   .city-picker label{display:block;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);font-weight:700;margin-bottom:8px}
   .city-picker select{
@@ -288,8 +300,9 @@
     #uaeView{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     #uaeView>*{margin-top:0}
     #uaeView>.hero{grid-column:1/-1;margin-top:20px}
-    #uaeView>.hint,#uaeView>.list,#uaeView>.verse,#uaeView>.refresh,#uaeView>footer{grid-column:1/-1}
+    #uaeView>.hint,#uaeView>.list,#uaeView>.verse,#uaeView>.refresh,#uaeView>.remind,#uaeView>footer{grid-column:1/-1}
     #uaeView>.refresh{justify-self:center}
+    #uaeView>.remind{justify-self:center;width:100%}
   }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
@@ -381,6 +394,12 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   <div class="hint">Tap a prayer to view it · tap again for the next</div>
 
   <section class="list" id="list"></section>
+
+  <section class="remind" id="remindRow" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="remind-txt">Prayer reminders<small id="remindState">A notification when each prayer starts</small></span>
+    <button type="button" id="remindBtn">Turn on</button>
+  </section>
 
   <section class="verse">
     <div class="label">Verse of the Day</div>
@@ -1656,6 +1675,88 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   openBtn.addEventListener('click', function(){ help.hidden=false; });
   document.getElementById('ihClose').addEventListener('click', function(){ help.hidden=true; });
   help.addEventListener('click', function(e){ if(e.target===help) help.hidden=true; });
+})();
+</script>
+<script>
+/* Prayer reminders: Web Push opt-in. The visitor's browser subscribes with
+   the salah-push Worker, which sends one notification at each prayer's
+   start time from the same official UAE timetable this page displays.
+   The row stays hidden on browsers without Push support (e.g. iPhone
+   Safari before the app is added to the Home Screen). */
+(function(){
+  "use strict";
+  var API = "https://salah-push.zorvantiqzorvantiq.workers.dev";
+  var PUBKEY = "BLDGaXXSxu4_0ryLGq-Lgj8uBOIWDm9sR0UcZU1oDtzoeIpeXqUxIbt3rVMf0vqegSTpZIuO_vLzKwhuTHa-YyE";
+  var row = document.getElementById("remindRow");
+  if (!row) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  var btn = document.getElementById("remindBtn");
+  var stateEl = document.getElementById("remindState");
+  var sel = document.getElementById("citySel");
+  row.hidden = false;
+  function city(){ return (sel && sel.value) || "Dubai"; }
+  function isOn(){ try { return localStorage.getItem("pt-remind") === "on"; } catch(e){ return false; } }
+  function setOn(v){ try { localStorage.setItem("pt-remind", v ? "on" : "off"); } catch(e){} }
+  function paint(){
+    if (Notification.permission === "denied") {
+      btn.textContent = "Blocked"; btn.disabled = true;
+      stateEl.textContent = "Notifications are blocked in your browser settings";
+      return;
+    }
+    btn.disabled = false;
+    if (isOn()) {
+      btn.textContent = "Turn off";
+      stateEl.textContent = "On — a notification when each prayer starts (" + city() + ")";
+    } else {
+      btn.textContent = "Turn on";
+      stateEl.textContent = "A notification when each prayer starts";
+    }
+  }
+  function post(path, body){
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  function syncSubscription(){
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription();
+    }).then(function(sub){
+      if (sub) return post("/subscribe", { subscription: sub.toJSON(), city: city() });
+    });
+  }
+  function keyBytes(s){
+    var pad = "=".repeat((4 - s.length % 4) % 4);
+    var b64 = (s + pad).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(b64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  btn.addEventListener("click", function(){
+    if (isOn()) {
+      navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription();
+      }).then(function(sub){
+        if (!sub) return;
+        var ep = sub.endpoint;
+        return sub.unsubscribe().then(function(){ return post("/unsubscribe", { endpoint: ep }); });
+      }).catch(function(){}).then(function(){ setOn(false); paint(); });
+      return;
+    }
+    Notification.requestPermission().then(function(perm){
+      if (perm !== "granted") { paint(); return; }
+      return navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBKEY) });
+      }).then(function(sub){
+        return post("/subscribe", { subscription: sub.toJSON(), city: city() });
+      }).then(function(){ setOn(true); paint(); });
+    }).catch(function(){ paint(); });
+  });
+  if (sel) sel.addEventListener("change", function(){
+    paint();
+    if (isOn()) syncSubscription().catch(function(){});
+  });
+  /* reminders were on but the browser subscription lapsed — re-register quietly */
+  if (isOn() && Notification.permission === "granted") syncSubscription().catch(function(){});
+  paint();
 })();
 </script>
 </body>
