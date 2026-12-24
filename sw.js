@@ -1,13 +1,15 @@
-/* Salah — service worker (salah-v4)
+/* Salah — service worker (salah-v5)
    Prayer times must never get stuck stale: the document is NETWORK-FIRST
    (fresh page wins whenever online; the cache is only an offline fallback).
    Same-origin static assets (icons, manifest) are cache-first.
    Cross-origin requests (prayer-time APIs, analytics) go straight to the
    network and are never intercepted.
-   v4 adds Web Push: prayer-start reminders sent by the salah-push Worker. */
+   v4 adds Web Push: prayer-start reminders sent by the salah-push Worker.
+   v5: version bump only (reminders-row blocked-state hardening in the page);
+   the push and notificationclick handlers are unchanged. */
 'use strict';
 
-var CACHE = 'salah-v4';
+var CACHE = 'salah-v5';
 var CORE = [
   './',
   './index.html',
