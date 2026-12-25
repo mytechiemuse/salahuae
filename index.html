@@ -70,6 +70,7 @@
   .brand{font-size:1.05rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .brand-ar{font-size:1.5rem;line-height:1.25;color:#fff;font-weight:700;margin-top:3px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
   .tagline{margin-top:4px;color:var(--ink-dim);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .jummah{text-align:center;color:#f3c969;font-size:1.12rem;line-height:1.4;font-weight:700;margin-top:8px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
   h1{font-size:2rem;font-weight:800;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
   .dates{margin-top:8px;color:var(--ink-dim);font-size:.95rem;line-height:1.5}
   .dates .hijri{color:#fff;font-weight:600}
@@ -364,7 +365,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     </div>
   </header>
   <header id="worldHead" hidden>
-    <div class="tagline">Prayer Times · World</div>
+    <div class="tagline" id="wTagline">Prayer Times · World</div>
     <h1 id="wCityName">Chennai</h1>
     <div class="dates">
       <div class="hijri" id="wHijri"></div>
@@ -375,6 +376,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     <div class="tagline">Monthly Timetable</div>
     <h1 id="mCityName">Dubai</h1>
   </header>
+  <div id="jummahLine" class="jummah" dir="rtl" lang="ar" hidden>جمعة مباركة</div>
   <div class="tabs" role="tablist" aria-label="Region">
     <button type="button" id="tabUae" class="on">UAE</button>
     <button type="button" id="tabWorld">World</button>
@@ -450,7 +452,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
 
   <div id="worldView" hidden>
     <div class="city-picker">
-      <label for="wSearch">Search a city</label>
+      <label for="wSearch">Search your exact place</label>
       <div class="wsearch">
         <input id="wSearch" type="search" placeholder="Search any city in the world…" autocomplete="off">
         <button type="button" id="wSearchBtn">Search</button>
@@ -462,6 +464,11 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       <label for="wCountrySel">Country</label>
       <select id="wCountrySel"></select>
       <div class="city-status" id="wStatus"></div>
+    </div>
+    <div class="city-picker" id="wStatePicker" hidden>
+      <label for="wStateSel">State / Province</label>
+      <select id="wStateSel"></select>
+      <div class="city-status" id="wStateStatus"></div>
     </div>
     <section class="list" id="wlist"></section>
     <footer>
@@ -670,12 +677,24 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     }
   }
 
+  /* Friday greeting (owner, 2026-12-25): the slim gold line above the
+     tabs carries the Arabic greeting only, and only on Fridays — the
+     visitor's own local date. Guarded like every other recurring write
+     on this page, and re-checked every tick so it flips at midnight. */
+  var lastJummah=null;
+  function paintJummah(now){
+    var jf=(now || new Date()).getDay()===5;
+    if(jf===lastJummah) return;
+    lastJummah=jf;
+    var jl=$("jummahLine"); if(jl) jl.hidden=!jf;
+  }
   function tick(){
     var now=new Date();
     setText($("topClock"), fmtClockMain(now));
     setText($("topClockSec"), fmtClockSec(now));
     setText($("topDate"), fmtTopDate(now));
     setText($("topDay"), fmtTopDay(now));
+    paintJummah(now);
     if(state.tab==="world") updateWorldClock();
     if(!state.dates.length) return;
     var idx=-1, i;
@@ -1136,6 +1155,45 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     }
     return c.cities[0];
   }
+  /* ---------- State / province selector (owner's model, 2026-12-25) ----------
+     Large countries are NOT a giant city list: picking a state shows its
+     CAPITAL city's times. Every city named below is one of the country's
+     existing dataset cities (for these countries the dataset IS the state
+     capitals), so times come from the same Aladhan machinery as everything
+     else on this tab; any other place is one search away. The selector is
+     a navigation aid only — the big place name above the list is always
+     the place whose times are on screen. */
+  var STATE_MAP={
+    "India":[["Andhra Pradesh","Amaravati"],["Arunachal Pradesh","Itanagar"],["Assam","Guwahati"],["Bihar","Patna"],["Chhattisgarh","Raipur"],["Goa","Panaji"],["Gujarat","Gandhinagar"],["Haryana","Chandigarh"],["Himachal Pradesh","Shimla"],["Jharkhand","Ranchi"],["Karnataka","Bengaluru"],["Kerala","Thiruvananthapuram"],["Madhya Pradesh","Bhopal"],["Maharashtra","Mumbai"],["Manipur","Imphal"],["Meghalaya","Shillong"],["Mizoram","Aizawl"],["Nagaland","Kohima"],["Odisha","Bhubaneswar"],["Punjab","Chandigarh"],["Rajasthan","Jaipur"],["Sikkim","Gangtok"],["Tamil Nadu","Chennai"],["Telangana","Hyderabad"],["Tripura","Agartala"],["Uttar Pradesh","Lucknow"],["Uttarakhand","Dehradun"],["West Bengal","Kolkata"],["Andaman and Nicobar Islands","Port Blair"],["Chandigarh","Chandigarh"],["Delhi","New Delhi"],["Jammu and Kashmir (Jammu)","Jammu"],["Jammu and Kashmir (Srinagar)","Srinagar"],["Puducherry","Puducherry"]],
+    "Pakistan":[["Balochistan","Quetta"],["Islamabad Capital Territory","Islamabad"],["Khyber Pakhtunkhwa","Peshawar"],["Punjab","Lahore"],["Sindh","Karachi"]],
+    "Bangladesh":[["Barishal","Barishal"],["Chattogram","Chattogram"],["Dhaka","Dhaka"],["Khulna","Khulna"],["Mymensingh","Mymensingh"],["Rajshahi","Rajshahi"],["Rangpur","Rangpur"],["Sylhet","Sylhet"]],
+    "Saudi Arabia":[["Al Bahah","Al Bahah"],["Al-Jouf","Sakaka"],["Asir","Abha"],["Eastern Province","Dammam"],["Hail","Hail"],["Jazan","Jazan"],["Madinah","Madinah"],["Makkah","Makkah"],["Najran","Najran"],["Northern Borders","Arar"],["Al-Qassim","Buraydah"],["Riyadh","Riyadh"],["Tabuk","Tabuk"]],
+    "Sri Lanka":[["Central","Kandy"],["Eastern","Trincomalee"],["North Central","Anuradhapura"],["North Western","Kurunegala"],["Northern","Jaffna"],["Sabaragamuwa","Ratnapura"],["Southern","Galle"],["Uva","Badulla"],["Western","Colombo"]],
+    "Malaysia":[["Federal Territory","Kuala Lumpur"],["Federal Territory (Putrajaya)","Putrajaya"],["Johor","Johor Bahru"],["Kedah","Alor Setar"],["Kelantan","Kota Bharu"],["Malacca","Malacca City"],["Negeri Sembilan","Seremban"],["Pahang","Kuantan"],["Penang","George Town"],["Perak","Ipoh"],["Perlis","Kangar"],["Sabah","Kota Kinabalu"],["Sarawak","Kuching"],["Selangor","Shah Alam"],["Terengganu","Kuala Terengganu"]],
+    "United Kingdom":[["England","London"],["Northern Ireland","Belfast"],["Scotland","Edinburgh"],["Wales","Cardiff"]],
+    "Canada":[["Alberta","Edmonton"],["British Columbia","Victoria"],["Manitoba","Winnipeg"],["New Brunswick","Fredericton"],["Newfoundland and Labrador","St. John's"],["Nova Scotia","Halifax"],["Ontario","Toronto"],["Prince Edward Island","Charlottetown"],["Quebec","Quebec City"],["Saskatchewan","Regina"],["Federal Capital","Ottawa"]],
+    "Australia":[["Australian Capital Territory","Canberra"],["New South Wales","Sydney"],["Northern Territory","Darwin"],["Queensland","Brisbane"],["South Australia","Adelaide"],["Tasmania","Hobart"],["Victoria","Melbourne"],["Western Australia","Perth"]],
+    "United States":[["Alabama","Montgomery"],["Alaska","Juneau"],["Arizona","Phoenix"],["Arkansas","Little Rock"],["California","Sacramento"],["Colorado","Denver"],["Connecticut","Hartford"],["Delaware","Dover"],["District of Columbia","Washington"],["Florida","Tallahassee"],["Georgia","Atlanta"],["Hawaii","Honolulu"],["Idaho","Boise"],["Illinois","Springfield"],["Indiana","Indianapolis"],["Iowa","Des Moines"],["Kansas","Topeka"],["Kentucky","Frankfort"],["Louisiana","Baton Rouge"],["Maine","Augusta"],["Maryland","Annapolis"],["Massachusetts","Boston"],["Michigan","Lansing"],["Minnesota","Saint Paul"],["Mississippi","Jackson"],["Missouri","Jefferson City"],["Montana","Helena"],["Nebraska","Lincoln"],["Nevada","Carson City"],["New Hampshire","Concord"],["New Jersey","Trenton"],["New Mexico","Santa Fe"],["New York","Albany"],["North Carolina","Raleigh"],["North Dakota","Bismarck"],["Ohio","Columbus"],["Oklahoma","Oklahoma City"],["Oregon","Salem"],["Pennsylvania","Harrisburg"],["Rhode Island","Providence"],["South Carolina","Columbia"],["South Dakota","Pierre"],["Tennessee","Nashville"],["Texas","Austin"],["Utah","Salt Lake City"],["Vermont","Montpelier"],["Virginia","Richmond"],["Washington","Olympia"],["West Virginia","Charleston"],["Wisconsin","Madison"],["Wyoming","Cheyenne"]]
+  };
+  function datasetCity(c, name){
+    if(!c || !name) return null;
+    for(var i=0;i<c.cities.length;i++){ if(c.cities[i].n===name) return c.cities[i]; }
+    return null;
+  }
+  function syncStatePicker(country, cityName){
+    var wrap=$("wStatePicker"), sel=$("wStateSel");
+    if(!wrap || !sel) return;
+    var list=STATE_MAP[country]||null;
+    if(!list){ if(!wrap.hidden) wrap.hidden=true; sel.innerHTML=""; return; }
+    var html='<option value="">Choose a state\u2026</option>', cur="";
+    list.forEach(function(pair){
+      html+='<option value="'+pair[1]+'">'+pair[0]+" \u2014 "+pair[1]+"</option>";
+      if(pair[1]===cityName) cur=pair[1];
+    });
+    sel.innerHTML=html;
+    sel.value=cur;
+    wrap.hidden=false;
+  }
   /* API timings can carry suffixes in some locales — parse the leading HH:MM only */
   function parseHM(s){
     var m=/^(\d{1,2}):(\d{2})/.exec(String(s||""));
@@ -1213,6 +1271,8 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   function loadWorldPlace(pl){
     world.place=pl; world.city=pl.name; world.tz=null; world.timings=null;
     $("wCityName").textContent=pl.name+(pl.country ? ", "+pl.country : "");
+    var wt=$("wTagline"); if(wt && pl.country) wt.textContent="Prayer Times · "+pl.country;
+    syncStatePicker(pl.country||"", pl.name);
     $("wStatus").textContent="Loading times for "+pl.name+"…";
     fetchWorldCoords(dateStr(new Date()), pl.lat, pl.lon, pl.method)
       .then(function(data){
@@ -1288,6 +1348,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     }
     $("wResults").innerHTML="";
     $("wSearchStatus").textContent="";
+    saveWorldChoice(pl);
     loadWorldPlace(pl);
   }
   function loadWorld(){
@@ -1303,7 +1364,9 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       return;
     }
     world.city=city; world.tz=null; world.timings=null; world.place=null;
-    $("wCityName").textContent=city;
+    $("wCityName").textContent=city+", "+c.country;
+    var wt2=$("wTagline"); if(wt2) wt2.textContent="Prayer Times · "+c.country;
+    syncStatePicker(c.country, city);
     $("wStatus").textContent="Loading times for "+city+"…";
     fetchWorld(dateStr(new Date()), city, c)
       .then(function(data){
@@ -1351,7 +1414,9 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     }catch(e){}
     var html=disp ? ("Local time in "+world.city+" · <b>"+disp+"</b>") : "";
     if(html!==wClockHtml){ wClockHtml=html; el.innerHTML=html; }
-    markWorldNext(parts.hour*60+parts.minute);
+    /* parts.minute is a string: coerce it — a plain + would concatenate
+       and mark every prayer as passed (harness find, 2026-12-25) */
+    markWorldNext(parts.hour*60 + (+parts.minute));
   }
   function markWorldNext(nowMins){
     var nextKey=null, passedCount=0;
@@ -1563,6 +1628,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   });
 
   buildList();
+  paintJummah(new Date());
   applyData(FALLBACK.timings, FALLBACK.greg, FALLBACK.hijri);
   var savedCity=null;
   try{ savedCity=localStorage.getItem("pt-city"); }catch(e){}
@@ -1572,6 +1638,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   loadOccasions();
   setInterval(tick, 1000);
   $("citySel").addEventListener("change", function(){
+    try{ localStorage.setItem("pt-loc", "uae"); }catch(e){}
     loadCity(this.value);
     /* if the Monthly view is on screen for a UAE city, follow the picker so
        the table and the selector never show different cities */
@@ -1607,9 +1674,193 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     $("wCountrySel").innerHTML=html;
     buildWorldList();
   })();
-  $("wCountrySel").addEventListener("change", function(){ loadWorld(); });
+  $("wCountrySel").addEventListener("change", function(){ saveWorldCountry(this.value); loadWorld(); });
+  $("wStateSel").addEventListener("change", function(){
+    var cityName=this.value; if(!cityName) return;
+    var c=worldCountry($("wCountrySel").value);
+    var dc=datasetCity(c, cityName); if(!dc) return;
+    var pl={name:dc.n, country:c.country, lat:dc.la, lon:dc.lo,
+      method:c.method, methodName:c.methodName};
+    saveWorldChoice(pl);
+    loadWorldPlace(pl);
+  });
   $("wSearchBtn").addEventListener("click", doSearch);
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
+
+  /* ---------- Saved manual choices ----------
+     A choice the visitor makes on purpose (UAE city picker, World
+     country picker, state picker, place search) is remembered and
+     always wins on the next visit. Auto-detected places (below) are
+     NEVER saved — detection runs fresh each visit until the visitor
+     picks something themselves. */
+  function saveWorldCountry(name){
+    try{
+      localStorage.setItem("pt-loc", "world");
+      localStorage.setItem("pt-wcountry", name);
+      localStorage.removeItem("pt-wplace");
+    }catch(e){}
+  }
+  function saveWorldChoice(pl){
+    try{
+      localStorage.setItem("pt-loc", "world");
+      localStorage.setItem("pt-wplace", JSON.stringify({name:pl.name, country:pl.country||"",
+        lat:pl.lat, lon:pl.lon, method:pl.method, methodName:pl.methodName||""}));
+      localStorage.removeItem("pt-wcountry");
+    }catch(e){}
+  }
+
+  /* ---------- Landing location (owner, 2026-12-25) ----------
+     The Gold site's proven pattern, applied to Salah: the first view
+     follows the visitor. Order: saved manual choice (handled in the
+     boot block below) -> geo country (api.country.is, short timeout)
+     -> timezone hint -> the UAE official view, which is already on
+     screen by then, so a UAE visitor never sees a change. A non-UAE
+     visitor lands on the World view for their country: the national
+     capital by default, or the state capital their timezone names
+     when the dataset has it (the state picker above the list then
+     shows their state). The place name is always on screen in the
+     header, and the search box is right there to correct it. */
+  var CC_NAME={"IN":"India","AF":"Afghanistan","AL":"Albania","DZ":"Algeria","AD":"Andorra","AO":"Angola","AG":"Antigua and Barbuda","AR":"Argentina","AM":"Armenia","AU":"Australia","AT":"Austria","AZ":"Azerbaijan","BS":"Bahamas","BH":"Bahrain","BD":"Bangladesh","BB":"Barbados","BY":"Belarus","BE":"Belgium","BZ":"Belize","BJ":"Benin","BT":"Bhutan","BO":"Bolivia","BA":"Bosnia and Herzegovina","BW":"Botswana","BR":"Brazil","BN":"Brunei","BG":"Bulgaria","BF":"Burkina Faso","BI":"Burundi","CV":"Cabo Verde","KH":"Cambodia","CM":"Cameroon","CA":"Canada","CF":"Central African Republic","TD":"Chad","CL":"Chile","CN":"China","CO":"Colombia","KM":"Comoros","CG":"Congo Republic","CR":"Costa Rica","HR":"Croatia","CU":"Cuba","CY":"Cyprus","CZ":"Czechia","CI":"C\u00f4te d'Ivoire","DK":"Denmark","DJ":"Djibouti","DM":"Dominica","DO":"Dominican Republic","CD":"DR Congo","EC":"Ecuador","EG":"Egypt","SV":"El Salvador","GQ":"Equatorial Guinea","ER":"Eritrea","EE":"Estonia","SZ":"Eswatini","ET":"Ethiopia","FJ":"Fiji","FI":"Finland","FR":"France","GA":"Gabon","GM":"Gambia","GE":"Georgia","DE":"Germany","GH":"Ghana","GR":"Greece","GD":"Grenada","GT":"Guatemala","GN":"Guinea","GW":"Guinea-Bissau","GY":"Guyana","HT":"Haiti","HN":"Honduras","HU":"Hungary","IS":"Iceland","ID":"Indonesia","IR":"Iran","IQ":"Iraq","IE":"Ireland","IL":"Israel","IT":"Italy","JM":"Jamaica","JP":"Japan","JO":"Jordan","KZ":"Kazakhstan","KE":"Kenya","KI":"Kiribati","KW":"Kuwait","KG":"Kyrgyzstan","LA":"Laos","LV":"Latvia","LB":"Lebanon","LS":"Lesotho","LR":"Liberia","LY":"Libya","LI":"Liechtenstein","LT":"Lithuania","LU":"Luxembourg","MG":"Madagascar","MW":"Malawi","MY":"Malaysia","MV":"Maldives","ML":"Mali","MT":"Malta","MH":"Marshall Islands","MR":"Mauritania","MU":"Mauritius","MX":"Mexico","FM":"Micronesia","MD":"Moldova","MC":"Monaco","MN":"Mongolia","ME":"Montenegro","MA":"Morocco","MZ":"Mozambique","MM":"Myanmar","NA":"Namibia","NR":"Nauru","NP":"Nepal","NL":"Netherlands","NZ":"New Zealand","NI":"Nicaragua","NE":"Niger","NG":"Nigeria","KP":"North Korea","MK":"North Macedonia","NO":"Norway","OM":"Oman","PK":"Pakistan","PW":"Palau","PS":"Palestine","PA":"Panama","PG":"Papua New Guinea","PY":"Paraguay","PE":"Peru","PH":"Philippines","PL":"Poland","PT":"Portugal","QA":"Qatar","RO":"Romania","RU":"Russia","RW":"Rwanda","KN":"Saint Kitts and Nevis","LC":"Saint Lucia","VC":"Saint Vincent and the Grenadines","WS":"Samoa","SM":"San Marino","SA":"Saudi Arabia","SN":"Senegal","RS":"Serbia","SC":"Seychelles","SL":"Sierra Leone","SG":"Singapore","SK":"Slovakia","SI":"Slovenia","SB":"Solomon Islands","SO":"Somalia","ZA":"South Africa","KR":"South Korea","SS":"South Sudan","ES":"Spain","LK":"Sri Lanka","SD":"Sudan","SR":"Suriname","SE":"Sweden","CH":"Switzerland","SY":"Syria","ST":"S\u00e3o Tom\u00e9 and Pr\u00edncipe","TW":"Taiwan","TJ":"Tajikistan","TZ":"Tanzania","TH":"Thailand","TL":"Timor-Leste","TG":"Togo","TO":"Tonga","TT":"Trinidad and Tobago","TN":"Tunisia","TR":"Turkey","TM":"Turkmenistan","TV":"Tuvalu","UG":"Uganda","UA":"Ukraine","AE":"United Arab Emirates","GB":"United Kingdom","UK":"United Kingdom","US":"United States","UY":"Uruguay","UZ":"Uzbekistan","VU":"Vanuatu","VA":"Vatican City","VE":"Venezuela","VN":"Vietnam","YE":"Yemen","ZM":"Zambia","ZW":"Zimbabwe"};
+  /* timezone -> a dataset city in that zone (a state capital for the
+     large countries) — used to refine the landing city, and as the
+     country source when geo is unavailable */
+  var TZ_PLACE={
+    "Asia/Karachi":["Pakistan","Karachi"],
+    "Asia/Riyadh":["Saudi Arabia","Riyadh"],
+    "Asia/Kuala_Lumpur":["Malaysia","Kuala Lumpur"],
+    "Asia/Kuching":["Malaysia","Kuching"],
+    "Asia/Colombo":["Sri Lanka","Colombo"],
+    "Asia/Dhaka":["Bangladesh","Dhaka"],
+    "Australia/Sydney":["Australia","Sydney"],
+    "Australia/Melbourne":["Australia","Melbourne"],
+    "Australia/Brisbane":["Australia","Brisbane"],
+    "Australia/Adelaide":["Australia","Adelaide"],
+    "Australia/Perth":["Australia","Perth"],
+    "Australia/Hobart":["Australia","Hobart"],
+    "Australia/Darwin":["Australia","Darwin"],
+    "Australia/Canberra":["Australia","Canberra"],
+    "America/Toronto":["Canada","Toronto"],
+    "America/Montreal":["Canada","Quebec City"],
+    "America/Vancouver":["Canada","Victoria"],
+    "America/Edmonton":["Canada","Edmonton"],
+    "America/Winnipeg":["Canada","Winnipeg"],
+    "America/Halifax":["Canada","Halifax"],
+    "America/St_Johns":["Canada","St. John's"],
+    "America/New_York":["United States","Washington"],
+    "America/Detroit":["United States","Lansing"],
+    "America/Chicago":["United States","Springfield"],
+    "America/Denver":["United States","Denver"],
+    "America/Boise":["United States","Boise"],
+    "America/Phoenix":["United States","Phoenix"],
+    "America/Los_Angeles":["United States","Sacramento"],
+    "America/Anchorage":["United States","Juneau"],
+    "America/Indiana/Indianapolis":["United States","Indianapolis"],
+    "America/Kentucky/Louisville":["United States","Frankfort"],
+    "Pacific/Honolulu":["United States","Honolulu"]
+  };
+  var TZ_COUNTRY={
+    "Asia/Dubai":"United Arab Emirates","Asia/Kolkata":"India","Asia/Calcutta":"India","Asia/Karachi":"Pakistan",
+    "Asia/Dhaka":"Bangladesh","Asia/Colombo":"Sri Lanka","Asia/Kathmandu":"Nepal",
+    "Asia/Jakarta":"Indonesia","Asia/Kuala_Lumpur":"Malaysia","Asia/Kuching":"Malaysia",
+    "Asia/Singapore":"Singapore","Asia/Manila":"Philippines","Asia/Bangkok":"Thailand",
+    "Asia/Tokyo":"Japan","Asia/Seoul":"South Korea","Asia/Shanghai":"China",
+    "Asia/Taipei":"Taiwan","Asia/Tehran":"Iran","Asia/Baghdad":"Iraq",
+    "Asia/Riyadh":"Saudi Arabia","Asia/Qatar":"Qatar","Asia/Kuwait":"Kuwait",
+    "Asia/Muscat":"Oman","Asia/Beirut":"Lebanon","Asia/Amman":"Jordan",
+    "Asia/Jerusalem":"Israel","Asia/Kabul":"Afghanistan","Asia/Almaty":"Kazakhstan",
+    "Asia/Tashkent":"Uzbekistan","Europe/London":"United Kingdom","Europe/Paris":"France",
+    "Europe/Berlin":"Germany","Europe/Madrid":"Spain","Europe/Rome":"Italy",
+    "Europe/Istanbul":"Turkey","Europe/Moscow":"Russia","Europe/Kiev":"Ukraine",
+    "Europe/Kyiv":"Ukraine","Africa/Cairo":"Egypt","Africa/Lagos":"Nigeria",
+    "Africa/Johannesburg":"South Africa","Africa/Nairobi":"Kenya","Africa/Accra":"Ghana",
+    "Africa/Addis_Ababa":"Ethiopia","Africa/Dar_es_Salaam":"Tanzania","Africa/Khartoum":"Sudan",
+    "Africa/Algiers":"Algeria","Africa/Casablanca":"Morocco","Africa/Tunis":"Tunisia",
+    "America/New_York":"United States","America/Chicago":"United States",
+    "America/Denver":"United States","America/Los_Angeles":"United States",
+    "America/Toronto":"Canada","America/Vancouver":"Canada","America/Mexico_City":"Mexico",
+    "America/Sao_Paulo":"Brazil","America/Bogota":"Colombia","America/Lima":"Peru",
+    "America/Santiago":"Chile","America/Argentina/Buenos_Aires":"Argentina",
+    "Australia/Sydney":"Australia","Australia/Melbourne":"Australia","Australia/Perth":"Australia",
+    "Australia/Brisbane":"Australia","Australia/Adelaide":"Australia","Pacific/Auckland":"New Zealand"
+  };
+  function tzName(){
+    try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){ return ""; }
+  }
+  function landWorld(countryName, cityName){
+    if(state.tab!=="uae") return false; /* never move a view the visitor picked */
+    var c=worldCountry(countryName);
+    if(!c || c.country!==countryName) return false;
+    var sel=$("wCountrySel"); if(sel) sel.value=c.country;
+    var cap=capitalCityOf(c);
+    var dc=cityName ? datasetCity(c, cityName) : null;
+    if(dc && dc.n!==cap.n){
+      world.loaded=true;
+      setTab("world");
+      loadWorldPlace({name:dc.n, country:c.country, lat:dc.la, lon:dc.lo,
+        method:c.method, methodName:c.methodName});
+    } else {
+      setTab("world"); /* loads the capital through the usual World path */
+    }
+    return true;
+  }
+  function landFromTZ(){
+    var tz=tzName(); if(!tz) return false;
+    var pl=TZ_PLACE[tz];
+    if(pl) return landWorld(pl[0], pl[1]);
+    var cn=TZ_COUNTRY[tz];
+    if(cn && cn!=="United Arab Emirates") return landWorld(cn, null);
+    return false;
+  }
+  function detectAndLand(){
+    var settled=false;
+    function fromTZ(){ if(!settled){ settled=true; landFromTZ(); } }
+    var ctl=("AbortController" in window) ? new AbortController() : null;
+    var to=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } fromTZ(); }, 2500);
+    fetch("https://api.country.is/", ctl ? {signal:ctl.signal} : undefined)
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(settled) return; settled=true; clearTimeout(to);
+        var cc=(j && j.country) ? String(j.country).toUpperCase() : "";
+        if(cc==="AE") return; /* UAE: the official view is already on screen */
+        var name=CC_NAME[cc];
+        if(name && name!=="United Arab Emirates"){
+          var pl=TZ_PLACE[tzName()], city=null;
+          if(pl && pl[0]===name) city=pl[1];
+          if(!landWorld(name, city)) landFromTZ();
+        } else {
+          landFromTZ();
+        }
+      })
+      .catch(function(){ clearTimeout(to); fromTZ(); });
+  }
+  (function(){
+    var loc=null, wCountrySaved=null, wPlaceSaved=null;
+    try{
+      loc=localStorage.getItem("pt-loc");
+      wCountrySaved=localStorage.getItem("pt-wcountry");
+      var raw=localStorage.getItem("pt-wplace");
+      if(raw) wPlaceSaved=JSON.parse(raw);
+    }catch(e){}
+    if(loc==="world"){
+      if(wPlaceSaved && wPlaceSaved.name && isFinite(wPlaceSaved.lat) && isFinite(wPlaceSaved.lon)){
+        var sel=$("wCountrySel");
+        if(sel && wPlaceSaved.country) sel.value=wPlaceSaved.country;
+        world.loaded=true;
+        setTab("world");
+        loadWorldPlace({name:wPlaceSaved.name, country:wPlaceSaved.country||"",
+          lat:+wPlaceSaved.lat, lon:+wPlaceSaved.lon,
+          method:wPlaceSaved.method||3, methodName:wPlaceSaved.methodName||""});
+        return;
+      }
+      if(wCountrySaved){
+        var sel2=$("wCountrySel");
+        if(sel2) sel2.value=wCountrySaved;
+        setTab("world");
+        return;
+      }
+    }
+    if(loc!=="uae") detectAndLand();
+  })();
 })();
 </script>
 <div id="installHelp" hidden>
