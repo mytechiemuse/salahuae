@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Prayer Times UAE | Salah — Dubai, Abu Dhabi, Sharjah Timings</title>
-<meta name="description" content="Salah — Prayer Times UAE: official UAE prayer times for Dubai, Abu Dhabi, Sharjah and every emirate, prayer times for cities worldwide, next-prayer countdown and a full monthly timetable.">
+<meta name="description" content="Salah — Prayer Times UAE: official prayer times for Dubai, Abu Dhabi, Sharjah and all emirates, worldwide cities, next-prayer countdown and monthly timetable.">
 <link rel="canonical" href="https://mytechiemuse.github.io/salahuae/">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
@@ -13,9 +13,9 @@
 <meta property="og:title" content="Prayer Times UAE | Salah — Dubai, Abu Dhabi, Sharjah Timings">
 <meta property="og:description" content="Official UAE prayer times for Dubai, Abu Dhabi, Sharjah and every emirate, prayer times for cities worldwide, next-prayer countdown and a full monthly timetable.">
 <meta property="og:url" content="https://mytechiemuse.github.io/salahuae/">
-<meta property="og:image" content="https://mytechiemuse.github.io/salahuae/icon.svg">
-<meta name="twitter:image" content="https://mytechiemuse.github.io/salahuae/icon.svg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://salah-og.zorvantiqzorvantiq.workers.dev/og-image.png">
+<meta name="twitter:image" content="https://salah-og.zorvantiqzorvantiq.workers.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Prayer Times UAE | Salah — Dubai, Abu Dhabi, Sharjah Timings">
 <meta name="twitter:description" content="Official UAE prayer times for Dubai, Abu Dhabi, Sharjah and every emirate, prayer times for cities worldwide, next-prayer countdown and a full monthly timetable.">
 <meta name="twitter:url" content="https://mytechiemuse.github.io/salahuae/">
@@ -71,7 +71,7 @@
   .brand-ar{font-size:1.5rem;line-height:1.25;color:#fff;font-weight:700;margin-top:3px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
   .tagline{margin-top:4px;color:var(--ink-dim);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
   .jummah{text-align:center;color:#f3c969;font-size:1.12rem;line-height:1.4;font-weight:700;margin-top:8px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
-  h1{font-size:2rem;font-weight:800;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+  h1,h2.city-name{font-size:2rem;font-weight:800;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
   .dates{margin-top:8px;color:var(--ink-dim);font-size:.95rem;line-height:1.5}
   .dates .hijri{color:#fff;font-weight:600}
   .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;
@@ -258,7 +258,7 @@
   .dates .greg{color:#fff;font-weight:600}
   .wlocal{margin-top:6px;color:var(--ink-dim);font-size:.95rem;font-variant-numeric:tabular-nums}
   .wlocal b{color:#fff}
-  @media (min-width:520px){ .hero .next-time{font-size:3.4rem} h1{font-size:2.3rem} }
+  @media (min-width:520px){ .hero .next-time{font-size:3.4rem} h1,h2.city-name{font-size:2.3rem} }
   /* ---------- desktop scale-up ----------
      Owner feedback: on a PC monitor the page sat as a small phone-width
      column in a sea of sky. Everything in these two blocks applies ONLY at
@@ -276,7 +276,7 @@
     footer .copyright{font-size:11.5px}
     .brand{font-size:1.2rem}
     .brand-ar{font-size:1.8rem}
-    h1{font-size:2.6rem}
+    h1,h2.city-name{font-size:2.6rem}
     .hero{padding:30px 26px}
     .hero .next-name{font-size:2.5rem}
     .hero .next-time{font-size:4.2rem}
@@ -368,7 +368,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   </header>
   <header id="worldHead" hidden>
     <div class="tagline" id="wTagline">Prayer Times · World</div>
-    <h1 id="wCityName">Chennai</h1>
+    <h2 class="city-name" id="wCityName">Chennai</h2>
     <div class="dates">
       <div class="hijri" id="wHijri"></div>
       <div class="wlocal" id="wLocal"></div>
@@ -376,7 +376,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   </header>
   <header id="monthHead" hidden>
     <div class="tagline">Monthly Timetable</div>
-    <h1 id="mCityName">Dubai</h1>
+    <h2 class="city-name" id="mCityName">Dubai</h2>
   </header>
   <div id="jummahLine" class="jummah" dir="rtl" lang="ar" hidden>جمعة مباركة</div>
   <div class="tabs" role="tablist" aria-label="Region">
