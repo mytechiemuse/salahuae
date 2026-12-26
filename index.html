@@ -323,7 +323,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
 <script>/* pwa-track: GA4 PWA install/launch events */
-(function(){function t(n){if(window.gtag){try{gtag('event',n);}catch(e){}}}window.addEventListener('appinstalled',function(){t('pwa_install');});try{var s=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;if(s&&!sessionStorage.getItem('pwa_launch')){sessionStorage.setItem('pwa_launch','1');t('pwa_launch');}}catch(e){}})();</script>
+(function(){function t(n){if(window.gtag){try{gtag('event',n);}catch(e){}}}window.addEventListener('appinstalled',function(){t('pwa_install');try{var _qb=JSON.stringify({s:'salah'});if(navigator.sendBeacon){navigator.sendBeacon('https://qo-stats.webtechqo.workers.dev/i',_qb);}else if(window.fetch){fetch('https://qo-stats.webtechqo.workers.dev/i',{method:'POST',body:_qb,headers:{'Content-Type':'text/plain'},keepalive:true}).catch(function(){});}}catch(e){}});try{var s=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;if(s&&!sessionStorage.getItem('pwa_launch')){sessionStorage.setItem('pwa_launch','1');t('pwa_launch');}}catch(e){}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1026">
 <link rel="apple-touch-icon" href="icon.svg">
