@@ -117,6 +117,14 @@
   .countdown{margin-top:10px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:center;gap:10px}
   .countdown span{font-size:1.35rem;font-weight:700;letter-spacing:.04em}
   .countdown small{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+  /* iqamah sub-line (owner, 2026-12-28): a quiet line under the countdown;
+     while a prayer's adhan->iqamah window is live it turns gold and grows */
+  .iqamah{margin-top:8px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:center;gap:8px;color:var(--ink-dim)}
+  .iqamah[hidden]{display:none}
+  .iqamah small{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+  .iqamah span{font-size:.98rem;font-weight:600;letter-spacing:.03em}
+  .iqamah.live{color:var(--gold)}
+  .iqamah.live span{font-size:1.18rem;font-weight:800;color:var(--gold)}
   .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:16px;overflow:hidden}
   .progress b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe9a8);border-radius:99px}
   .list{margin-top:18px;display:grid;gap:10px;touch-action:pan-y}
@@ -372,6 +380,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     <div class="dates">
       <div class="hijri" id="wHijri"></div>
       <div class="wlocal" id="wLocal"></div>
+      <div class="iqamah" id="wIqamah" hidden><small id="wIqamahLabel">Iqamah</small><span id="wIqamahTxt"></span></div>
     </div>
   </header>
   <header id="monthHead" hidden>
@@ -403,6 +412,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     <div class="next-name"><span id="nextName">Isha</span> <span class="ar" id="nextAr">العشاء</span></div>
     <div class="next-time" id="nextTime">6:56 PM</div>
     <div class="countdown"><small>remaining</small><span id="cd">--:--:--</span></div>
+    <div class="iqamah" id="iqamahLine"><small id="iqamahLabel">Iqamah</small><span id="iqamahTxt">--:--</span></div>
     <div class="progress"><b id="prog"></b></div>
     <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
   </section>
@@ -605,6 +615,20 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var h=d.getHours(), m=d.getMinutes(), ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
     return h+":"+(m<10?"0":"")+m+" "+ap;
   }
+  /* Iqamah (owner, 2026-12-28): iqamah = adhan +10 min, Maghrib +5 — the same
+     "prayer starts" rule the salah-push reminders use. Sunrise has no iqamah
+     (it marks the end of Fajr time), exactly as in the reminder worker, so
+     the iqamah line then points at the next real prayer's iqamah. */
+  function iqamahOffsetMin(p){ return p.key==="Maghrib" ? 5 : 10; }
+  function fmtRemain(ms){
+    var t=Math.floor(Math.max(0,ms)/1000);
+    var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+    return h>0 ? (h+":"+pad(m)+":"+pad(s)) : (pad(m)+":"+pad(s));
+  }
+  function fmt12Mins(totalMins){
+    var h=Math.floor(totalMins/60)%24, m=totalMins%60, ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
+    return h+":"+pad(m)+" "+ap;
+  }
   function pad(n){return (n<10?"0":"")+n;}
   /* Guarded DOM writes: assigning textContent / className / style forces style
      recalculation and repaint even when the value is identical. With backdrop-filter
@@ -737,6 +761,36 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var diff=Math.max(0, targetTime-now);
     var h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
     setText($("cd"), pad(h)+":"+pad(m)+":"+pad(s));
+    /* Iqamah line: in automatic mode, while now sits between a prayer's
+       adhan and its iqamah, that live iqamah countdown takes the line
+       (gold, larger); otherwise the line names the displayed prayer's
+       iqamah time and the remaining time to it. Sunrise has no iqamah —
+       the line then points at the next real prayer and names it. */
+    var iqLabel="Iqamah", iqTxt="", iqLive=false;
+    if(!viewing){
+      var curIdx = autoTomorrow ? 5 : autoNextIdx-1;
+      if(curIdx>=0 && state.dates[curIdx] && PRAYERS[curIdx].key!=="Sunrise"){
+        var curIq=new Date(state.dates[curIdx].getTime()+iqamahOffsetMin(PRAYERS[curIdx])*60000);
+        if(now<curIq){ iqLive=true; iqLabel=PRAYERS[curIdx].en+" Iqamah"; iqTxt="in "+fmtRemain(curIq-now); }
+      }
+    }
+    if(!iqLive){
+      var iqP=p, iqBase=targetTime;
+      if(p.key==="Sunrise"){
+        iqP=PRAYERS[targetIdx+1];
+        iqBase = isTomorrow ? (state.tomorrowDates ? state.tomorrowDates[targetIdx+1] : null)
+                            : state.dates[targetIdx+1];
+        iqLabel=iqP.en+" Iqamah";
+      }
+      if(iqBase){
+        var tIq=new Date(iqBase.getTime()+iqamahOffsetMin(iqP)*60000);
+        iqTxt=fmt12(tIq)+" · in "+fmtRemain(tIq-now);
+      }
+    }
+    setText($("iqamahLabel"), iqLabel);
+    setText($("iqamahTxt"), iqTxt);
+    var iqEl=$("iqamahLine");
+    if(iqEl){ var iqCls="iqamah"+(iqLive?" live":""); if(iqEl.className!==iqCls) iqEl.className=iqCls; }
     var progW=0;
     if(prevTime){ var span=targetTime-prevTime; progW=Math.round(Math.min(100,Math.max(0,(now-prevTime)/span*100))*10)/10; }
     if(progW!==lastProgW){ lastProgW=progW; $("prog").style.width=progW+"%"; }
@@ -1407,9 +1461,9 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   var wClockHtml=null, wNextSig=null;
   function updateWorldClock(){
     var el=$("wLocal"); if(!el) return;
-    if(!world.tz || !world.timings){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); return; }
+    if(!world.tz || !world.timings){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); return; }
     var parts=tzParts(world.tz);
-    if(!parts){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); return; }
+    if(!parts){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); return; }
     var disp="";
     try{
       disp=new Intl.DateTimeFormat("en-US",{timeZone:world.tz,weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date());
@@ -1419,6 +1473,50 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     /* parts.minute is a string: coerce it — a plain + would concatenate
        and mark every prayer as passed (harness find, 2026-12-25) */
     markWorldNext(parts.hour*60 + (+parts.minute));
+    updateWorldIqamah(parts);
+  }
+  /* World iqamah line (owner, 2026-12-28): the same adhan +10 (Maghrib +5)
+     rule on the Aladhan times, in the city's own local time; Sunrise has no
+     iqamah, so the line then names the next real prayer. Guarded by a
+     signature so the DOM is only touched when the text actually changes. */
+  var wIqSig=null;
+  function updateWorldIqamah(parts){
+    var line=$("wIqamah"); if(!line) return;
+    if(!parts || !world.timings){
+      if(!line.hidden) line.hidden=true;
+      wIqSig=null;
+      return;
+    }
+    var nowSec=(+parts.hour)*3600+(+parts.minute)*60+(+parts.second);
+    var mins=[], i, hm;
+    for(i=0;i<PRAYERS.length;i++){ hm=parseHM(world.timings[PRAYERS[i].key]); mins.push(hm?hm.mins:null); }
+    var label="Iqamah", txt="", live=false;
+    for(i=0;i<PRAYERS.length;i++){
+      if(mins[i]===null || PRAYERS[i].key==="Sunrise") continue;
+      var iqS=mins[i]*60+iqamahOffsetMin(PRAYERS[i])*60;
+      if(nowSec>=mins[i]*60 && nowSec<iqS){ live=true; label=PRAYERS[i].en+" Iqamah"; txt="in "+fmtRemain((iqS-nowSec)*1000); break; }
+    }
+    if(!live){
+      var nIdx=-1;
+      for(i=0;i<PRAYERS.length;i++){ if(mins[i]!==null && mins[i]*60>nowSec){ nIdx=i; break; } }
+      var tIdx=(nIdx===-1)?0:nIdx;
+      if(mins[tIdx]!==null && PRAYERS[tIdx].key==="Sunrise"){ label=PRAYERS[tIdx+1].en+" Iqamah"; tIdx=tIdx+1; }
+      if(mins[tIdx]!==null){
+        var iqM=mins[tIdx]+iqamahOffsetMin(PRAYERS[tIdx]);
+        var remSec=iqM*60-nowSec; if(remSec<0) remSec+=86400;
+        txt=fmt12Mins(iqM)+" · in "+fmtRemain(remSec*1000);
+        /* the label stays plain "Iqamah" when it belongs to the highlighted
+           next prayer (or tomorrow's Fajr once all have passed); the Sunrise
+           case above already named the prayer it belongs to */
+      }
+    }
+    var sig=label+"|"+txt+"|"+(live?"1":"0");
+    if(sig===wIqSig) return;
+    wIqSig=sig;
+    line.hidden=false;
+    setText($("wIqamahLabel"), label);
+    setText($("wIqamahTxt"), txt);
+    var wCls="iqamah"+(live?" live":""); if(line.className!==wCls) line.className=wCls;
   }
   function markWorldNext(nowMins){
     var nextKey=null, passedCount=0;
