@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-568221988675690" crossorigin="anonymous"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Prayer Times UAE | Salah — Dubai, Abu Dhabi, Sharjah Timings</title>
@@ -25,7 +24,7 @@
   "@type": "WebSite",
   "name": "Salah — Prayer Times UAE",
   "alternateName": "Salah",
-  "url": "https://mytechiemuse.github.io/salahuae/",
+  "url": "https://salahqo.com/",
   "description": "Official UAE prayer times for Dubai, Abu Dhabi, Sharjah and every emirate, prayer times for cities worldwide, next-prayer countdown and a full monthly timetable."
 }
 </script>
@@ -327,14 +326,357 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
+  /* ============================================================
+     PREMIUM REDESIGN (2026-12-31) — deep navy + soft gold.
+     Everything below overrides the living-sky era styles above.
+     The sky/orb/stars layers stay in the DOM (the phase code still
+     writes to them) but are no longer painted; the skyline now sits
+     behind the header only. Dark navy is the default theme; the
+     light theme is a soft paper background with navy text. All
+     colours were picked for WCAG AA text contrast in both themes.
+     ============================================================ */
+  :root{
+    --ink:#F5F1E6; --ink-dim:#BCC9DE; --card:#0E2A52; --card-2:#0B2143;
+    --card-line:rgba(233,201,121,.30); --gold:#E9C979; --gold-deep:#C9A227;
+    --gold-text:#E9C979; --topbar-bg:#081426; --navy:#0B2447;
+  }
+  body{
+    background:linear-gradient(180deg,#0C2650 0,#081426 340px) fixed,#081426;
+    color:var(--ink);
+  }
+  body:not(.dark){
+    --ink:#14273F; --ink-dim:#44536C; --card:#FFFFFF; --card-2:#F4F7FB;
+    --card-line:rgba(11,36,71,.18); --gold:#E9C979; --gold-text:#7E5C07;
+    --topbar-bg:#FFFFFF;
+    background:linear-gradient(180deg,#DCE7F5 0,#EDF1F6 340px) fixed,#EDF1F6;
+  }
+  .sky,.stars,.orb{display:none!important}
+  /* skyline: a quiet gold-tinted silhouette behind the header only */
+  .skyline{position:absolute;top:40px;bottom:auto;height:210px;z-index:0;overflow:hidden}
+  .skyline svg{height:210px}
+  #skylinePath{fill:rgba(233,201,121,.13)}
+  body:not(.dark) #skylinePath{fill:rgba(11,36,71,.10)}
+  .wrap{position:relative;z-index:1}
+  .topbar{background:var(--topbar-bg);border-bottom:1px solid var(--card-line);text-shadow:none}
+  body:not(.dark) .topbar{color:var(--ink)}
+  body:not(.dark) .topbar .tdate,body:not(.dark) .topbar .tday,body:not(.dark) .topbar .tsec{color:var(--ink-dim)}
+  .theme-btn{color:var(--gold-text)}
+  .lang-btn{font-family:"Traditional Arabic","Amiri",serif;font-size:1.15rem!important}
+  header{padding-top:14px}
+  .brand{color:var(--gold-text)}
+  .brand-ar{color:var(--ink)}
+  body:not(.dark) .brand-ar{color:var(--navy)}
+  .tagline{color:var(--ink-dim)}
+  h1,h2.city-name{text-shadow:none;color:var(--ink)}
+  .dates .hijri{color:var(--ink)}
+  .jummah{color:var(--gold-text)}
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(165deg,var(--card) 0,var(--card-2) 100%);
+    border:1px solid var(--gold-deep);border-radius:22px;
+    box-shadow:0 14px 34px rgba(3,8,20,.35);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  body:not(.dark) .hero{box-shadow:0 12px 28px rgba(11,36,71,.14)}
+  .hero .label{color:var(--ink-dim)}
+  .hero .next-name .ar{color:var(--gold-text)}
+  .hero .next-time{color:var(--gold-text)}
+  body:not(.dark) .hero .next-time{color:var(--navy)}
+  .countdown span{font-size:1.55rem}
+  .progress{background:rgba(127,140,160,.28)}
+  .progress b{background:linear-gradient(90deg,var(--gold-deep),var(--gold))}
+  .iqamah{color:var(--ink-dim)}
+  .iqamah.live,.iqamah.live span{color:var(--gold-text)}
+  body:not(.dark) .iqamah.live,body:not(.dark) .iqamah.live span{color:#7E5C07}
+  .hero-reset{background:rgba(233,201,121,.14);color:var(--ink)}
+  /* ---------- prayer rows ---------- */
+  .row{
+    background:var(--card);border:1px solid var(--card-line);border-radius:16px;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .row .ic{color:var(--gold-text);display:flex;align-items:center;justify-content:center}
+  .row .ic svg{width:25px;height:25px;display:block}
+  .row .nm span{color:var(--gold-text);font-family:"Traditional Arabic","Amiri",serif;font-size:1rem}
+  body:not(.dark) .row .nm span{color:#7E5C07}
+  .row .tm small{color:var(--ink-dim)}
+  .row.passed{opacity:.58}
+  .row.now{
+    background:linear-gradient(92deg,#EBCE84,#D9AE5F);border-color:#D9AE5F;color:#0B2447;
+  }
+  .row.now .nm span,.row.now .ic{color:#5C430A}
+  .row.now .tm small{color:#5C430A}
+  .row.viewing{border-color:var(--gold-deep);background:var(--card);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+  .row.now.viewing{background:linear-gradient(92deg,#EBCE84,#D9AE5F)}
+  .badge{background:var(--navy);color:var(--gold)}
+  .row:not(.now) .badge{background:var(--gold-deep);color:#0B2447}
+  .hint{color:var(--ink-dim)}
+  /* ---------- cards (verse / occasions / monthly) ---------- */
+  .verse{background:var(--card);border:1px solid var(--card-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .verse .label{color:var(--gold-text)}
+  .verse .en{color:var(--ink)}
+  .verse .ref{color:var(--ink-dim)}
+  .occ{border-bottom-color:var(--card-line)}
+  .occ .on span{color:var(--ink-dim)}
+  .occ .od{color:var(--gold-text)}
+  body:not(.dark) .occ .od{color:#7E5C07}
+  /* ---------- controls ---------- */
+  .tabs button{
+    background:var(--card);border-color:var(--card-line);color:var(--ink);min-height:44px;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .tabs button.on{background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447;border-color:#D9AE5F}
+  .city-picker select{
+    background-color:var(--card);color:var(--ink);border-color:var(--card-line);min-height:48px;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .city-picker select option{color:#111;background:#fff}
+  .city-picker label{color:var(--ink-dim)}
+  .wsearch input{background:var(--card);color:var(--ink);border-color:var(--card-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .wsearch input::placeholder{color:var(--ink-dim)}
+  .wsearch button{background:rgba(233,201,121,.14);color:var(--ink);border-color:var(--gold-deep)}
+  .wres{background:var(--card);color:var(--ink);border-color:var(--card-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .wres span{color:var(--ink-dim)}
+  .city-status{color:var(--ink-dim)}
+  .wlocal{color:var(--ink-dim)}
+  .wlocal b{color:var(--ink)}
+  .refresh{background:var(--card);color:var(--ink);border-color:var(--card-line)}
+  .mnav button{background:var(--card);color:var(--ink);border-color:var(--card-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .mnav .mtitle span{color:var(--gold-text)}
+  body:not(.dark) .mnav .mtitle span{color:#7E5C07}
+  .mtable-scroll{background:var(--card);border-color:var(--card-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .mday{border-color:var(--card-line);background:var(--card-2)}
+  .mday-h b{color:var(--ink)}
+  .mday-h .mh{color:var(--gold-text)}
+  body:not(.dark) .mday-h .mh{color:#7E5C07}
+  .mday-grid .mp span{color:var(--ink-dim)}
+  .mday.sel{border-color:var(--gold-deep);background:rgba(233,201,121,.16);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+  .mday.sel .mday-h b{color:var(--gold-text)}
+  body:not(.dark) .mday.sel .mday-h b{color:#7E5C07}
+  footer{color:var(--ink-dim)}
+  .foot-link{color:var(--gold-text);font-weight:700;text-underline-offset:3px}
+  body:not(.dark) .foot-link{color:#7E5C07}
+  .apphelp-btn{color:var(--gold-text);border-color:var(--gold-deep)}
+  body:not(.dark) .apphelp-btn{color:#7E5C07}
+  /* ---------- source note ---------- */
+  .src-note{
+    margin:12px auto 0;text-align:center;font-size:.82rem;line-height:1.5;color:var(--ink-dim);
+    display:flex;align-items:center;justify-content:center;gap:7px;max-width:520px;
+  }
+  .src-note::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold-deep)}
+  .src-note:empty{display:none}
+  /* ---------- Qibla ---------- */
+  .qibla{
+    margin:18px auto 0;max-width:520px;background:var(--card);border:1px solid var(--card-line);
+    border-radius:var(--radius);padding:16px 18px;
+  }
+  .qibla-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .qibla-title{font-weight:800;font-size:1rem;letter-spacing:.02em}
+  .qibla-deg{font-size:1.3rem;font-weight:800;color:var(--gold-text);font-variant-numeric:tabular-nums}
+  body:not(.dark) .qibla-deg{color:#7E5C07}
+  .qibla-body{display:flex;align-items:center;gap:18px;margin-top:12px}
+  .qibla-compass{
+    flex:none;position:relative;width:96px;height:96px;border-radius:50%;
+    border:2px solid var(--gold-deep);display:flex;align-items:center;justify-content:center;color:var(--gold-text);
+    background:var(--card-2);
+  }
+  body:not(.dark) .qibla-compass{color:#7E5C07}
+  .qibla-n{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--ink-dim)}
+  .qibla-arrow{transition:transform .35s ease;display:flex}
+  .qibla-side{flex:1;min-width:0}
+  .qibla-note{color:var(--ink-dim);font-size:.9rem;line-height:1.55;margin:0}
+  .qibla-live{
+    margin-top:10px;min-height:44px;padding:9px 18px;border-radius:99px;border:1px solid var(--gold-deep);
+    background:rgba(233,201,121,.14);color:var(--ink);font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  /* ---------- settings card ---------- */
+  .setcard{
+    margin:22px auto 0;max-width:520px;background:var(--card);border:1px solid var(--card-line);
+    border-radius:var(--radius);padding:18px;text-align:left;
+  }
+  .set-title{font-size:1.05rem;font-weight:800;margin:0 0 6px;letter-spacing:.02em}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--card-line)}
+  .set-lab{font-weight:700;font-size:.95rem}
+  .seg{display:inline-flex;border:1px solid var(--card-line);border-radius:99px;overflow:hidden}
+  .seg button{
+    min-height:44px;padding:8px 18px;border:0;background:transparent;color:var(--ink);
+    font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;
+  }
+  .seg button.on{background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447}
+  .setcard .remind{margin:16px 0 0;max-width:none;background:var(--card-2)}
+  .set-privacy{margin-top:14px;text-align:center}
+  .prefs{flex-basis:100%;border-top:1px solid var(--card-line);padding-top:10px;margin-top:4px}
+  .prefs-note{font-size:.83rem;line-height:1.5;color:var(--ink-dim);margin:0 0 6px}
+  .pref-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:48px;padding:4px 2px;cursor:pointer;border-bottom:1px solid var(--card-line);
+  }
+  .pref-row:last-child{border-bottom:none}
+  .pref-nm{font-weight:700;font-size:.95rem}
+  .pref-ar{color:var(--gold-text);font-family:"Traditional Arabic","Amiri",serif;font-weight:600}
+  body:not(.dark) .pref-ar{color:#7E5C07}
+  .pref-row input{width:26px;height:26px;flex:none;accent-color:#C9A227;cursor:pointer}
+  /* ---------- use-my-location ---------- */
+  .locate-btn{
+    margin:10px auto 0;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;
+    border-radius:99px;border:1px solid var(--gold-deep);background:rgba(233,201,121,.14);
+    color:var(--ink);font-size:.92rem;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .locate-btn svg{color:var(--gold-text)}
+  body:not(.dark) .locate-btn svg{color:#7E5C07}
+  /* ---------- bottom navigation (mobile) ---------- */
+  .bottomnav{display:none}
+  @media (max-width:1023px){
+    .bottomnav{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:65;
+      background:var(--topbar-bg);border-top:1px solid var(--card-line);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottomnav button{
+      flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+      min-height:52px;padding:6px 2px;border:0;background:transparent;cursor:pointer;
+      color:var(--ink-dim);font-family:inherit;font-size:.7rem;font-weight:700;letter-spacing:.02em;
+    }
+    .bottomnav button svg{width:22px;height:22px}
+    .bottomnav button.on{color:var(--gold-text)}
+    body:not(.dark) .bottomnav button.on{color:#7E5C07}
+    .wrap{padding-bottom:104px}
+    #installBar{bottom:calc(84px + env(safe-area-inset-bottom))}
+  }
+  /* ---------- compact mobile: hero + full list in (almost) one screen ---------- */
+  @media (max-width:1023px){
+    .wrap{padding-top:12px}
+    header{padding-top:6px}
+    .brand-ar{font-size:1.3rem}
+    h1,h2.city-name{font-size:1.72rem;margin-top:4px}
+    .dates{margin-top:5px}
+    .tabs{margin-top:2px}
+    .city-picker{margin-top:10px}
+    .city-picker label{margin-bottom:5px}
+    .hero{margin-top:14px;padding:16px 14px}
+    .hero .next-name{font-size:1.8rem}
+    .hero .next-time{font-size:2.35rem}
+    .countdown{margin-top:6px}
+    .countdown span{font-size:1.3rem}
+    .progress{margin-top:12px}
+    .list{margin-top:12px;gap:8px}
+    .row{min-height:56px;padding:9px 14px}
+    .verse{margin-top:14px;padding:18px 14px}
+  }
+  /* ---------- desktop: countdown left, timetable right ---------- */
+  @media (min-width:1024px){
+    .wrap{max-width:1080px}
+    #uaeView{display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:20px;align-items:start}
+    #uaeView>*{margin-top:0;min-width:0}
+    #uaeView>.hero{grid-column:1;grid-row:1/span 3;margin-top:20px;position:sticky;top:76px}
+    #uaeView>.hint{grid-column:2;margin-top:20px}
+    #uaeView>.list{grid-column:2}
+    #uaeView>.src-note{grid-column:2;justify-self:center}
+    #uaeView>.qibla{grid-column:1/-1;width:100%}
+    #uaeView>.verse,#uaeView>#occCard{grid-column:1/-1}
+    #uaeView>.refresh{grid-column:1/-1;justify-self:center}
+    #uaeView>.bsa-row,#uaeView>footer{grid-column:1/-1}
+    .setcard{max-width:640px}
+  }
+  /* ---------- focus + screen-reader ---------- */
+  :focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px;border-radius:6px}
+  body:not(.dark) :focus-visible{outline-color:#7E5C07}
+  .sr-only{
+    position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+  /* ---------- RTL (Arabic) ---------- */
+  [dir="rtl"] .row .tm{text-align:left}
+  [dir="rtl"] .mday-h .mh{margin-left:0;margin-right:auto}
+  [dir="rtl"] .occ .od{text-align:left}
+  [dir="rtl"] .occ{text-align:right}
+  [dir="rtl"] .remind{text-align:right}
+  [dir="rtl"] .remind-txt{text-align:right}
+  [dir="rtl"] .remind-help{text-align:right}
+  [dir="rtl"] .remind-help ol{padding-left:0;padding-right:18px}
+  [dir="rtl"] .setcard{text-align:right}
+  [dir="rtl"] .qibla{text-align:right}
+  [dir="rtl"] .city-picker select{background-position:left 13px center;padding:7px 13px 7px 32px}
+  [dir="rtl"] .topbar .tsec{margin-left:0;margin-right:1px}
+  [dir="rtl"] .wres{text-align:right;align-items:flex-end}
+  [dir="rtl"] .verse .en{direction:ltr}
+
+  /* ---------- first-screen fit: final trims (390x844) ---------- */
+  @media (max-width:1023px){
+    .hero-reset:not(.show){display:none}
+    .hero{padding:14px 12px}
+    .hero .next-name{font-size:1.6rem}
+    .hero .next-time{font-size:2.15rem}
+    .countdown span{font-size:1.22rem}
+    .iqamah{margin-top:7px}
+    .progress{margin-top:10px}
+    .list{gap:6px}
+    .row{min-height:52px;padding:7px 12px}
+    h1,h2.city-name{font-size:1.55rem}
+    .brand-ar{font-size:1.18rem}
+    .skyline{height:170px}
+    .city-picker select{padding-top:10px;padding-bottom:10px}
+  }
+
+  /* ---------- first-screen fit: inline row names + last trims ---------- */
+  @media (max-width:1023px){
+    .row .nm{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px}
+    .row{min-height:48px;padding:8px 12px}
+    .row .ic svg{width:28px;height:28px}
+    .topbar{padding-top:6px;padding-bottom:6px}
+    .hint{margin-top:6px;font-size:.78rem}
+    .wrap{padding-top:6px}
+    h1,h2.city-name{margin-top:2px}
+    .dates{margin-top:3px}
+    .hero{padding-bottom:12px}
+    .list{gap:5px}
+  }
+
+  /* ---------- first-screen fit: final micro-trims ---------- */
+  @media (max-width:1023px){
+    .brand{font-size:.95rem}
+    .brand-ar{font-size:1.05rem}
+    .tagline{font-size:.68rem}
+    h1,h2.city-name{font-size:1.45rem}
+    .hijri{font-size:.86rem}
+    .tabs button,.tab{padding-top:9px;padding-bottom:9px}
+    .city-picker label{margin-bottom:4px}
+    .city-picker select{padding-top:8px;padding-bottom:8px}
+    .hero{padding-top:12px}
+    .hero .next-time{font-size:1.95rem}
+    .countdown{margin-top:4px}
+    .countdown span{font-size:1.15rem}
+    .iqamah{margin-top:5px}
+    .progress{margin-top:8px}
+    .row{padding-top:7px;padding-bottom:7px}
+    .hint{font-size:.74rem}
+  }
+
+  /* ---------- first-screen fit: closing trims ---------- */
+  @media (max-width:1023px){
+    #uaeTagline,#wTagline{display:none}
+    .row .nm b{line-height:1.15}
+    .row .nm span{line-height:1.1}
+    .row{padding-top:5px;padding-bottom:5px}
+    .hijri{line-height:1.3}
+    .city-picker select{font-size:.95rem}
+  }
+
+  /* ---------- RTL: keep clock/time runs LTR inside Arabic layout ---------- */
+  [dir="rtl"] .next-time{direction:ltr}
+  [dir="rtl"] #cd{direction:ltr;display:inline-block}
+  [dir="rtl"] #iqamahTxt{direction:ltr;display:inline-block}
+  [dir="rtl"] #wIqamahTxt{direction:ltr;display:inline-block}
+  [dir="rtl"] .row .tm{direction:ltr}
+  [dir="rtl"] .topbar .tclock{direction:ltr}
+  [dir="rtl"] .mday .mt{direction:ltr}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
 <script>/* pwa-track: GA4 PWA install/launch events */
 (function(){function t(n){if(window.gtag){try{gtag('event',n);}catch(e){}}}window.addEventListener('appinstalled',function(){t('pwa_install');try{var _qb=JSON.stringify({s:'salah'});if(navigator.sendBeacon){navigator.sendBeacon('https://qo-stats.webtechqo.workers.dev/i',_qb);}else if(window.fetch){fetch('https://qo-stats.webtechqo.workers.dev/i',{method:'POST',body:_qb,headers:{'Content-Type':'text/plain'},keepalive:true}).catch(function(){});}}catch(e){}});try{var s=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;if(s&&!sessionStorage.getItem('pwa_launch')){sessionStorage.setItem('pwa_launch','1');t('pwa_launch');}}catch(e){}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1026">
-<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0B2447">
+<link rel="apple-touch-icon" href="pwa-icons-png/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Salah">
@@ -345,13 +687,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<link rel="icon" type="image/svg+xml" href="icon.svg"><style>
-/* Bright-sky readability: at day/Asr the sky is pale, so letters switch to dark on light glass */
-body:not(.dark):has(.sky-day),body:not(.dark):has(.sky-asr){--ink:#152030;--ink-dim:rgba(21,32,48,.82);--card:rgba(255,255,255,.52);--card-line:rgba(21,32,48,.2);--gold:#9a6a0c;--topbar-bg:#e9f0f9}
-body:not(.dark):has(.sky-day) .progress,body:not(.dark):has(.sky-asr) .progress{background:rgba(21,32,48,.22)}
-body:not(.dark):has(.sky-day) .verse .en,body:not(.dark):has(.sky-asr) .verse .en{color:#152030}
-body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.viewing{background:rgba(243,201,105,.4)}
-</style>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
 <div class="sky sky-night" id="sky"></div>
@@ -363,12 +699,12 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   </svg>
 </div>
 
-<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
+<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn lang-btn" id="langBtn" aria-label="Switch language to Arabic" title="العربية" style="width:auto;padding:0 6px;font-weight:800;font-size:.95rem">ع</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand">Salah</div>
     <div class="brand-ar">صلاة</div>
-    <div class="tagline">Prayer Times · UAE</div>
+    <div class="tagline" id="uaeTagline">Prayer Times · UAE</div>
     <h1 id="cityName">Dubai</h1>
     <div class="dates">
       <div class="hijri" id="hijriDate">12 Rajab 1448 AH</div>
@@ -384,17 +720,17 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     </div>
   </header>
   <header id="monthHead" hidden>
-    <div class="tagline">Monthly Timetable</div>
+    <div class="tagline" data-i18n="monthlyTitle">Monthly Timetable</div>
     <h2 class="city-name" id="mCityName">Dubai</h2>
   </header>
   <div id="jummahLine" class="jummah" dir="rtl" lang="ar" hidden>جمعة مباركة</div>
   <div class="tabs" role="tablist" aria-label="Region">
-    <button type="button" id="tabUae" class="on">UAE</button>
-    <button type="button" id="tabWorld">World</button>
-    <button type="button" id="tabMonthly">Monthly</button>
+    <button type="button" id="tabUae" class="on" role="tab" aria-selected="true">UAE</button>
+    <button type="button" id="tabWorld" role="tab" aria-selected="false">World</button>
+    <button type="button" id="tabMonthly" role="tab" aria-selected="false">Monthly</button>
   </div>
   <div class="city-picker" id="cityPickerTop">
-    <label for="citySel">Choose your city</label>
+    <label for="citySel" data-i18n="chooseCity">Choose your city</label>
     <select id="citySel">
       <option value="Dubai" selected>Dubai</option>
       <option value="Abu Dhabi">Abu Dhabi</option>
@@ -407,7 +743,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     <div class="city-status" id="cityStatus"></div>
   </div>
   <div id="uaeView">
-  <section class="hero" id="heroCard" aria-live="polite" tabindex="0" title="Tap for the next prayer">
+  <section class="hero" id="heroCard" tabindex="0" title="Tap for the next prayer">
     <div class="label" id="heroLabel">Next prayer</div>
     <div class="next-name"><span id="nextName">Isha</span> <span class="ar" id="nextAr">العشاء</span></div>
     <div class="next-time" id="nextTime">6:56 PM</div>
@@ -416,75 +752,86 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     <div class="progress"><b id="prog"></b></div>
     <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
   </section>
-  <div class="hint">Tap a prayer to view it · tap again for the next</div>
+  <div class="hint" data-i18n="hint">Tap a prayer to view it · tap again for the next</div>
+  <div class="sr-only" id="srAnnounce" aria-live="polite" role="status"></div>
 
   <section class="list" id="list"></section>
+  <p class="src-note" id="srcNoteUae"></p>
 
-  <section class="remind" id="remindRow" hidden>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    <span class="remind-txt">Prayer reminders<small id="remindState">A notification when each prayer starts</small></span>
-    <button type="button" id="remindBtn">Turn on</button>
-    <button type="button" id="remindFixBtn" class="remind-fix" hidden aria-expanded="false">How to fix</button>
-    <div class="remind-help" id="remindHelp" hidden>
-      <p><b>Android (Chrome):</b></p>
-      <ol>
-        <li>Tap the <b>lock / tune icon</b> at the start of the address bar.</li>
-        <li>Tap <b>Permissions</b> &rarr; <b>Notifications</b> &rarr; choose <b>Allow</b>.</li>
-        <li>Come back here and tap <b>Turn on</b>.</li>
-      </ol>
-      <p><b>iPhone:</b> open <b>Settings</b> &rarr; <b>Notifications</b> &rarr; <b>Salah</b> &rarr; turn on <b>Allow Notifications</b>, then come back and tap <b>Turn on</b>.</p>
-      <p><b>Computer:</b> click the <b>lock icon</b> in the address bar &rarr; <b>Site settings</b> &rarr; <b>Notifications</b> &rarr; <b>Allow</b>, then come back and tap <b>Turn on</b>.</p>
+  <section class="qibla" id="qiblaCard" aria-label="Qibla direction">
+    <div class="qibla-head"><span class="qibla-title" data-i18n="qibla">Qibla direction</span><span class="qibla-deg" id="qiblaDeg">—</span></div>
+    <div class="qibla-body">
+      <div class="qibla-compass" aria-hidden="true"><span class="qibla-n">N</span><div class="qibla-arrow" id="qiblaArrow"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4"/><path d="M6 9l6-6 6 6"/></svg></div></div>
+      <div class="qibla-side">
+        <p class="qibla-note" id="qiblaNote"></p>
+        <button type="button" class="qibla-live" id="qiblaLiveBtn" hidden data-i18n="liveCompass">Live compass</button>
+      </div>
     </div>
   </section>
 
   <section class="verse">
-    <div class="label">Verse of the Day</div>
+    <div class="label" data-i18n="verseLabel">Verse of the Day</div>
     <div class="ar" id="verseAr">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
     <div class="en" id="verseEn">&ldquo;Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.&rdquo;</div>
     <div class="ref" id="verseRef">Quran 13:28 · Surah Ar-Ra'd (The Thunder) · Translation: Saheeh International</div>
   </section>
 
   <section class="verse" id="occCard" hidden>
-    <div class="label">Islamic Dates</div>
+    <div class="label" data-i18n="occLabel">Islamic Dates</div>
     <div id="occList"></div>
-    <div class="ref">Dates follow the calculated calendar and can shift by a day with moon sighting — follow official UAE announcements.</div>
+    <div class="ref" data-i18n="occNote">Dates follow the calculated calendar and can shift by a day with moon sighting — follow official UAE announcements.</div>
   </section>
 
-  <button class="refresh" id="refreshBtn" type="button">↻ Refresh times</button>
+  <button class="refresh" id="refreshBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span data-i18n="refresh">Refresh times</span></button>
 
   <style>.bsa-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 12px 8px;text-align:center}
 .bsa-btn{font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.2;padding:11px 20px;border-radius:999px;border:1.5px solid var(--bsa-acc,#cfa14f);background:rgba(127,127,127,.08);color:var(--bsa-txt,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .bsa-btn:active{transform:scale(.96)}
 .bsa-fb{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
-.bsa-fb[hidden]{display:none!important}</style><div class="bsa-row" style="--bsa-acc:#f3c969;--bsa-txt:#ffffff" role="group" aria-label="Share or install this website"><button type="button" class="bsa-btn" id="bsaShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color:var(--bsa-acc);flex:none"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2l7.2 4.4"/></g><g fill="currentColor"><circle cx="18" cy="5" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="19" r="3.2"/></g></svg> Share</button><button type="button" class="bsa-btn" id="bsaInstall">&#128242; Install App</button><span class="bsa-fb" id="bsaFb" hidden><a class="bsa-btn" id="bsaWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="bsa-btn" id="bsaCopy">Copy link</button></span></div><footer>
+.bsa-fb[hidden]{display:none!important}</style><div class="bsa-row" style="--bsa-acc:#f3c969;--bsa-txt:#ffffff" role="group" aria-label="Share or install this website"><button type="button" class="bsa-btn" id="bsaShare" style="color:var(--ink)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color:var(--bsa-acc);flex:none"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2l7.2 4.4"/></g><g fill="currentColor"><circle cx="18" cy="5" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="19" r="3.2"/></g></svg> Share</button><button type="button" class="bsa-btn" id="bsaInstall" style="color:var(--ink)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--bsa-acc);flex:none"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.6" x2="13.5" y2="18.6"/></svg> Install App</button><span class="bsa-fb" id="bsaFb" hidden><a class="bsa-btn" id="bsaWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="bsa-btn" id="bsaCopy">Copy link</button></span></div><footer>
     <span class="copyright">© Salahuae. All rights reserved.</span><br>
     <button type="button" id="installHelpBtn" class="apphelp-btn"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#f3c969" stroke-width="1.8"/><line x1="10.5" y1="18.6" x2="13.5" y2="18.6" stroke="#f3c969" stroke-width="1.8" stroke-linecap="round"/></svg>Get the UAE Salah app</button>
+    <br><a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
   </footer>
   </div><!-- /uaeView -->
 
   <div id="worldView" hidden>
     <div class="city-picker">
-      <label for="wSearch">Search your exact place</label>
+      <label for="wSearch" data-i18n="searchLabel">Search your exact place</label>
       <div class="wsearch">
         <input id="wSearch" type="search" placeholder="Search any city in the world…" autocomplete="off">
-        <button type="button" id="wSearchBtn">Search</button>
+        <button type="button" id="wSearchBtn" data-i18n="searchBtn">Search</button>
       </div>
       <div id="wResults"></div>
       <div class="city-status" id="wSearchStatus"></div>
+      <button type="button" id="wLocateBtn" class="locate-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg><span data-i18n="useLocation">Use my location</span></button>
+      <div class="city-status" id="wLocStatus"></div>
     </div>
     <div class="city-picker">
-      <label for="wCountrySel">Country</label>
+      <label for="wCountrySel" data-i18n="countryLabel">Country</label>
       <select id="wCountrySel"></select>
       <div class="city-status" id="wStatus"></div>
     </div>
     <div class="city-picker" id="wStatePicker" hidden>
-      <label for="wStateSel">State / Province</label>
+      <label for="wStateSel" data-i18n="stateLabel">State / Province</label>
       <select id="wStateSel"></select>
       <div class="city-status" id="wStateStatus"></div>
     </div>
     <section class="list" id="wlist"></section>
+    <p class="src-note" id="srcNoteWorld"></p>
+    <section class="qibla" id="wQiblaCard" aria-label="Qibla direction">
+      <div class="qibla-head"><span class="qibla-title" data-i18n="qibla">Qibla direction</span><span class="qibla-deg" id="wQiblaDeg">—</span></div>
+      <div class="qibla-body">
+        <div class="qibla-compass" aria-hidden="true"><span class="qibla-n">N</span><div class="qibla-arrow" id="wQiblaArrow"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4"/><path d="M6 9l6-6 6 6"/></svg></div></div>
+        <div class="qibla-side">
+          <p class="qibla-note" id="wQiblaNote"></p>
+          <button type="button" class="qibla-live" id="wQiblaLiveBtn" hidden data-i18n="liveCompass">Live compass</button>
+        </div>
+      </div>
+    </section>
     <footer>
-      <span class="copyright">© Salahuae. All rights reserved.</span>
+      <span class="copyright">© Salahuae. All rights reserved.</span><br>
+      <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
     </footer>
   </div><!-- /worldView -->
 
@@ -495,14 +842,66 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       <button type="button" id="mNext" aria-label="Next month">›</button>
     </div>
     <div class="city-status" id="mStatus"></div>
+    <p class="src-note" id="srcNoteMonth"></p>
     <div class="mtable-scroll">
       <div class="mgrid" id="mBody" role="table" aria-label="Monthly prayer timetable"></div>
     </div>
     <footer>
-      <span class="copyright">© Salahuae. All rights reserved.</span>
+      <span class="copyright">© Salahuae. All rights reserved.</span><br>
+      <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
     </footer>
   </div><!-- /monthView -->
+
+  <section class="setcard" id="settingsCard" aria-label="Settings">
+    <h2 class="set-title" data-i18n="settings">Settings</h2>
+    <div class="set-row">
+      <span class="set-lab" data-i18n="language">Language</span>
+      <span class="seg" role="group" aria-label="Language">
+        <button type="button" id="setLangEn">English</button>
+        <button type="button" id="setLangAr">العربية</button>
+      </span>
+    </div>
+    <div class="set-row">
+      <span class="set-lab" data-i18n="theme">Theme</span>
+      <span class="seg" role="group" aria-label="Theme">
+        <button type="button" id="setThemeDark" data-i18n="dark">Dark</button>
+        <button type="button" id="setThemeLight" data-i18n="light">Light</button>
+      </span>
+    </div>
+    <section class="remind" id="remindRow" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="remind-txt"><span data-i18n="remindTitle">Prayer reminders</span><small id="remindState">A notification when each prayer starts</small></span>
+      <button type="button" id="remindBtn">Turn on</button>
+      <button type="button" id="remindFixBtn" class="remind-fix" hidden aria-expanded="false">How to fix</button>
+      <div class="remind-help" id="remindHelp" hidden>
+        <p><b>Android (Chrome):</b></p>
+        <ol>
+          <li>Tap the <b>lock / tune icon</b> at the start of the address bar.</li>
+          <li>Tap <b>Permissions</b> &rarr; <b>Notifications</b> &rarr; choose <b>Allow</b>.</li>
+          <li>Come back here and tap <b>Turn on</b>.</li>
+        </ol>
+        <p><b>iPhone:</b> open <b>Settings</b> &rarr; <b>Notifications</b> &rarr; <b>Salah</b> &rarr; turn on <b>Allow Notifications</b>, then come back and tap <b>Turn on</b>.</p>
+        <p><b>Computer:</b> click the <b>lock icon</b> in the address bar &rarr; <b>Site settings</b> &rarr; <b>Notifications</b> &rarr; <b>Allow</b>, then come back and tap <b>Turn on</b>.</p>
+      </div>
+      <div class="prefs" id="prayerPrefs" hidden>
+        <p class="prefs-note" data-i18n="prefsNote">Choose which prayers remind you. Changes apply to your subscription right away.</p>
+        <label class="pref-row"><span class="pref-nm">Fajr <span class="pref-ar">الفجر</span></span><input type="checkbox" id="pref-Fajr" checked></label>
+        <label class="pref-row"><span class="pref-nm">Dhuhr <span class="pref-ar">الظهر</span></span><input type="checkbox" id="pref-Dhuhr" checked></label>
+        <label class="pref-row"><span class="pref-nm">Asr <span class="pref-ar">العصر</span></span><input type="checkbox" id="pref-Asr" checked></label>
+        <label class="pref-row"><span class="pref-nm">Maghrib <span class="pref-ar">المغرب</span></span><input type="checkbox" id="pref-Maghrib" checked></label>
+        <label class="pref-row"><span class="pref-nm">Isha <span class="pref-ar">العشاء</span></span><input type="checkbox" id="pref-Isha" checked></label>
+      </div>
+    </section>
+    <p class="set-privacy"><a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a></p>
+  </section>
 </div>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Primary">
+  <button type="button" id="bnToday" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="bnToday">Today</span></button>
+  <button type="button" id="bnMonthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="bnMonthly">Monthly</span></button>
+  <button type="button" id="bnWorld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><span data-i18n="bnWorld">World</span></button>
+  <button type="button" id="bnSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="bnSettings">Settings</span></button>
+</nav>
 
 <script>
 (function(){
@@ -514,13 +913,18 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     greg:"Tuesday, 22 December 2026",
     hijri:"13 Rajab 1448 AH"
   };
+  /* One consistent inline SVG icon set (redesign 2026-12-31) — the UI
+     chrome no longer uses emoji. Stroke follows currentColor, sized by CSS. */
+  function svgIcon(paths){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+  }
   var PRAYERS = [
-    {key:"Fajr",   en:"Fajr",    ar:"الفجر",   icon:"🌄"},
-    {key:"Sunrise",en:"Sunrise", ar:"الشروق",  icon:"🌅"},
-    {key:"Dhuhr",  en:"Dhuhr",   ar:"الظهر",   icon:"☀️"},
-    {key:"Asr",    en:"Asr",     ar:"العصر",   icon:"🌤️"},
-    {key:"Maghrib",en:"Maghrib", ar:"المغرب",  icon:"🌇"},
-    {key:"Isha",   en:"Isha",    ar:"العشاء",  icon:"🌙"}
+    {key:"Fajr",   en:"Fajr",    ar:"الفجر",   icon:svgIcon('<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5Z"/><path d="M18.6 3.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="currentColor" stroke="none"/>')},
+    {key:"Sunrise",en:"Sunrise", ar:"الشروق",  icon:svgIcon('<path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 9.5V7.5M5.2 12.3l1.6 1.6M18.8 12.3l-1.6 1.6"/><path d="M9.3 5.2 12 2.8l2.7 2.4"/><path d="M2.5 18h19M5.5 21h13"/>')},
+    {key:"Dhuhr",  en:"Dhuhr",   ar:"الظهر",   icon:svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')},
+    {key:"Asr",    en:"Asr",     ar:"العصر",   icon:svgIcon('<circle cx="12" cy="12" r="4.4"/><path d="M12 9.4V12l1.9 1.3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>')},
+    {key:"Maghrib",en:"Maghrib", ar:"المغرب",  icon:svgIcon('<path d="M9 3.6 12 6.2 15 3.6"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M5.2 12.8l1.6 1.6M18.8 12.8l-1.6 1.6"/><path d="M2.5 17h19M5.5 20.5h13"/>')},
+    {key:"Isha",   en:"Isha",    ar:"العشاء",  icon:svgIcon('<path d="M20.5 14.5A9 9 0 1 1 9.5 3.5a7.5 7.5 0 0 0 11 11Z"/>')}
   ];
   var state = {timings:FALLBACK.timings, dates:[], nextIdx:0, prevTime:null, nextTime:null, city:"Dubai", tomorrowFajr:null, viewIdx:null, tomorrowDates:null, greg:"", todayData:null, tab:"uae", hijriObj:{day:13, month:7, year:1448}};
   /* UAE emirate capitals. Timings come FIRST from the embedded official UAE
@@ -584,7 +988,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var hj = officialHijri(y, m, d); if(!hj) return null;
     var t = {};
     for(var i=0;i<PRAYERS.length;i++) t[PRAYERS[i].key] = row[i];
-    return { timings: t,
+    return { timings: t, src: "official",
       date: { gregorian: { date: pad(d)+"-"+pad(m)+"-"+y, day: ""+d,
                 weekday: { en: WEEKDAYS_EN[new Date(y, m-1, d).getDay()] },
                 month: { number: m, en: GREG_MONTHS_EN[m-1] }, year: ""+y },
@@ -630,6 +1034,94 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     return h+":"+pad(m)+" "+ap;
   }
   function pad(n){return (n<10?"0":"")+n;}
+  /* ---------- Language (English / العربية) ----------
+     UI chrome only: prayer names, dates and content keep their own
+     sources. The choice persists in localStorage ("pt-lang") like the
+     other settings, and flips <html dir> for a proper RTL layout. */
+  var I18N = {
+    en: {
+      nextPrayer:"Next prayer", firstTomorrow:"First prayer tomorrow",
+      countingTo:"Counting to", tomorrowPfx:"Tomorrow · ", remaining:"remaining",
+      iqamah:"Iqamah", nextBadge:"Next",
+      tabUae:"UAE", tabWorld:"World", tabMonthly:"Monthly",
+      taglineUae:"Prayer Times · UAE", monthlyTitle:"Monthly Timetable",
+      chooseCity:"Choose your city", verseLabel:"Verse of the Day",
+      occLabel:"Islamic Dates",
+      occNote:"Dates follow the calculated calendar and can shift by a day with moon sighting — follow official UAE announcements.",
+      refresh:"Refresh times", resetNext:"Next prayer",
+      searchLabel:"Search your exact place", searchBtn:"Search",
+      searchPh:"Search any city in the world…",
+      countryLabel:"Country", stateLabel:"State / Province",
+      useLocation:"Use my location", locating:"Finding your location…",
+      locDenied:"Location is off or blocked — search for your place above instead.",
+      locFail:"Couldn't find that place — try the search above.",
+      qibla:"Qibla direction", liveCompass:"Live compass",
+      qiblaFrom:"From {place} · bearing to the Kaaba in Makkah",
+      settings:"Settings", language:"Language", theme:"Theme",
+      dark:"Dark", light:"Light", privacy:"Privacy Policy",
+      bnToday:"Today", bnMonthly:"Monthly", bnWorld:"World", bnSettings:"Settings",
+      remindTitle:"Prayer reminders", howToFix:"How to fix",
+      turnOn:"Turn on", turnOff:"Turn off", blockedBtn:"Blocked", pleaseWait:"Please wait…",
+      remindOffState:"A notification when each prayer starts",
+      remindOnState:"On — a notification when each prayer starts ({city})",
+      remindBlockedState:"Reminders are blocked in your browser. Tap \u201CHow to fix\u201D to allow them again.",
+      prefsNote:"Choose which prayers remind you. Changes apply to your subscription right away.",
+      officialUae:"Official timetable — IACAD / Awqaf (UAE)",
+      calcUae:"Calculated — Aladhan (UAE method); the official table is not published for this date yet",
+      calcWorld:"Calculated — Aladhan · {method}",
+      monthUae:"Official UAE timetable where published; remaining days calculated (Aladhan)",
+      hint:"Tap a prayer to view it · tap again for the next"
+    },
+    ar: {
+      nextPrayer:"الصلاة التالية", firstTomorrow:"أول صلاة غدًا",
+      countingTo:"المتبقي على", tomorrowPfx:"غدًا · ", remaining:"المتبقي",
+      iqamah:"الإقامة", nextBadge:"التالي",
+      tabUae:"الإمارات", tabWorld:"العالم", tabMonthly:"الشهري",
+      taglineUae:"أوقات الصلاة · الإمارات", monthlyTitle:"الجدول الشهري",
+      chooseCity:"اختر مدينتك", verseLabel:"آية اليوم",
+      occLabel:"المناسبات الإسلامية",
+      occNote:"تتبع التواريخ التقويم المحسوب وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال — اتبع الإعلانات الرسمية في الإمارات.",
+      refresh:"تحديث الأوقات", resetNext:"الصلاة التالية",
+      searchLabel:"ابحث عن مكانك بالتحديد", searchBtn:"بحث",
+      searchPh:"ابحث عن أي مدينة في العالم…",
+      countryLabel:"الدولة", stateLabel:"الولاية / المقاطعة",
+      useLocation:"استخدم موقعي", locating:"جارٍ تحديد موقعك…",
+      locDenied:"الموقع مغلق أو محظور — ابحث عن مكانك أعلاه بدلاً من ذلك.",
+      locFail:"تعذر العثور على ذلك المكان — جرّب البحث أعلاه.",
+      qibla:"اتجاه القبلة", liveCompass:"البوصلة المباشرة",
+      qiblaFrom:"من {place} · الاتجاه إلى الكعبة في مكة",
+      settings:"الإعدادات", language:"اللغة", theme:"المظهر",
+      dark:"داكن", light:"فاتح", privacy:"سياسة الخصوصية",
+      bnToday:"اليوم", bnMonthly:"الشهري", bnWorld:"العالم", bnSettings:"الإعدادات",
+      remindTitle:"تذكير بالصلاة", howToFix:"كيفية الإصلاح",
+      turnOn:"تشغيل", turnOff:"إيقاف", blockedBtn:"محظور", pleaseWait:"يرجى الانتظار…",
+      remindOffState:"إشعار عند بدء كل صلاة",
+      remindOnState:"مفعّل — إشعار عند بدء كل صلاة ({city})",
+      remindBlockedState:"التذكيرات محظورة في متصفحك. اضغط «كيفية الإصلاح» للسماح بها مجددًا.",
+      prefsNote:"اختر الصلوات التي تريد التذكير بها. تُطبق التغييرات على اشتراكك فورًا.",
+      officialUae:"الجدول الرسمي — دائرة الشؤون الإسلامية والعمل الخيري / الأوقاف (الإمارات)",
+      calcUae:"محسوب — Aladhan (طريقة الإمارات)؛ لم يُنشر الجدول الرسمي لهذا التاريخ بعد",
+      calcWorld:"محسوب — Aladhan · {method}",
+      monthUae:"الجدول الرسمي للإمارات حيثما نُشر؛ وبقية الأيام محسوبة (Aladhan)",
+      hint:"اضغط على صلاة لعرضها · واضغط مجددًا للتالية"
+    }
+  };
+  var lang="en";
+  try{ lang = localStorage.getItem("pt-lang")==="ar" ? "ar" : "en"; }catch(e){}
+  function T(k){ return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+  window.__salahT=T;
+  window.__salahLang=function(){ return lang; };
+  var HIJRI_MONTHS_AR=["محرم","صفر","ربيع الأول","ربيع الثاني","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  function fmtHijriAr(h){
+    if(!h || !h.month) return "";
+    return h.day+" "+(HIJRI_MONTHS_AR[h.month-1]||"")+" "+h.year+" هـ";
+  }
+  function pName(p){ return lang==="ar" ? p.ar : p.en; }
+  function pSub(p){ return lang==="ar" ? p.en : p.ar; }
+  /* source tracking for the Official / Calculated labels */
+  var uaeSource="official";
+  var worldMethodName="";
+  var lastSrSig="";
   /* Guarded DOM writes: assigning textContent / className / style forces style
      recalculation and repaint even when the value is identical. With backdrop-filter
      cards layered over the fixed sky/orb/stars, those redundant writes are exactly
@@ -659,7 +1151,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     PRAYERS.forEach(function(p,i){
       html+='<div class="row" id="row-'+p.key+'" role="button" tabindex="0" data-idx="'+i+'" aria-label="Count down to '+p.en+'">'+
         '<div class="ic">'+p.icon+'</div>'+
-        '<div class="nm"><b>'+p.en+'<span class="badge" id="badge-'+p.key+'" style="display:none">Next</span></b><span>'+p.ar+'</span></div>'+
+        '<div class="nm"><b>'+pName(p)+'<span class="badge" id="badge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span>'+pSub(p)+'</span></div>'+
         '<div class="tm"><span id="tm-'+p.key+'">--:--</span></div></div>';
     });
     $("list").innerHTML=html;
@@ -753,10 +1245,18 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       }
     }
     var p=PRAYERS[targetIdx];
-    setText($("nextName"), p.en); setText($("nextAr"), p.ar);
+    setText($("nextName"), pName(p)); setText($("nextAr"), pSub(p));
     setText($("nextTime"), fmt12(targetTime));
-    if(viewing){ setText($("heroLabel"), isTomorrow ? ("Tomorrow · "+p.en) : ("Counting to "+p.en)); }
-    else { setText($("heroLabel"), autoTomorrow ? "First prayer tomorrow" : "Next prayer"); }
+    if(viewing){ setText($("heroLabel"), isTomorrow ? (T("tomorrowPfx")+pName(p)) : (T("countingTo")+" "+pName(p))); }
+    else { setText($("heroLabel"), autoTomorrow ? T("firstTomorrow") : T("nextPrayer")); }
+    /* screen readers: announce only when the next prayer itself changes —
+       the countdown element is deliberately NOT a live region */
+    var srSig=(viewing?"v":"a")+targetIdx+"|"+targetTime.getDate()+"|"+fmt12(targetTime)+"|"+lang;
+    if(srSig!==lastSrSig){
+      lastSrSig=srSig;
+      var srEl=$("srAnnounce");
+      if(srEl) srEl.textContent=T("nextPrayer")+": "+pName(p)+" · "+fmt12(targetTime);
+    }
     var rb=$("resetBtn"); if(rb) rb.classList.toggle("show", viewing);
     var diff=Math.max(0, targetTime-now);
     var h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
@@ -766,12 +1266,12 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
        (gold, larger); otherwise the line names the displayed prayer's
        iqamah time and the remaining time to it. Sunrise has no iqamah —
        the line then points at the next real prayer and names it. */
-    var iqLabel="Iqamah", iqTxt="", iqLive=false;
+    var iqLabel=T("iqamah"), iqTxt="", iqLive=false;
     if(!viewing){
       var curIdx = autoTomorrow ? 5 : autoNextIdx-1;
       if(curIdx>=0 && state.dates[curIdx] && PRAYERS[curIdx].key!=="Sunrise"){
         var curIq=new Date(state.dates[curIdx].getTime()+iqamahOffsetMin(PRAYERS[curIdx])*60000);
-        if(now<curIq){ iqLive=true; iqLabel=PRAYERS[curIdx].en+" Iqamah"; iqTxt="in "+fmtRemain(curIq-now); }
+        if(now<curIq){ iqLive=true; iqLabel=pName(PRAYERS[curIdx])+" "+T("iqamah"); iqTxt="in "+fmtRemain(curIq-now); }
       }
     }
     if(!iqLive){
@@ -780,7 +1280,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
         iqP=PRAYERS[targetIdx+1];
         iqBase = isTomorrow ? (state.tomorrowDates ? state.tomorrowDates[targetIdx+1] : null)
                             : state.dates[targetIdx+1];
-        iqLabel=iqP.en+" Iqamah";
+        iqLabel=pName(iqP)+" "+T("iqamah");
       }
       if(iqBase){
         var tIq=new Date(iqBase.getTime()+iqamahOffsetMin(iqP)*60000);
@@ -842,6 +1342,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var base=new Date();
     state.dates=PRAYERS.map(function(p){ return parseT(timings[p.key], base); });
     paintToday();
+    paintSrcNotes();
     tick();
   }
 
@@ -855,6 +1356,21 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       setText($("tm-"+p.key), fmt12(parseT(data.timings[p.key], base)));
     });
     if(data.hijri) setText($("hijriDate"), data.hijri);
+    if(lang==="ar" && state.hijriObj && state.hijriObj.month) setText($("hijriDate"), fmtHijriAr(state.hijriObj));
+  }
+  /* Official / Calculated source lines — the label always matches the
+     real source that produced the times on screen, never a guess. */
+  function paintSrcNotes(){
+    var u=$("srcNoteUae");
+    if(u) u.textContent = uaeSource==="official" ? T("officialUae") : T("calcUae");
+    var w=$("srcNoteWorld");
+    if(w) w.textContent = worldMethodName ? T("calcWorld").replace("{method}", worldMethodName) : "";
+    var m=$("srcNoteMonth");
+    if(m){
+      if(month.ctx && month.ctx.country==="United Arab Emirates") m.textContent=T("monthUae");
+      else if(month.ctx && month.ctx.methodName) m.textContent=T("calcWorld").replace("{method}", month.ctx.methodName);
+      else m.textContent="";
+    }
   }
 
   function setCityUI(name){
@@ -877,6 +1393,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
         var greg=d.gregorian.weekday.en+", "+d.gregorian.day+" "+d.gregorian.month.en+" "+d.gregorian.year;
         var hijri=d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH";
         state.hijriObj={day:+d.hijri.day, month:d.hijri.month.number, year:+d.hijri.year};
+        uaeSource = data.src==="official" ? "official" : "calc";
         applyData(data.timings, greg, hijri);
         loadOccasions();
         $("cityStatus").textContent="";
@@ -885,6 +1402,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       .catch(function(){
         if(c.name==="Dubai"){
           /* fall back to the baked Dubai snapshot so header and timings always match */
+          uaeSource="official";
           applyData(FALLBACK.timings);
           $("cityStatus").textContent="Showing saved times for Dubai";
         } else {
@@ -1274,7 +1792,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     PRAYERS.forEach(function(p){
       html+='<div class="row" id="wrow-'+p.key+'">'+
         '<div class="ic">'+p.icon+'</div>'+
-        '<div class="nm"><b>'+p.en+'<span class="badge" id="wbadge-'+p.key+'" style="display:none">Next</span></b><span>'+p.ar+'</span></div>'+
+        '<div class="nm"><b>'+pName(p)+'<span class="badge" id="wbadge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span>'+pSub(p)+'</span></div>'+
         '<div class="tm"><span id="wtm-'+p.key+'">--:--</span></div></div>';
     });
     $("wlist").innerHTML=html;
@@ -1326,6 +1844,8 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   }
   function loadWorldPlace(pl){
     world.place=pl; world.city=pl.name; world.tz=null; world.timings=null;
+    world.coords={lat:pl.lat, lon:pl.lon};
+    worldMethodName=pl.methodName||"";
     $("wCityName").textContent=pl.name+(pl.country ? ", "+pl.country : "");
     var wt=$("wTagline"); if(wt && pl.country) wt.textContent="Prayer Times · "+pl.country;
     syncStatePicker(pl.country||"", pl.name);
@@ -1420,6 +1940,8 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       return;
     }
     world.city=city; world.tz=null; world.timings=null; world.place=null;
+    world.coords={lat:cap.la, lon:cap.lo};
+    worldMethodName=c.methodName||"";
     $("wCityName").textContent=city+", "+c.country;
     var wt2=$("wTagline"); if(wt2) wt2.textContent="Prayer Times · "+c.country;
     syncStatePicker(c.country, city);
@@ -1451,11 +1973,16 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var d=data.date;
     world.tz=(data.meta && data.meta.timezone) || null;
     world.timings=data.timings;
-    $("wHijri").textContent=d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH";
+    world.lastData=data;
+    world.hijriObj={day:+d.hijri.day, month:d.hijri.month.number, year:+d.hijri.year};
+    $("wHijri").textContent = lang==="ar" ? fmtHijriAr(world.hijriObj)
+      : (d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH");
     PRAYERS.forEach(function(p){
       var hm=parseHM(data.timings[p.key]);
       var el=$("wtm-"+p.key); if(el) el.textContent= hm ? fmt12HM(hm) : "--:--";
     });
+    paintSrcNotes();
+    updateQiblaWorld();
     updateWorldClock();
   }
   var wClockHtml=null, wNextSig=null;
@@ -1490,17 +2017,17 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     var nowSec=(+parts.hour)*3600+(+parts.minute)*60+(+parts.second);
     var mins=[], i, hm;
     for(i=0;i<PRAYERS.length;i++){ hm=parseHM(world.timings[PRAYERS[i].key]); mins.push(hm?hm.mins:null); }
-    var label="Iqamah", txt="", live=false;
+    var label=T("iqamah"), txt="", live=false;
     for(i=0;i<PRAYERS.length;i++){
       if(mins[i]===null || PRAYERS[i].key==="Sunrise") continue;
       var iqS=mins[i]*60+iqamahOffsetMin(PRAYERS[i])*60;
-      if(nowSec>=mins[i]*60 && nowSec<iqS){ live=true; label=PRAYERS[i].en+" Iqamah"; txt="in "+fmtRemain((iqS-nowSec)*1000); break; }
+      if(nowSec>=mins[i]*60 && nowSec<iqS){ live=true; label=pName(PRAYERS[i])+" "+T("iqamah"); txt="in "+fmtRemain((iqS-nowSec)*1000); break; }
     }
     if(!live){
       var nIdx=-1;
       for(i=0;i<PRAYERS.length;i++){ if(mins[i]!==null && mins[i]*60>nowSec){ nIdx=i; break; } }
       var tIdx=(nIdx===-1)?0:nIdx;
-      if(mins[tIdx]!==null && PRAYERS[tIdx].key==="Sunrise"){ label=PRAYERS[tIdx+1].en+" Iqamah"; tIdx=tIdx+1; }
+      if(mins[tIdx]!==null && PRAYERS[tIdx].key==="Sunrise"){ label=pName(PRAYERS[tIdx+1])+" "+T("iqamah"); tIdx=tIdx+1; }
       if(mins[tIdx]!==null){
         var iqM=mins[tIdx]+iqamahOffsetMin(PRAYERS[tIdx]);
         var remSec=iqM*60-nowSec; if(remSec<0) remSec+=86400;
@@ -1547,6 +2074,14 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     $("tabUae").classList.toggle("on", t==="uae");
     $("tabWorld").classList.toggle("on", t==="world");
     $("tabMonthly").classList.toggle("on", t==="monthly");
+    $("tabUae").setAttribute("aria-selected", t==="uae" ? "true" : "false");
+    $("tabWorld").setAttribute("aria-selected", t==="world" ? "true" : "false");
+    $("tabMonthly").setAttribute("aria-selected", t==="monthly" ? "true" : "false");
+    var bnT=$("bnToday"), bnW=$("bnWorld"), bnM=$("bnMonthly"), bnS=$("bnSettings");
+    if(bnT) bnT.classList.toggle("on", t==="uae");
+    if(bnW) bnW.classList.toggle("on", t==="world");
+    if(bnM) bnM.classList.toggle("on", t==="monthly");
+    if(bnS) bnS.classList.remove("on");
     $("uaeHead").hidden = t!=="uae";
     $("worldHead").hidden = t!=="world";
     $("monthHead").hidden = t!=="monthly";
@@ -1687,6 +2222,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       html+='</div></div>';
     });
     $("mBody").innerHTML=html;
+    paintSrcNotes();
   }
   function stepMonth(dir){
     var y=month.y, m=month.m;
@@ -1710,8 +2246,10 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
      remembered where localStorage is available; default is the normal
      time-of-day sky. Applied once here and once per tap — no per-second
      writes. */
-  var darkMode=false;
-  try{ darkMode = localStorage.getItem("pt-theme")==="dark"; }catch(e){}
+  /* Redesign default: the deep-navy theme is the standard look (the
+     approved mockup); a saved "light" choice is always respected. */
+  var darkMode=true;
+  try{ darkMode = localStorage.getItem("pt-theme")!=="light"; }catch(e){}
   function applyTheme(){
     document.body.classList.toggle("dark", darkMode);
     var b=$("themeBtn");
@@ -1961,6 +2499,190 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     }
     if(loc!=="uae") detectAndLand();
   })();
+
+  /* ---------- Qibla ----------
+     Bearing to the Kaaba (21.4225, 39.8262) from the place whose times
+     are on screen — the selected UAE city's coordinates, or the World
+     place's coordinates. Great-circle initial bearing, the standard
+     formula; the arrow points from true north. With the device-compass
+     permission granted, the arrow rotates live against the phone's
+     heading so it keeps pointing at the Kaaba in the real world. */
+  var KAABA={lat:21.4225, lon:39.8262};
+  function qiblaBearing(lat, lon){
+    var p1=lat*Math.PI/180, p2=KAABA.lat*Math.PI/180, dl=(KAABA.lon-lon)*Math.PI/180;
+    var y=Math.sin(dl);
+    var x=Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dl);
+    return (Math.atan2(y, x)*180/Math.PI+360)%360;
+  }
+  var qibla={uae:null, world:null, heading:null};
+  function paintQibla(degId, arrowId, noteId, bearing, placeName){
+    var deg=$(degId), arrow=$(arrowId), note=$(noteId);
+    if(!deg) return;
+    if(bearing===null || bearing===undefined){
+      deg.textContent="—"; if(arrow) arrow.style.transform=""; if(note) note.textContent=""; return;
+    }
+    deg.textContent=Math.round(bearing)+"°";
+    var rot=bearing-(qibla.heading||0);
+    if(arrow) arrow.style.transform="rotate("+rot+"deg)";
+    if(note) note.textContent=T("qiblaFrom").replace("{place}", placeName||"");
+  }
+  function updateQiblaUae(){
+    var c=cityObj(state.city);
+    qibla.uae=qiblaBearing(c.lat, c.lon);
+    paintQibla("qiblaDeg","qiblaArrow","qiblaNote", qibla.uae, c.name);
+  }
+  function updateQiblaWorld(){
+    if(world.coords){
+      qibla.world=qiblaBearing(world.coords.lat, world.coords.lon);
+      paintQibla("wQiblaDeg","wQiblaArrow","wQiblaNote", qibla.world, world.city||"");
+    }
+  }
+  function repaintQibla(){
+    if(qibla.uae!==null) paintQibla("qiblaDeg","qiblaArrow","qiblaNote", qibla.uae, state.city);
+    if(qibla.world!==null) paintQibla("wQiblaDeg","wQiblaArrow","wQiblaNote", qibla.world, world.city||"");
+  }
+  function enableLiveCompass(btn){
+    function onOri(e){
+      var h=null;
+      if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
+      else if(e.absolute && typeof e.alpha==="number") h=(360-e.alpha)%360;
+      if(h===null || isNaN(h)) return;
+      qibla.heading=h;
+      repaintQibla();
+    }
+    function start(){
+      window.addEventListener("deviceorientationabsolute", onOri, true);
+      window.addEventListener("deviceorientation", onOri, true);
+      if(btn) btn.hidden=true;
+    }
+    if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+      DeviceOrientationEvent.requestPermission().then(function(r){ if(r==="granted") start(); }).catch(function(){});
+    } else if("DeviceOrientationEvent" in window){ start(); }
+  }
+  (function(){
+    if(!("DeviceOrientationEvent" in window)) return;
+    var b1=$("qiblaLiveBtn"), b2=$("wQiblaLiveBtn");
+    if(b1){ b1.hidden=false; b1.addEventListener("click", function(){ enableLiveCompass(b1); }); }
+    if(b2){ b2.hidden=false; b2.addEventListener("click", function(){ enableLiveCompass(b2); }); }
+  })();
+
+  /* ---------- Use my location (World) ----------
+     The browser's own geolocation, reverse-geocoded with the same
+     Nominatim service the search uses, then loaded through the exact
+     same place flow as a search result — the calculation method comes
+     from the place's country, never a guess. Denial shows a message
+     and changes nothing. */
+  function useMyLocation(){
+    var st=$("wLocStatus");
+    if(!("geolocation" in navigator)){ if(st) st.textContent=T("locDenied"); return; }
+    if(st) st.textContent=T("locating");
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat=pos.coords.latitude, lon=pos.coords.longitude;
+      fetch("https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat="+lat+"&lon="+lon)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var a=(j && j.address) || {};
+          var mm=methodForCC(a.country_code);
+          var pl={name:placeNameOf(j)||"Your location", country:a.country||"",
+            lat:lat, lon:lon, method:mm.m, methodName:mm.n};
+          if(st) st.textContent="";
+          saveWorldChoice(pl);
+          loadWorldPlace(pl);
+        })
+        .catch(function(){
+          var pl={name:"Your location", country:"", lat:lat, lon:lon,
+            method:3, methodName:"Muslim World League"};
+          if(st) st.textContent="";
+          saveWorldChoice(pl);
+          loadWorldPlace(pl);
+        });
+    }, function(){ if(st) st.textContent=T("locDenied"); },
+    {timeout:10000, maximumAge:600000});
+  }
+  var locBtn=$("wLocateBtn");
+  if(locBtn) locBtn.addEventListener("click", useMyLocation);
+
+  /* ---------- Language switching ---------- */
+  function paintThemeSeg(){
+    var d=$("setThemeDark"), l=$("setThemeLight");
+    if(d) d.classList.toggle("on", darkMode);
+    if(l) l.classList.toggle("on", !darkMode);
+  }
+  function applyLang(){
+    document.documentElement.lang=lang;
+    document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+    var dict=I18N[lang] || I18N.en;
+    var els=document.querySelectorAll("[data-i18n]");
+    for(var i=0;i<els.length;i++){
+      var k=els[i].getAttribute("data-i18n");
+      if(dict[k]) els[i].textContent=dict[k];
+    }
+    setText($("tabUae"), T("tabUae"));
+    setText($("tabWorld"), T("tabWorld"));
+    setText($("tabMonthly"), T("tabMonthly"));
+    setText($("uaeTagline"), T("taglineUae"));
+    var ws=$("wSearch"); if(ws) ws.placeholder=T("searchPh");
+    var rb=$("resetBtn"); if(rb) rb.textContent=T("resetNext");
+    var cs=document.querySelector(".countdown small"); if(cs) cs.textContent=T("remaining");
+    var fb=$("remindFixBtn"); if(fb) fb.textContent=T("howToFix");
+    var e1=$("setLangEn"), e2=$("setLangAr");
+    if(e1) e1.classList.toggle("on", lang==="en");
+    if(e2) e2.classList.toggle("on", lang==="ar");
+    var lb=$("langBtn");
+    if(lb) lb.setAttribute("aria-label", lang==="ar" ? "Switch language to English" : "Switch language to Arabic");
+    buildList();
+    buildWorldList();
+    paintToday();
+    if(world.lastData) renderWorld(world.lastData);
+    paintSrcNotes();
+    updateQiblaUae();
+    updateQiblaWorld();
+    if(window.__salahRemindPaint) window.__salahRemindPaint();
+    lastSrSig="";
+    tick();
+  }
+  function setLang(l){
+    if(l!==lang){
+      lang=l;
+      try{ localStorage.setItem("pt-lang", l); }catch(e){}
+    }
+    applyLang();
+  }
+  window.__salahSetLang=setLang;
+  var slE=$("setLangEn"), slA=$("setLangAr"), lgB=$("langBtn");
+  if(slE) slE.addEventListener("click", function(){ setLang("en"); });
+  if(slA) slA.addEventListener("click", function(){ setLang("ar"); });
+  if(lgB) lgB.addEventListener("click", function(){ setLang(lang==="ar" ? "en" : "ar"); });
+  /* settings theme segmented control (mirrors the top-bar toggle) */
+  var stD=$("setThemeDark"), stL=$("setThemeLight");
+  function setTheme(d){
+    if(darkMode===d){ paintThemeSeg(); return; }
+    darkMode=d;
+    try{ localStorage.setItem("pt-theme", d ? "dark" : "light"); }catch(e){}
+    applyTheme();
+    paintThemeSeg();
+  }
+  if(stD) stD.addEventListener("click", function(){ setTheme(true); });
+  if(stL) stL.addEventListener("click", function(){ setTheme(false); });
+  var thB=$("themeBtn");
+  if(thB) thB.addEventListener("click", function(){ setTimeout(paintThemeSeg, 0); });
+  paintThemeSeg();
+
+  /* ---------- Bottom navigation (mobile) ---------- */
+  var bnT=$("bnToday"), bnW=$("bnWorld"), bnM=$("bnMonthly"), bnS=$("bnSettings");
+  function scrollTopSmooth(){ window.scrollTo({top:0, behavior:"smooth"}); }
+  if(bnT) bnT.addEventListener("click", function(){ setTab("uae"); scrollTopSmooth(); });
+  if(bnW) bnW.addEventListener("click", function(){ setTab("world"); scrollTopSmooth(); });
+  if(bnM) bnM.addEventListener("click", function(){ setTab("monthly"); scrollTopSmooth(); });
+  if(bnS) bnS.addEventListener("click", function(){
+    bnT.classList.remove("on"); bnW.classList.remove("on"); bnM.classList.remove("on"); bnS.classList.add("on");
+    var s=$("settingsCard"); if(s) s.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* first paint of the new pieces */
+  updateQiblaUae();
+  if(lang==="ar") applyLang();
+  else { paintSrcNotes(); }
 })();
 </script>
 <div id="installHelp" hidden>
@@ -2056,6 +2778,27 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
   var sel = document.getElementById("citySel");
   var busy = false;
   row.hidden = false;
+  /* Per-prayer reminder choices (redesign 2026-12-31): stored on this
+     device and mirrored to the push server with the subscription, so
+     the server only sends the prayers the visitor kept on. Default is
+     every prayer ON — an untouched subscription behaves exactly as
+     before. Sunrise is never a reminder (same rule as the server). */
+  var PREF_PRAYERS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+  var prefs = {Fajr:true, Dhuhr:true, Asr:true, Maghrib:true, Isha:true};
+  try {
+    var savedPrefs = JSON.parse(localStorage.getItem("pt-remind-prayers") || "null");
+    if (savedPrefs) PREF_PRAYERS.forEach(function(k){ if (typeof savedPrefs[k] === "boolean") prefs[k] = savedPrefs[k]; });
+  } catch(e){}
+  var REMIND_EN = {turnOn:"Turn on", turnOff:"Turn off", blockedBtn:"Blocked", pleaseWait:"Please wait\u2026",
+    remindOffState:"A notification when each prayer starts",
+    remindOnState:"On — a notification when each prayer starts ({city})",
+    remindBlockedState:"Reminders are blocked in your browser. Tap \u201CHow to fix\u201D to allow them again."};
+  function RT(k, cityName){
+    var s = window.__salahT ? window.__salahT(k) : null;
+    if (!s || s === k) s = REMIND_EN[k] || k;
+    if (cityName) s = s.replace("{city}", cityName);
+    return s;
+  }
   function city(){ return (sel && sel.value) || "Dubai"; }
   function isOn(){ try { return localStorage.getItem("pt-remind") === "on"; } catch(e){ return false; } }
   function setOn(v){ try { localStorage.setItem("pt-remind", v ? "on" : "off"); } catch(e){} }
@@ -2070,20 +2813,21 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       /* The browser will never show the permission prompt again for this
          site, so a plain "Turn on" would be a dead button. Show the blocked
          state plus a "How to fix" toggle with the unblock steps instead. */
-      btn.textContent = "Blocked"; btn.disabled = true;
-      stateEl.textContent = "Reminders are blocked in your browser. Tap \u201CHow to fix\u201D to allow them again.";
+      btn.textContent = RT("blockedBtn"); btn.disabled = true;
+      stateEl.textContent = RT("remindBlockedState");
       return;
     }
     btn.disabled = busy;
-    if (busy) { btn.textContent = "Please wait\u2026"; return; }
+    if (busy) { btn.textContent = RT("pleaseWait"); return; }
     if (isOn()) {
-      btn.textContent = "Turn off";
-      stateEl.textContent = "On — a notification when each prayer starts (" + city() + ")";
+      btn.textContent = RT("turnOff");
+      stateEl.textContent = RT("remindOnState", city());
     } else {
-      btn.textContent = "Turn on";
-      stateEl.textContent = "A notification when each prayer starts";
+      btn.textContent = RT("turnOn");
+      stateEl.textContent = RT("remindOffState");
     }
   }
+  window.__salahRemindPaint = paint;
   function setBusy(v){ busy = v; paint(); }
   function post(path, body){
     return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -2092,9 +2836,31 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
     return navigator.serviceWorker.ready.then(function(reg){
       return reg.pushManager.getSubscription();
     }).then(function(sub){
-      if (sub) return post("/subscribe", { subscription: sub.toJSON(), city: city() });
+      if (sub) return post("/subscribe", { subscription: sub.toJSON(), city: city(), prayers: prefs });
     });
   }
+  function postPrefs(){
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription();
+    }).then(function(sub){
+      if (sub) return post("/prefs", { endpoint: sub.endpoint, prayers: prefs });
+    });
+  }
+  (function(){
+    var prefsEl = document.getElementById("prayerPrefs");
+    if (!prefsEl) return;
+    prefsEl.hidden = false;
+    PREF_PRAYERS.forEach(function(k){
+      var box = document.getElementById("pref-" + k);
+      if (!box) return;
+      box.checked = prefs[k];
+      box.addEventListener("change", function(){
+        prefs[k] = box.checked;
+        try { localStorage.setItem("pt-remind-prayers", JSON.stringify(prefs)); } catch(e){}
+        if (isOn()) postPrefs().catch(function(){});
+      });
+    });
+  })();
   function keyBytes(s){
     var pad = "=".repeat((4 - s.length % 4) % 4);
     var b64 = (s + pad).replace(/-/g, "+").replace(/_/g, "/");
@@ -2130,7 +2896,7 @@ body:not(.dark):has(.sky-day) .row.viewing,body:not(.dark):has(.sky-asr) .row.vi
       return navigator.serviceWorker.ready.then(function(reg){
         return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBKEY) });
       }).then(function(sub){
-        return post("/subscribe", { subscription: sub.toJSON(), city: city() });
+        return post("/subscribe", { subscription: sub.toJSON(), city: city(), prayers: prefs });
       }).then(function(){ setOn(true); });
     }).catch(function(){}).then(function(){ setBusy(false); });
   });

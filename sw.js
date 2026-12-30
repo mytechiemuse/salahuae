@@ -1,4 +1,4 @@
-/* Salah — service worker (salah-v21)
+/* Salah — service worker (salah-v22)
    Prayer times must never get stuck stale: the document is NETWORK-FIRST
    (fresh page wins whenever online; the cache is only an offline fallback).
    Same-origin static assets (icons, manifest) are cache-first.
@@ -9,13 +9,17 @@
    the push and notificationclick handlers are unchanged. */
 'use strict';
 
-var CACHE = 'salah-v21';
+var CACHE = 'salah-v22';
 var CORE = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.webmanifest',
   './icon.svg',
-  './icon-maskable.svg'
+  './icon-maskable.svg',
+  './pwa-icons-png/icon-192.png',
+  './pwa-icons-png/icon-512.png',
+  './pwa-icons-png/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', function (event) {
@@ -114,7 +118,7 @@ self.addEventListener('notificationclick', function (event) {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
-        if (list[i].url.indexOf('/salahuae/') > -1 && 'focus' in list[i]) return list[i].focus();
+        if ((list[i].url.indexOf('/salahuae/') > -1 || list[i].url.indexOf('salahqo.com') > -1) && 'focus' in list[i]) return list[i].focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(target);
     })

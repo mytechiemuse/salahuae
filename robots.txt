@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mytechiemuse.github.io/salahuae/sitemap.xml
+Sitemap: https://salahqo.com/sitemap.xml
