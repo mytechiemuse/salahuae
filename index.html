@@ -685,7 +685,13 @@
   .sky::after{content:"";position:absolute;inset:0;
     background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 52%,rgba(6,12,30,0) 80%)}
   .stars{position:absolute;inset:auto;top:0;left:0;right:0;height:600px;z-index:0;overflow:hidden}
-  .orb{position:absolute;top:104px;left:auto;right:14px;transform:none;z-index:0}
+  /* orb centred in the band (the JS phase transform already carries
+     translate(-50%,…) so left:50% centres it) and kept very faint — a soft
+     light glow behind the header content, never a solid disc (owner, v25) */
+  .orb{position:absolute;top:104px;left:50%;right:auto;transform:none;z-index:0}
+  .orb-sun{opacity:.35}
+  .orb-low{opacity:.30}
+  .orb-moon{opacity:.15}
   @media (min-width:1024px){ .sky,.stars{height:880px} }
   /* day gradient deepened at the top stop so white header text passes AA */
   .sky-day{background:linear-gradient(180deg,#1F5C9E 0%,#4A90CC 45%,#9CC8EC 80%,#E8F2D8 100%)}
