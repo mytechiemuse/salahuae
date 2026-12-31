@@ -1,4 +1,4 @@
-/* Salah — service worker (salah-v25)
+/* Salah — service worker (salah-v26)
    Prayer times must never get stuck stale: the document is NETWORK-FIRST
    (fresh page wins whenever online; the cache is only an offline fallback).
    Same-origin static assets (icons, manifest) are cache-first.
@@ -9,7 +9,7 @@
    the push and notificationclick handlers are unchanged. */
 'use strict';
 
-var CACHE = 'salah-v25';
+var CACHE = 'salah-v26';
 var CORE = [
   './',
   './index.html',
@@ -23,13 +23,21 @@ var CORE = [
 ];
 
 self.addEventListener('install', function (event) {
+  /* No skipWaiting here: a freshly installed worker WAITS until the page's
+     "Update" prompt (or the Settings "Update app" button) posts
+     SKIP_WAITING — that single tap is what activates the new version, so
+     nobody ever has to uninstall/reinstall the app to get an update. */
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
       return cache.addAll(CORE);
-    }).then(function () {
-      return self.skipWaiting();
     })
   );
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', function (event) {

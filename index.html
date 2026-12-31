@@ -565,10 +565,14 @@
     .wrap{max-width:1080px}
     #uaeView{display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:20px;align-items:start}
     #uaeView>*{margin-top:0;min-width:0}
-    #uaeView>.hero{grid-column:1;grid-row:1/span 3;margin-top:20px;position:sticky;top:76px}
-    #uaeView>.hint{grid-column:2;margin-top:20px}
-    #uaeView>.list{grid-column:2}
-    #uaeView>.src-note{grid-column:2;justify-self:center}
+    /* v26: the hero card stretches to EXACTLY the prayer list's height —
+       same grid row, same top margin — so its top meets the Fajr row top
+       and its bottom meets the Isha row bottom; the hint and source note
+       move to full-width rows below so nothing else shares the row. The
+       hero's content is spread down the taller card with space-between. */
+    #uaeView>.hero{grid-column:1;grid-row:1;margin-top:20px;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+    #uaeView>.list{grid-column:2;grid-row:1;margin-top:20px}
+    #uaeView>.src-note{grid-column:1/-1;justify-self:center}
     #uaeView>.qibla{grid-column:1/-1;width:100%}
     #uaeView>.verse,#uaeView>#occCard{grid-column:1/-1}
     #uaeView>.refresh{grid-column:1/-1;justify-self:center}
@@ -755,6 +759,132 @@
     .countdown{margin-top:3px}
     .iqamah{margin-top:4px}
   }
+  /* ---------- v26: hamburger top dropdown ----------
+     The UAE|World|Monthly segmented tabs are gone from the main screen;
+     in their place the main screen carries ONE gold label pill with the
+     current region (see .region-pill below). World, Monthly, Qibla,
+     Islamic Dates and Settings live in this menu panel, which drops
+     DOWN from under the header (its top is set in JS from the top bar's
+     bottom edge) anchored to the inline-end side. The mobile bottom
+     nav stays as it was. */
+  .menu-btn{margin:-7px -8px -7px 0}
+  .scrim{position:fixed;inset:0;background:rgba(3,6,14,.55);z-index:90;opacity:0;transition:opacity .25s ease}
+  .scrim.open{opacity:1}
+  .scrim[hidden]{display:none}
+  .drawer{
+    position:fixed;right:10px;top:64px;width:min(320px,calc(100vw - 20px));z-index:95;
+    background:var(--topbar-bg);color:var(--ink);
+    border:1px solid var(--card-line);border-radius:18px;box-shadow:0 22px 48px rgba(3,8,20,.4);
+    padding:10px;
+    opacity:0;transform:translateY(-10px);transition:opacity .22s ease,transform .22s ease;
+    display:flex;flex-direction:column;gap:6px;
+    max-height:calc(100vh - 84px);overflow-y:auto;
+  }
+  .drawer[hidden]{display:none}
+  .drawer.open{opacity:1;transform:translateY(0)}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px}
+  .drawer-title{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:var(--ink-dim)}
+  .drawer-x{
+    flex:none;width:44px;height:44px;margin:-8px -6px;border:0;background:transparent;
+    color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .drawer-x svg{width:21px;height:21px;display:block}
+  .drawer-item{
+    display:flex;align-items:center;gap:13px;width:100%;min-height:52px;padding:10px 12px;
+    border:1px solid transparent;border-radius:14px;background:transparent;cursor:pointer;
+    color:var(--ink);font-family:inherit;font-size:1rem;font-weight:700;text-align:left;
+  }
+  [dir="rtl"] .drawer-item{text-align:right}
+  .drawer-item svg{width:23px;height:23px;flex:none;color:var(--gold-text)}
+  body:not(.dark) .drawer-item svg{color:#7E5C07}
+  .drawer-item.on{background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447;border-color:#D9AE5F}
+  .drawer-item.on svg{color:#0B2447}
+  /* v26: Haramain quick entries at the top of the dropdown */
+  .drawer-group{
+    font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold-text);padding:6px 8px 2px;
+  }
+  body:not(.dark) .drawer-group{color:#7E5C07}
+  .drawer-item .dw-ar{margin-inline-start:auto;font-size:.86rem;font-weight:600;color:var(--ink-dim)}
+  [dir="rtl"] .drawer-item .dw-ar{display:none}
+  .drawer-sep{height:1px;background:rgba(233,201,121,.28);margin:7px 4px 2px}
+  /* v26: Tahajjud line at the top of the Dates view — one quiet line */
+  .tahajjud{padding:2px 2px 12px;margin-bottom:10px;border-bottom:1px solid rgba(233,201,121,.28);font-size:.94rem;color:var(--ink-dim)}
+  .tahajjud .tj-time{color:var(--gold-text);font-weight:800;margin-inline-start:6px;white-space:nowrap}
+  body:not(.dark) .tahajjud .tj-time{color:#7E5C07}
+  .tahajjud .tj-cap{display:block;font-size:.78rem;margin-top:3px;opacity:.85}
+  /* v26: update-available toast — sits above the bottom nav, wins over
+     the install banner (the JS hides the banner while this shows) */
+  #updateToast{
+    position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:65;
+    display:flex;align-items:center;gap:10px;background:#141b31;border:1px solid var(--gold);
+    border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45);
+    color:#eef2ff;font-size:.9rem;
+  }
+  #updateToast[hidden]{display:none}
+  #updateToast .ut-text{flex:1}
+  #updateBtn{background:var(--gold);color:#141b31;border:0;border-radius:99px;padding:9px 20px;font-weight:800;font-size:.92rem;cursor:pointer;min-height:40px;font-family:inherit}
+  #updateClose{background:transparent;border:0;color:var(--ink-dim);font-size:1.05rem;cursor:pointer;padding:6px 8px;min-height:40px}
+  @media (max-width:1023px){
+    #updateToast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  }
+  /* v26: Settings "Update app" button */
+  .set-btn{
+    background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447;border:1px solid #D9AE5F;
+    border-radius:99px;padding:9px 18px;font-weight:800;font-size:.9rem;cursor:pointer;min-height:40px;font-family:inherit;
+  }
+  .set-btn[disabled]{opacity:.6;cursor:default}
+  /* ---------- v26: current-region gold pill (a label, not a tab) ---------- */
+  .region-pill{
+    margin:2px 0 4px;min-height:44px;padding:10px 22px;border-radius:99px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447;border:1px solid #D9AE5F;
+    font-weight:800;letter-spacing:.06em;font-size:.98rem;
+  }
+  @media (min-width:1024px){ .region-pill{min-height:52px;font-size:1rem} }
+  /* ---------- v26: language segmented toggle ----------
+     The top bar is direction-locked LTR so this toggle (and the theme
+     button) stay on the same physical side in English and Arabic; the
+     rest of the page still mirrors with <html dir>. */
+  .topbar{direction:ltr}
+  .lang-seg{
+    flex:none;display:flex;gap:2px;padding:3px;border-radius:99px;
+    background:var(--card);border:1px solid var(--card-line);
+  }
+  .lang-seg button{
+    border:0;background:transparent;color:var(--ink-dim);cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:.8rem;line-height:1;
+    min-height:38px;padding:6px 13px;border-radius:99px;
+  }
+  .lang-seg button.on{background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447}
+  /* ---------- v26: sun-path strip (desktop hero only) ----------
+     Reserved band at the hero's bottom — its own block in the flow, so
+     the travelling sun/moon can never overlap the hero's text. Mobile
+     keeps it off: the first screen there is already full. */
+  .sunpath{display:none}
+  @media (min-width:1024px){
+    .sunpath{display:block;position:relative;height:36px;margin-top:12px;flex:none;pointer-events:none}
+    .sunpath::after{
+      content:"";position:absolute;left:2px;right:2px;bottom:5px;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(233,201,121,.45) 18%,rgba(233,201,121,.45) 82%,transparent);
+    }
+    .sp-orb{position:absolute;width:20px;height:20px;border-radius:50%;left:0;bottom:6px}
+    .sp-orb.sun{
+      background:radial-gradient(circle at 50% 42%,#FFF3C4 0,#F9D976 55%,rgba(249,217,118,.25) 78%,rgba(249,217,118,0) 100%);
+      box-shadow:0 0 14px 4px rgba(243,201,105,.45);opacity:.9;
+    }
+    .sp-orb.moon{
+      background:radial-gradient(circle at 38% 34%,#FDFBF3 0,#D9E2F2 60%,rgba(217,226,242,.2) 85%,rgba(217,226,242,0) 100%);
+      box-shadow:0 0 12px 3px rgba(205,220,248,.35);opacity:.85;
+    }
+  }
+  /* ---------- v26: mobile fit — the taller language toggle and the
+     region pill must not push the prayer list down ---------- */
+  @media (max-width:1023px){
+    .lang-seg{margin:-7px 0;padding:2px}
+    .lang-seg button{min-height:34px;padding:5px 12px}
+    .region-pill{min-height:42px;padding:8px 18px;margin:0 0 2px}
+  }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
@@ -767,9 +897,36 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Salah">
 <script>
+/* Update flow: detect a waiting new service worker automatically and tell
+   the page (window.__salahShowUpdate, defined by the main script) so it can
+   show the "New version available · Update" toast. Detection is automatic —
+   on registration, on updatefound, and via an explicit update() check on
+   load. The user never has to do anything to KNOW; one tap on Update posts
+   SKIP_WAITING and the reload on controllerchange finishes the job. */
+window.__salahUpdate = { reg: null, waiting: null };
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      window.__salahUpdate.reg = reg;
+      function noteWaiting(w) {
+        if (!w) return;
+        window.__salahUpdate.waiting = w;
+        if (window.__salahShowUpdate) window.__salahShowUpdate();
+      }
+      function track(w) {
+        if (!w) return;
+        w.addEventListener('statechange', function () {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) noteWaiting(reg.waiting || w);
+        });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) noteWaiting(reg.waiting);
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
+      try { reg.update(); } catch (e) {}
+    }).catch(function () {});
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return; reloaded = true; window.location.reload();
+    });
   });
 }
 </script>
@@ -781,16 +938,15 @@ if ('serviceWorker' in navigator) {
 <div class="orb orb-moon" id="orb"></div>
 <div class="skyline" aria-hidden="true">
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,86 L60,86 L60,70 L96,70 L96,86 L150,86 L150,58 L168,58 L168,44 L176,30 L184,44 L184,58 L202,58 L202,86 L268,86 L268,66 L330,66 L330,86 L392,86 L392,50 L404,50 L404,34 L420,18 L436,34 L436,50 L448,50 L448,86 L520,86 L520,62 L560,62 L560,40 L574,40 L574,22 L582,8 L590,22 L590,40 L604,40 L604,62 L644,62 L644,86 L716,86 L716,56 L734,56 L734,86 L800,86 L800,68 L862,68 L862,86 L928,86 L928,46 L940,46 L940,28 L956,12 L972,28 L972,46 L984,46 L984,86 L1050,86 L1050,64 L1112,64 L1112,86 L1180,86 L1180,54 L1196,54 L1196,38 L1204,24 L1212,38 L1212,54 L1228,54 L1228,86 L1300,86 L1300,72 L1360,72 L1360,86 L1440,86 L1440,120 Z"/>
+    <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,104 L60,104 L60,98 L72,98 L72,104 L120,104 L120,94 L196,94 L196,62 L192,62 L192,54 L200,54 L200,28 L204,15 L208,28 L208,54 L216,54 L216,62 L212,62 L212,94 L256,94 C256,76 274,67 290,65 C306,67 324,76 324,94 L350,94 L350,86 C350,54 382,42 420,39 C458,42 490,54 490,86 L490,94 L516,94 C516,76 534,67 550,65 C566,67 584,76 584,94 L628,94 L628,62 L624,62 L624,54 L632,54 L632,28 L636,15 L640,28 L640,54 L648,54 L648,62 L644,62 L644,94 L716,94 L716,88 L728,88 L728,94 L740,94 L740,88 L752,88 L752,94 L764,94 L764,88 L776,88 L776,94 L828,94 L828,62 L824,62 L824,54 L832,54 L832,28 L836,15 L840,28 L840,54 L848,54 L848,62 L844,62 L844,94 L886,94 C886,76 904,67 920,65 C936,67 954,76 954,94 L978,94 L978,84 C978,52 996,40 1020,36 C1044,40 1062,52 1062,84 L1062,94 L1086,94 C1086,76 1104,67 1120,65 C1136,67 1154,76 1154,94 L1196,94 L1196,62 L1192,62 L1192,54 L1200,54 L1200,28 L1204,15 L1208,28 L1208,54 L1216,54 L1216,62 L1212,62 L1212,94 L1268,94 L1268,88 L1280,88 L1280,94 L1292,94 L1292,88 L1304,88 L1304,94 L1440,94 L1440,120 Z M417,41 L420,25 L423,41 Z M1017,38 L1020,22 L1023,38 Z"/>
   </svg>
 </div>
 
-<div class="topbar"><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn lang-btn" id="langBtn" aria-label="Switch language to Arabic" title="العربية" style="width:auto;padding:0 6px;font-weight:800;font-size:.95rem">ع</button></div>
+<div class="topbar"><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><span class="lang-seg" dir="ltr" role="group" aria-label="Language"><button type="button" id="langEn" class="on">EN</button><button type="button" id="langAr">عربي</button></span><button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand">Salah</div>
     <div class="brand-ar">صلاة</div>
-    <div class="tagline" id="uaeTagline">Prayer Times · UAE</div>
     <h1 id="cityName">Dubai</h1>
     <div class="dates">
       <div class="hijri" id="hijriDate">12 Rajab 1448 AH</div>
@@ -811,11 +967,7 @@ if ('serviceWorker' in navigator) {
     <h2 class="city-name" id="mCityName">Dubai</h2>
   </header>
   <div id="jummahLine" class="jummah" dir="rtl" lang="ar" hidden>جمعة مباركة</div>
-  <div class="tabs" role="tablist" aria-label="Region">
-    <button type="button" id="tabUae" class="on" role="tab" aria-selected="true">UAE</button>
-    <button type="button" id="tabWorld" role="tab" aria-selected="false">World</button>
-    <button type="button" id="tabMonthly" role="tab" aria-selected="false">Monthly</button>
-  </div>
+  <div class="region-pill" id="regionPill">UAE</div>
   <div class="city-picker" id="cityPickerTop">
     <label for="citySel" data-i18n="chooseCity">Choose your city</label>
     <select id="citySel">
@@ -839,8 +991,8 @@ if ('serviceWorker' in navigator) {
     <div class="lastadhan" id="lastAdhan" hidden><span id="laName"></span> · <span class="la-el" id="laElapsed" dir="ltr"></span></div>
     <div class="progress"><b id="prog"></b></div>
     <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
+    <div class="sunpath" id="sunPath" aria-hidden="true"><span class="sp-orb sun" id="spOrb"></span></div>
   </section>
-  <div class="hint" data-i18n="hint">Tap a prayer to view it · tap again for the next</div>
   <div class="sr-only" id="srAnnounce" aria-live="polite" role="status"></div>
 
   <section class="list" id="list"></section>
@@ -850,12 +1002,6 @@ if ('serviceWorker' in navigator) {
     <div class="ar" id="verseAr">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
     <div class="en" id="verseEn">&ldquo;Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.&rdquo;</div>
     <div class="ref" id="verseRef">Quran 13:28 · Surah Ar-Ra'd (The Thunder) · Translation: Saheeh International</div>
-  </section>
-
-  <section class="verse" id="occCard" hidden>
-    <div class="label" data-i18n="occLabel">Islamic Dates</div>
-    <div id="occList"></div>
-    <div class="ref" data-i18n="occNote">Dates follow the calculated calendar and can shift by a day with moon sighting — follow official UAE announcements.</div>
   </section>
 
   <button class="refresh" id="refreshBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span data-i18n="refresh">Refresh times</span></button>
@@ -945,6 +1091,10 @@ if ('serviceWorker' in navigator) {
   <div id="datesView" hidden>
     <section class="verse" id="datesCard">
       <div class="label" data-i18n="occLabel">Islamic Dates</div>
+      <div class="tahajjud" id="tahajjudLine" hidden>
+        <span data-i18n="tahajjudLead">Tonight · Last third of the night (Tahajjud) begins</span><b class="tj-time" id="tahajjudTime" dir="ltr"></b>
+        <span class="tj-cap" data-i18n="tahajjudCap">Calculated from Maghrib to Fajr</span>
+      </div>
       <div id="datesList"></div>
       <div class="ref" data-i18n="datesNote">Expected dates — subject to moon sighting and official UAE announcement.</div>
       <div class="ref" id="datesStatus"></div>
@@ -970,6 +1120,10 @@ if ('serviceWorker' in navigator) {
         <button type="button" id="setThemeDark" data-i18n="dark">Dark</button>
         <button type="button" id="setThemeLight" data-i18n="light">Light</button>
       </span>
+    </div>
+    <div class="set-row">
+      <span class="set-lab" data-i18n="appLab">App</span>
+      <button type="button" class="set-btn" id="updateAppBtn" data-i18n="updateApp">Update app</button>
     </div>
     <section class="remind" id="remindRow" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -1004,6 +1158,30 @@ if ('serviceWorker' in navigator) {
   <button type="button" id="bnQibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="bnQibla">Qibla</span></button>
   <button type="button" id="bnDates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="bnDates">Dates</span></button>
   <button type="button" id="bnSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="bnSettings">Settings</span></button>
+</nav>
+
+<div id="updateToast" hidden>
+  <span class="ut-text" data-i18n="updateAvail">New version available</span>
+  <button type="button" id="updateBtn" data-i18n="updateBtn">Update</button>
+  <button type="button" id="updateClose" aria-label="Dismiss">✕</button>
+</div>
+
+<div class="scrim" id="drawerScrim" hidden></div>
+<nav class="drawer" id="drawer" hidden aria-label="Menu">
+  <div class="drawer-head">
+    <span class="drawer-title" data-i18n="menuTitle">Menu</span>
+    <button type="button" class="drawer-x" id="drawerClose" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-group" data-i18n="haramain">Haramain</div>
+  <button type="button" class="drawer-item" id="dwMakkah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="1"/><path d="M4 11h16"/></svg><span data-i18n="makkah">Makkah</span><span class="dw-ar">مكة المكرمة</span></button>
+  <button type="button" class="drawer-item" id="dwMadinah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v1.6"/><path d="M5 20v-5.2A7 7 0 0 1 19 14.8V20"/><path d="M3 20h18"/></svg><span data-i18n="madinah">Madinah</span><span class="dw-ar">المدينة المنورة</span></button>
+  <div class="drawer-sep"></div>
+  <button type="button" class="drawer-item on" id="dwUae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21.5v-17"/><path d="M5 4.8h11.6L14.2 8.4l2.4 3.6H5"/></svg><span data-i18n="tabUae">UAE</span></button>
+  <button type="button" class="drawer-item" id="dwWorld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.5 3.9 5.6 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.6-3.9-9S9.4 5.5 12 3z"/></svg><span data-i18n="tabWorld">World</span></button>
+  <button type="button" class="drawer-item" id="dwMonthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9.5 10v11M15.5 10v11"/></svg><span data-i18n="tabMonthly">Monthly</span></button>
+  <button type="button" class="drawer-item" id="dwQibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="bnQibla">Qibla</span></button>
+  <button type="button" class="drawer-item" id="dwDates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7 1.1-5.6-4.2-3.9 5.7-.7z"/></svg><span data-i18n="occLabel">Islamic Dates</span></button>
+  <button type="button" class="drawer-item" id="dwSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0 1.51 1Z"/></svg><span data-i18n="bnSettings">Settings</span></button>
 </nav>
 
 <script>
@@ -1147,6 +1325,12 @@ if ('serviceWorker' in navigator) {
       countingTo:"Counting to", tomorrowPfx:"Tomorrow · ", remaining:"remaining",
       iqamah:"Iqamah", nextBadge:"Next",
       tabUae:"UAE", tabWorld:"World", tabMonthly:"Monthly",
+      menuTitle:"Menu", menuBtn:"Menu", menuClose:"Close menu",
+      haramain:"Haramain", makkah:"Makkah", madinah:"Madinah",
+      tahajjudLead:"Tonight · Last third of the night (Tahajjud) begins",
+      tahajjudCap:"Calculated from Maghrib to Fajr",
+      updateAvail:"New version available", updateBtn:"Update",
+      updateApp:"Update app", appLab:"App", checking:"Checking…",
       taglineUae:"Prayer Times · UAE", monthlyTitle:"Monthly Timetable",
       chooseCity:"Choose your city", verseLabel:"Verse of the Day",
       occLabel:"Islamic Dates",
@@ -1191,6 +1375,12 @@ if ('serviceWorker' in navigator) {
       countingTo:"المتبقي على", tomorrowPfx:"غدًا · ", remaining:"المتبقي",
       iqamah:"الإقامة", nextBadge:"التالي",
       tabUae:"الإمارات", tabWorld:"العالم", tabMonthly:"الشهري",
+      menuTitle:"القائمة", menuBtn:"القائمة", menuClose:"إغلاق القائمة",
+      haramain:"الحرمين", makkah:"مكة المكرمة", madinah:"المدينة المنورة",
+      tahajjudLead:"الليلة · يبدأ الثلث الأخير من الليل (التهجد)",
+      tahajjudCap:"محسوب من المغرب إلى الفجر",
+      updateAvail:"يتوفر إصدار جديد", updateBtn:"تحديث",
+      updateApp:"تحديث التطبيق", appLab:"التطبيق", checking:"جارٍ التحقق…",
       taglineUae:"أوقات الصلاة · الإمارات", monthlyTitle:"الجدول الشهري",
       chooseCity:"اختر مدينتك", verseLabel:"آية اليوم",
       occLabel:"المناسبات الإسلامية",
@@ -1253,7 +1443,7 @@ if ('serviceWorker' in navigator) {
      what flashes on a phone GPU — so every recurring write below only happens when
      the value has actually changed. */
   function setText(el, val){ if(el && el.textContent!==val) el.textContent=val; }
-  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1;
+  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1, lastSpSig="";
   function fmtClockMain(d){
     var h=d.getHours(); h=h%12; if(h===0)h=12;
     return h+":"+pad(d.getMinutes());
@@ -1346,6 +1536,66 @@ if ('serviceWorker' in navigator) {
     return lang==="ar" ? (T("adhanWord")+" "+pName(p)) : (pName(p)+" "+T("adhanWord"));
   }
   var laSig="";
+  /* ---------- sun-path strip (v26, desktop hero) ----------
+     A small sun rides a shallow sine arc across a reserved band at the
+     hero's bottom, Sunrise (left) -> Maghrib (right), driven by the real
+     displayed times in state.dates; at night a moon rides the same arc
+     from Maghrib to the next Fajr. Painted from tick() with a signature
+     guard, so an ordinary second costs nothing. The strip is its own
+     block in the hero flow (desktop only — mobile's first screen is
+     already full), so the orb can never touch the hero's text. */
+  function paintSunPath(now){
+    var orb=$("spOrb"); if(!orb) return;
+    var d=state.dates; if(!d || !d[1] || !d[4]) return;
+    var sr=d[1], mg=d[4], p, night=false;
+    if(now>=sr && now<=mg){
+      p=(now-sr)/(mg-sr);
+    } else {
+      night=true;
+      var start, end;
+      if(now>mg){
+        start=mg;
+        end=(state.tomorrowDates && state.tomorrowDates[0]) ? state.tomorrowDates[0]
+            : new Date(d[0].getTime()+86400000);
+      } else {
+        /* before Fajr (or between Fajr and Sunrise): the moon's run began
+           at yesterday's Maghrib — approximated by today's, a minute or
+           two out — and ends at today's Fajr */
+        start=new Date(mg.getTime()-86400000);
+        end=d[0];
+      }
+      p=(now-start)/(end-start);
+    }
+    if(p<0)p=0; if(p>1)p=1;
+    var left=p*100, bottom=6+Math.sin(Math.PI*p)*15;
+    var sig=(night?"m":"s")+left.toFixed(1)+"|"+bottom.toFixed(1);
+    if(sig===lastSpSig) return; lastSpSig=sig;
+    orb.className="sp-orb "+(night?"moon":"sun");
+    orb.style.left="calc("+left.toFixed(2)+"% - 10px)";
+    orb.style.bottom=bottom.toFixed(1)+"px";
+  }
+  /* ---------- Tahajjud line (v26, Dates view only) ----------
+     The last third of tonight begins at Maghrib + 2/3 of the night span
+     (tonight's Maghrib -> tomorrow's Fajr), from the selected UAE city's
+     real rows (state.dates / state.tomorrowDates — OFFICIAL_CAL whenever
+     embedded). Until tomorrow's row arrives, today's Fajr + 24h stands in
+     as the estimate; if neither exists the line simply stays hidden —
+     never a guessed time. Rounded to the nearest minute for display. */
+  var lastTahajjudSig="";
+  function paintTahajjud(){
+    var line=$("tahajjudLine"); if(!line) return;
+    var mg=(state.dates && state.dates[4]) || null;
+    var nf=(state.tomorrowDates && state.tomorrowDates[0]) || null;
+    if(!nf && state.dates && state.dates[0]) nf=new Date(state.dates[0].getTime()+86400000);
+    if(!mg || !nf){ if(!line.hidden) line.hidden=true; return; }
+    var start=new Date(Math.round((mg.getTime()+(nf-mg)*2/3)/60000)*60000);
+    var sig=fmt12(start);
+    line.hidden=false;
+    if(sig!==lastTahajjudSig){
+      lastTahajjudSig=sig;
+      var tEl=$("tahajjudTime"); if(tEl) tEl.textContent=sig;
+    }
+  }
   function paintLastAdhan(now){
     var line=$("lastAdhan"); if(!line) return;
     var lastP=null, lastT=null;
@@ -1485,6 +1735,8 @@ if ('serviceWorker' in navigator) {
       if(b){ var bw=(nextHere && i===autoNextIdx)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
     });
     paintLastAdhan(now);
+    paintSunPath(now);
+    paintTahajjud();
     /* The sky follows the real live period only, and the sky/orb/stars
        layers are re-applied ONLY when the phase actually changes, so an
        ordinary second never repaints them. */
@@ -1652,6 +1904,7 @@ if ('serviceWorker' in navigator) {
   ];
   var occKey="";
   function loadOccasions(){
+    if(!$("occCard")) return; /* v26: the occasions card left the main view (the Dates view carries it now) */
     var hj=state.hijriObj; if(!hj) return;
     var key=hj.year+"-"+hj.month+"-"+hj.day;
     if(key===occKey) return; occKey=key;
@@ -1694,8 +1947,9 @@ if ('serviceWorker' in navigator) {
         (+it.hijri.day)+" "+it.hijri.month.en+" "+it.hijri.year+" AH</span></div>"+
         '<div class="od">'+when+'</div></div>';
     });
-    $("occList").innerHTML=html;
-    $("occCard").hidden=false;
+    var olEl=$("occList"), ocEl=$("occCard");
+    if(olEl) olEl.innerHTML=html;
+    if(ocEl) ocEl.hidden=false;
   }
 
   /* ---------- Islamic Dates view ----------
@@ -1708,6 +1962,7 @@ if ('serviceWorker' in navigator) {
   var GREG_MONTHS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var datesYear=0, datesRows=null, datesLoading=false, datesCtxWorld=false;
   function loadDates(){
+    fetchTomorrow(); /* the Tahajjud line wants tomorrow's real Fajr row */
     var hj=(datesCtxWorld && world.hijriObj && world.hijriObj.year) ? world.hijriObj : state.hijriObj;
     var year=hj ? +hj.year : 0;
     if(!year) return;
@@ -2359,17 +2614,22 @@ if ('serviceWorker' in navigator) {
       if(b){ var bw=(p.key===nextKey)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
     });
   }
+  var regionTab="uae"; /* the region the gold pill names; Qibla/Dates keep the last region */
   function setTab(t){
     var from=state.tab;
     state.tab=t;
     if(t==="world") datesCtxWorld=true;
     if(t==="uae") datesCtxWorld=false;
-    $("tabUae").classList.toggle("on", t==="uae");
-    $("tabWorld").classList.toggle("on", t==="world");
-    $("tabMonthly").classList.toggle("on", t==="monthly");
-    $("tabUae").setAttribute("aria-selected", t==="uae" ? "true" : "false");
-    $("tabWorld").setAttribute("aria-selected", t==="world" ? "true" : "false");
-    $("tabMonthly").setAttribute("aria-selected", t==="monthly" ? "true" : "false");
+    /* the segmented tabs are gone (v26) — the drawer items carry the
+       current-view highlight now, kept in sync here */
+    var dwIds={uae:"dwUae", world:"dwWorld", monthly:"dwMonthly", qibla:"dwQibla", dates:"dwDates"};
+    for(var dwk in dwIds){ var dwEl=$(dwIds[dwk]); if(dwEl) dwEl.classList.toggle("on", t===dwk); }
+    var dwS=$("dwSettings"); if(dwS) dwS.classList.remove("on");
+    if(t==="uae" || t==="world" || t==="monthly"){
+      regionTab=t;
+      var rp=$("regionPill");
+      if(rp) rp.textContent=T(t==="uae" ? "tabUae" : t==="world" ? "tabWorld" : "tabMonthly");
+    }
     var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates"), bnS=$("bnSettings");
     if(bnT){ bnT.classList.toggle("on", t==="uae"); bnT.setAttribute("aria-selected", t==="uae" ? "true" : "false"); }
     if(bnQ){ bnQ.classList.toggle("on", t==="qibla"); bnQ.setAttribute("aria-selected", t==="qibla" ? "true" : "false"); }
@@ -2585,9 +2845,6 @@ if ('serviceWorker' in navigator) {
   $("heroCard").addEventListener("click", function(){ advance(); });
   $("heroCard").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); advance(); } });
   $("refreshBtn").addEventListener("click", function(){ loadCity(state.city); loadVerse(); });
-  $("tabUae").addEventListener("click", function(){ setTab("uae"); });
-  $("tabWorld").addEventListener("click", function(){ setTab("world"); });
-  $("tabMonthly").addEventListener("click", function(){ setTab("monthly"); });
   $("mPrev").addEventListener("click", function(){ stepMonth(-1); });
   $("mNext").addEventListener("click", function(){ stepMonth(1); });
   /* the gold highlight is a movable tab, not locked to today: tapping any day
@@ -3016,6 +3273,14 @@ if ('serviceWorker' in navigator) {
     if(e2) e2.classList.toggle("on", lang==="ar");
     var lb=$("langBtn");
     if(lb) lb.setAttribute("aria-label", lang==="ar" ? "Switch language to English" : "Switch language to Arabic");
+    var mb=$("menuBtn"); if(mb){ mb.setAttribute("aria-label", T("menuBtn")); mb.setAttribute("title", T("menuBtn")); }
+    var dc=$("drawerClose"); if(dc) dc.setAttribute("aria-label", T("menuClose"));
+    var drw=$("drawer"); if(drw) drw.setAttribute("aria-label", T("menuTitle"));
+    var rp2=$("regionPill");
+    if(rp2) rp2.textContent=T(regionTab==="world" ? "tabWorld" : regionTab==="monthly" ? "tabMonthly" : "tabUae");
+    var le=$("langEn"), la=$("langAr");
+    if(le) le.classList.toggle("on", lang==="en");
+    if(la) la.classList.toggle("on", lang==="ar");
     buildList();
     buildWorldList();
     paintToday();
@@ -3035,10 +3300,14 @@ if ('serviceWorker' in navigator) {
     applyLang();
   }
   window.__salahSetLang=setLang;
-  var slE=$("setLangEn"), slA=$("setLangAr"), lgB=$("langBtn");
+  var slE=$("setLangEn"), slA=$("setLangAr");
   if(slE) slE.addEventListener("click", function(){ setLang("en"); });
   if(slA) slA.addEventListener("click", function(){ setLang("ar"); });
-  if(lgB) lgB.addEventListener("click", function(){ setLang(lang==="ar" ? "en" : "ar"); });
+  /* top-bar language toggle: two fixed pills [ EN | عربي ] — the bar is
+     direction-locked, so the control never jumps sides (v26) */
+  var lgE=$("langEn"), lgA=$("langAr");
+  if(lgE) lgE.addEventListener("click", function(){ setLang("en"); });
+  if(lgA) lgA.addEventListener("click", function(){ setLang("ar"); });
   /* settings theme segmented control (mirrors the top-bar toggle) */
   var stD=$("setThemeDark"), stL=$("setThemeLight");
   function setTheme(d){
@@ -3064,6 +3333,119 @@ if ('serviceWorker' in navigator) {
     if(bnT) bnT.classList.remove("on"); if(bnQ) bnQ.classList.remove("on"); if(bnD) bnD.classList.remove("on"); bnS.classList.add("on");
     bnS.setAttribute("aria-selected", "true");
     var s=$("settingsCard"); if(s) s.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* ---------- Hamburger dropdown menu (v26) ----------
+     The main screen now shows only the visitor's own country view + the
+     gold region pill + city picker; World / Monthly / Qibla / Islamic
+     Dates / Settings are one tap away in this panel, which drops down
+     from under the header. On desktop (where the bottom nav is hidden)
+     this is the only navigation. Items switch views through the same
+     setTab the bottom nav uses, then the panel closes. */
+  var menuBtn=$("menuBtn"), drawerEl=$("drawer"), scrimEl=$("drawerScrim"), drawerTimer=0;
+  function openDrawer(){
+    if(!drawerEl) return;
+    clearTimeout(drawerTimer);
+    /* the panel drops down from directly under the header */
+    var tb=document.querySelector(".topbar");
+    if(tb) drawerEl.style.top=(tb.getBoundingClientRect().bottom+6)+"px";
+    drawerEl.hidden=false; if(scrimEl) scrimEl.hidden=false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      drawerEl.classList.add("open"); if(scrimEl) scrimEl.classList.add("open");
+    }); });
+    if(menuBtn) menuBtn.setAttribute("aria-expanded", "true");
+    var c=$("drawerClose"); if(c) c.focus();
+  }
+  function closeDrawer(focusBack){
+    if(!drawerEl || drawerEl.hidden) return;
+    drawerEl.classList.remove("open"); if(scrimEl) scrimEl.classList.remove("open");
+    if(menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    drawerTimer=setTimeout(function(){ drawerEl.hidden=true; if(scrimEl) scrimEl.hidden=true; }, 300);
+    if(focusBack && menuBtn) menuBtn.focus();
+  }
+  if(menuBtn) menuBtn.addEventListener("click", function(){
+    if(drawerEl && !drawerEl.hidden && drawerEl.classList.contains("open")) closeDrawer(true);
+    else openDrawer();
+  });
+  var dwClose=$("drawerClose");
+  if(dwClose) dwClose.addEventListener("click", function(){ closeDrawer(true); });
+  if(scrimEl) scrimEl.addEventListener("click", function(){ closeDrawer(true); });
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && drawerEl && !drawerEl.hidden) closeDrawer(true);
+  });
+  function dwGo(t){
+    return function(){ closeDrawer(false); setTab(t); scrollTopSmooth(); };
+  }
+  var dwU=$("dwUae"), dwW=$("dwWorld"), dwM=$("dwMonthly"), dwQ=$("dwQibla"), dwD=$("dwDates"), dwSt=$("dwSettings");
+  if(dwU) dwU.addEventListener("click", dwGo("uae"));
+  if(dwW) dwW.addEventListener("click", dwGo("world"));
+  if(dwM) dwM.addEventListener("click", dwGo("monthly"));
+  if(dwQ) dwQ.addEventListener("click", dwGo("qibla"));
+  if(dwD) dwD.addEventListener("click", dwGo("dates"));
+  if(dwSt) dwSt.addEventListener("click", function(){
+    closeDrawer(false);
+    /* Settings behaves exactly like the bottom-nav Settings button:
+       highlight it, clear the view highlights, scroll the card in */
+    if(bnT) bnT.classList.remove("on"); if(bnQ) bnQ.classList.remove("on"); if(bnD) bnD.classList.remove("on");
+    if(bnS){ bnS.classList.add("on"); bnS.setAttribute("aria-selected", "true"); }
+    ["dwUae","dwWorld","dwMonthly","dwQibla","dwDates"].forEach(function(id){ var el=$(id); if(el) el.classList.remove("on"); });
+    dwSt.classList.add("on");
+    var s=$("settingsCard"); if(s) s.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* Haramain quick entries: preset World places (Umm al-Qura, method 4,
+     the cities' own coordinates from the WORLD table) — after the tap
+     they behave exactly like any other World city. */
+  function dwPlace(pl){
+    return function(){ closeDrawer(false); setTab("world"); loadWorldPlace(pl); scrollTopSmooth(); };
+  }
+  var dwMk=$("dwMakkah"), dwMd=$("dwMadinah");
+  if(dwMk) dwMk.addEventListener("click", dwPlace({name:"Makkah", country:"Saudi Arabia", lat:21.4241, lon:39.8173, method:4, methodName:"Umm Al-Qura University, Makkah"}));
+  if(dwMd) dwMd.addEventListener("click", dwPlace({name:"Madinah", country:"Saudi Arabia", lat:24.5247, lon:39.5692, method:4, methodName:"Umm Al-Qura University, Makkah"}));
+
+  /* ---------- in-app update flow (v26) ----------
+     The head script detects a waiting worker automatically and calls
+     window.__salahShowUpdate; the toast's single "Update" tap (or the
+     Settings "Update app" button) posts SKIP_WAITING, and the head
+     script's controllerchange handler reloads into the new version.
+     Nobody ever needs to uninstall/reinstall. */
+  var updToast=$("updateToast"), updBtn=$("updateBtn"), updClose=$("updateClose");
+  function showUpdateToast(){
+    if(!updToast) return;
+    updToast.hidden=false;
+    var ib=document.getElementById("installBar"); if(ib) ib.hidden=true; /* the update toast wins */
+  }
+  window.__salahShowUpdate=showUpdateToast;
+  function applyUpdate(){
+    var u=window.__salahUpdate||{};
+    var w=u.waiting || (u.reg && u.reg.waiting) || null;
+    if(w){ try{ w.postMessage({type:"SKIP_WAITING"}); }catch(e){} /* controllerchange reloads */ }
+    else window.location.reload();
+  }
+  if(updBtn) updBtn.addEventListener("click", applyUpdate);
+  if(updClose) updClose.addEventListener("click", function(){ if(updToast) updToast.hidden=true; });
+  if(window.__salahUpdate && window.__salahUpdate.waiting) showUpdateToast();
+  var uaBtn=$("updateAppBtn");
+  if(uaBtn) uaBtn.addEventListener("click", function(){
+    var u=window.__salahUpdate||{};
+    if(u.waiting || (u.reg && u.reg.waiting)){ applyUpdate(); return; }
+    uaBtn.disabled=true; uaBtn.textContent=T("checking");
+    var reloaded=false;
+    function done(){ if(reloaded) return; reloaded=true; window.location.reload(); }
+    function afterCheck(){
+      var u2=window.__salahUpdate||{};
+      if(u2.waiting || (u2.reg && u2.reg.waiting)){ applyUpdate(); }
+      else done();
+    }
+    try{
+      if(u.reg && u.reg.update){ u.reg.update().then(afterCheck, done); }
+      else if("serviceWorker" in navigator && navigator.serviceWorker.getRegistration){
+        navigator.serviceWorker.getRegistration().then(function(r){
+          if(r && r.update) return r.update();
+        }).then(afterCheck, done);
+      } else done();
+    }catch(e){ done(); }
+    setTimeout(done, 5000); /* never leave the user stuck on "Checking…" */
   });
 
   /* first paint of the new pieces */
@@ -3092,7 +3474,7 @@ if ('serviceWorker' in navigator) {
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
   if(standalone) return;
   try{ if(localStorage.getItem('pt-install-dismissed')==='1') return; }catch(e){}
-  function show(){ bar.hidden=false; }
+  function show(){ if(window.__salahUpdate && window.__salahUpdate.waiting) return; bar.hidden=false; }
   function hide(){ bar.hidden=true; }
   document.getElementById('installClose').addEventListener('click', function(){
     hide(); try{ localStorage.setItem('pt-install-dismissed','1'); }catch(e){}
