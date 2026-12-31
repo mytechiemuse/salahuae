@@ -67,9 +67,9 @@
   .wrap{max-width:560px;margin:0 auto;padding:22px 16px 150px}
   header{text-align:center;padding:8px 4px 2px}
   .brand{font-size:1.05rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700}
-  .brand-ar{font-size:1.5rem;line-height:1.25;color:#fff;font-weight:700;margin-top:3px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .brand-ar{font-size:1.5rem;line-height:1.25;color:#fff;font-weight:700;margin-top:3px;font-family:"Amiri","Traditional Arabic","Scheherazade New",serif}
   .tagline{margin-top:4px;color:var(--ink-dim);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
-  .jummah{text-align:center;color:#f3c969;font-size:1.12rem;line-height:1.4;font-weight:700;margin-top:8px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .jummah{text-align:center;color:#f3c969;font-size:1.12rem;line-height:1.4;font-weight:700;margin-top:8px;font-family:"Amiri","Traditional Arabic","Scheherazade New",serif}
   h1,h2.city-name{font-size:2rem;font-weight:800;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
   .dates{margin-top:8px;color:var(--ink-dim);font-size:.95rem;line-height:1.5}
   .dates .hijri{color:#fff;font-weight:600}
@@ -144,7 +144,7 @@
     padding:22px 18px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   }
   .verse .label{font-size:.75rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700}
-  .verse .ar{font-size:1.72rem;line-height:2.1;margin-top:12px;direction:rtl;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif}
+  .verse .ar{font-size:1.72rem;line-height:2.1;margin-top:12px;direction:rtl;font-family:"Amiri Quran","Amiri","Traditional Arabic","Scheherazade New",serif}
   .verse .en{margin-top:12px;font-size:1.14rem;line-height:1.65;color:#fff;font-style:italic}
   .verse .ref{margin-top:12px;color:var(--ink-dim);font-size:.88rem}
   /* ---------- islamic dates ---------- */
@@ -350,12 +350,17 @@
   .skyline svg{height:210px}
   #skylinePath{fill:rgba(233,201,121,.13)}
   body:not(.dark) #skylinePath{fill:rgba(11,36,71,.10)}
+  /* v28: a second, fainter skyline layer behind the first — distant
+     domes and minarets for depth; both layers stay whisper-quiet so
+     header text keeps its contrast in every sky phase */
+  #skylineBack{fill:rgba(233,201,121,.055)}
+  body:not(.dark) #skylineBack{fill:rgba(11,36,71,.05)}
   .wrap{position:relative;z-index:1}
   .topbar{background:var(--topbar-bg);border-bottom:1px solid var(--card-line);text-shadow:none}
   body:not(.dark) .topbar{color:var(--ink)}
   body:not(.dark) .topbar .tdate,body:not(.dark) .topbar .tday,body:not(.dark) .topbar .tsec{color:var(--ink-dim)}
   .theme-btn{color:var(--gold-text)}
-  .lang-btn{font-family:"Traditional Arabic","Amiri",serif;font-size:1.15rem!important}
+  .lang-btn{font-family:"Amiri","Traditional Arabic",serif;font-size:1.15rem!important}
   header{padding-top:14px}
   .brand{color:var(--gold-text)}
   .brand-ar{color:var(--ink)}
@@ -390,7 +395,7 @@
   }
   .row .ic{color:var(--gold-text);display:flex;align-items:center;justify-content:center}
   .row .ic svg{width:25px;height:25px;display:block}
-  .row .nm span{color:var(--gold-text);font-family:"Traditional Arabic","Amiri",serif;font-size:1rem}
+  .row .nm span{color:var(--gold-text);font-family:"Amiri","Traditional Arabic",serif;font-size:1rem}
   body:not(.dark) .row .nm span{color:#7E5C07}
   .row .tm small{color:var(--ink-dim)}
   .row.passed{opacity:.58}
@@ -857,27 +862,11 @@
     min-height:38px;padding:6px 13px;border-radius:99px;
   }
   .lang-seg button.on{background:linear-gradient(180deg,#EBCE84,#D9AE5F);color:#0B2447}
-  /* ---------- v26: sun-path strip (desktop hero only) ----------
-     Reserved band at the hero's bottom — its own block in the flow, so
-     the travelling sun/moon can never overlap the hero's text. Mobile
-     keeps it off: the first screen there is already full. */
-  .sunpath{display:none}
-  @media (min-width:1024px){
-    .sunpath{display:block;position:relative;height:36px;margin-top:12px;flex:none;pointer-events:none}
-    .sunpath::after{
-      content:"";position:absolute;left:2px;right:2px;bottom:5px;height:1px;
-      background:linear-gradient(90deg,transparent,rgba(233,201,121,.45) 18%,rgba(233,201,121,.45) 82%,transparent);
-    }
-    .sp-orb{position:absolute;width:20px;height:20px;border-radius:50%;left:0;bottom:6px}
-    .sp-orb.sun{
-      background:radial-gradient(circle at 50% 42%,#FFF3C4 0,#F9D976 55%,rgba(249,217,118,.25) 78%,rgba(249,217,118,0) 100%);
-      box-shadow:0 0 14px 4px rgba(243,201,105,.45);opacity:.9;
-    }
-    .sp-orb.moon{
-      background:radial-gradient(circle at 38% 34%,#FDFBF3 0,#D9E2F2 60%,rgba(217,226,242,.2) 85%,rgba(217,226,242,0) 100%);
-      box-shadow:0 0 12px 3px rgba(205,220,248,.35);opacity:.85;
-    }
-  }
+  /* ---------- v28: sun-path strip REMOVED (owner) ----------
+     The v26 hero sun-path band is gone entirely: the header living
+     sky already carries the sun/moon, so the hero keeps only its
+     content set, distributed in the stretched desktop box as
+     before. No strip DOM, CSS or JS remains. */
   /* ---------- v26: mobile fit — the taller language toggle and the
      region pill must not push the prayer list down ---------- */
   @media (max-width:1023px){
@@ -919,6 +908,35 @@
     .hero{margin-top:12px}
     .region-pill{margin-bottom:0}
   }
+  /* ---------- v28: Arabic typefaces + World cascade chips ----------
+     Amiri (prayer names, brand, Jummah line) and Amiri Quran (the
+     verse) load from Google Fonts with display=swap; Tajawal carries
+     the Arabic UI text. Every stack keeps the old system fonts as
+     fallbacks, and the service worker never intercepts cross-origin
+     requests — so offline the page simply falls back to the system
+     Arabic fonts it used before v28. */
+  html[lang="ar"] body{font-family:"Tajawal","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+  /* the NEXT pill must stay a small pill on a plain row too: the
+     .row .nm span rule (1rem, for the Arabic name) outranks the base
+     .badge size, so pin the size here (this selector outranks both).
+     Its colours need the same protection in the LIGHT theme, where
+     body:not(.dark) .row .nm span would otherwise recolour the pill
+     text to #7E5C07 on the gold-deep ground (~2.6:1 — unreadable);
+     this rule (0,4,0) outranks it in both themes. */
+  .row .nm .badge{font-size:.62rem}
+  .row:not(.now) .nm .badge{background:var(--gold-deep);color:#0B2447}
+  .tahajjud .tj-time{font-variant-numeric:tabular-nums}
+  /* World cascade: the state-capital suggestion chip under the state
+     picker — one tappable quick-pick, the same .wres visual language */
+  .wchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .wchips[hidden]{display:none}
+  .wchip{
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 16px;border-radius:99px;
+    background:rgba(233,201,121,.14);border:1px solid var(--gold-deep);color:var(--ink);
+    font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;text-align:left;
+  }
+  .wchip small{color:var(--ink-dim);font-weight:600;font-size:.78rem}
+  .wchip:active{transform:scale(.97)}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
@@ -958,13 +976,25 @@ if ('serviceWorker' in navigator) {
       try { reg.update(); } catch (e) {}
     }).catch(function () {});
     var reloaded = false;
+    /* reload only when an UPDATE takes over a page that already had a
+       controller — on a first-ever visit the first worker's activation
+       fires controllerchange too, and reloading there would double-load
+       the page for every new visitor (v28 fix) */
+    var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (reloaded) return; reloaded = true; window.location.reload();
+      if (reloaded || !hadController) return; reloaded = true; window.location.reload();
     });
   });
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<!-- v28: Arabic typefaces — Amiri Quran for the verse, Amiri for Arabic
+     names/headings, Tajawal for Arabic UI text. display=swap + the system
+     fonts already in every stack mean the page is fully usable before,
+     without, or offline from this stylesheet. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="sky sky-night" id="sky"></div>
@@ -972,7 +1002,8 @@ if ('serviceWorker' in navigator) {
 <div class="orb orb-moon" id="orb"></div>
 <div class="skyline" aria-hidden="true">
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,104 L60,104 L60,98 L72,98 L72,104 L120,104 L120,94 L196,94 L196,62 L192,62 L192,54 L200,54 L200,28 L204,15 L208,28 L208,54 L216,54 L216,62 L212,62 L212,94 L256,94 C256,76 274,67 290,65 C306,67 324,76 324,94 L350,94 L350,86 C350,54 382,42 420,39 C458,42 490,54 490,86 L490,94 L516,94 C516,76 534,67 550,65 C566,67 584,76 584,94 L628,94 L628,62 L624,62 L624,54 L632,54 L632,28 L636,15 L640,28 L640,54 L648,54 L648,62 L644,62 L644,94 L716,94 L716,88 L728,88 L728,94 L740,94 L740,88 L752,88 L752,94 L764,94 L764,88 L776,88 L776,94 L828,94 L828,62 L824,62 L824,54 L832,54 L832,28 L836,15 L840,28 L840,54 L848,54 L848,62 L844,62 L844,94 L886,94 C886,76 904,67 920,65 C936,67 954,76 954,94 L978,94 L978,84 C978,52 996,40 1020,36 C1044,40 1062,52 1062,84 L1062,94 L1086,94 C1086,76 1104,67 1120,65 C1136,67 1154,76 1154,94 L1196,94 L1196,62 L1192,62 L1192,54 L1200,54 L1200,28 L1204,15 L1208,28 L1208,54 L1216,54 L1216,62 L1212,62 L1212,94 L1268,94 L1268,88 L1280,88 L1280,94 L1292,94 L1292,88 L1304,88 L1304,94 L1440,94 L1440,120 Z M417,41 L420,25 L423,41 Z M1017,38 L1020,22 L1023,38 Z"/>
+    <path id="skylineBack" fill="rgba(5,8,20,.30)" d="M20,120 L20,100 C20,76 48,60 65,58 C82,60 110,76 110,100 L110,120 Z M180,120 L180,96 C180,64 220,44 258,42 C296,44 336,64 336,96 L336,120 Z M462,120 L462,52 L458,52 L458,44 L466,44 L466,20 L470,8 L474,20 L474,44 L482,44 L482,52 L478,52 L478,120 Z M700,120 L700,94 C700,60 748,38 790,36 C832,38 880,60 880,94 L880,120 Z M1002,120 L1002,56 L998,56 L998,48 L1006,48 L1006,24 L1010,12 L1014,24 L1014,48 L1022,48 L1022,56 L1018,56 L1018,120 Z M1180,120 L1180,98 C1180,70 1218,50 1255,48 C1292,50 1330,70 1330,98 L1330,120 Z"/>
+    <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,103 L6,103 C6,93 16,87 25,86 C34,87 44,93 44,103 L56,103 L56,76 L53,76 L53,69 L59,69 L59,50 L62,40 L65,50 L65,69 L71,69 L71,76 L68,76 L68,103 L84,103 C84,86 100,74 111,73 C122,74 138,86 138,103 L150,103 C150,95 160,89 166,88 C172,89 182,95 182,103 L196,103 L196,58 L192,58 L192,50 L200,50 L200,26 L204,13 L208,26 L208,50 L216,50 L216,58 L212,58 L212,103 L232,103 C232,84 256,69 266,68 C276,69 300,84 300,103 L308,103 C308,96 316,91 322,90 C328,91 336,96 336,103 L344,103 L344,94 L356,94 L356,88 L368,88 L368,94 L380,94 L380,88 L392,88 L392,94 L404,94 L404,103 L420,103 L420,92 C420,58 462,40 480,38 C498,40 540,58 540,92 L540,103 L552,103 C552,88 566,77 572,76 C578,77 592,88 592,103 L606,103 L606,64 L602,64 L602,56 L610,56 L610,34 L614,22 L618,34 L618,56 L626,56 L626,64 L622,64 L622,103 L638,103 C638,85 656,71 669,70 C682,71 700,85 700,103 L708,103 C708,96 716,91 722,90 C728,91 736,96 736,103 L744,103 L744,96 L756,96 L756,90 L768,90 L768,96 L780,96 L780,90 L792,90 L792,96 L800,96 L800,103 L814,103 L814,58 L810,58 L810,50 L818,50 L818,26 L822,13 L826,26 L826,50 L834,50 L834,58 L830,58 L830,103 L846,103 L846,90 C846,60 872,46 884,45 C896,46 922,60 922,90 L922,103 L934,103 C934,94 944,87 951,86 C958,87 968,94 968,103 L980,103 L980,78 L977,78 L977,71 L983,71 L983,54 L986,45 L989,54 L989,71 L995,71 L995,78 L992,78 L992,103 L1006,103 C1006,87 1022,73 1035,72 C1048,73 1064,87 1064,103 L1074,103 C1074,96 1082,91 1088,90 C1094,91 1102,96 1102,103 L1116,103 L1116,60 L1112,60 L1112,52 L1120,52 L1120,30 L1124,17 L1128,30 L1128,52 L1136,52 L1136,60 L1132,60 L1132,103 L1148,103 C1148,83 1170,67 1182,66 C1194,67 1216,83 1216,103 L1224,103 L1224,95 L1236,95 L1236,89 L1248,89 L1248,95 L1260,95 L1260,89 L1272,89 L1272,103 L1284,103 C1284,95 1294,89 1301,88 C1308,89 1318,95 1318,103 L1330,103 L1330,80 L1327,80 L1327,73 L1333,73 L1333,56 L1336,47 L1339,56 L1339,73 L1345,73 L1345,80 L1342,80 L1342,103 L1354,103 C1354,92 1366,85 1375,84 C1384,85 1396,92 1396,103 L1440,103 L1440,120 Z M477,40 L480,22 L483,40 Z M881,47 L884,30 L887,47 Z"/>
   </svg>
 </div>
 
@@ -1025,7 +1056,6 @@ if ('serviceWorker' in navigator) {
     <div class="lastadhan" id="lastAdhan" hidden><span id="laName"></span> · <span class="la-el" id="laElapsed" dir="ltr"></span></div>
     <div class="progress"><b id="prog"></b></div>
     <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
-    <div class="sunpath" id="sunPath" aria-hidden="true"><span class="sp-orb sun" id="spOrb"></span></div>
   </section>
   <div class="sr-only" id="srAnnounce" aria-live="polite" role="status"></div>
 
@@ -1052,17 +1082,10 @@ if ('serviceWorker' in navigator) {
   </div><!-- /uaeView -->
 
   <div id="worldView" hidden>
-    <div class="city-picker">
-      <label for="wSearch" data-i18n="searchLabel">Search your exact place</label>
-      <div class="wsearch">
-        <input id="wSearch" type="search" placeholder="Search any city in the world…" autocomplete="off">
-        <button type="button" id="wSearchBtn" data-i18n="searchBtn">Search</button>
-      </div>
-      <div id="wResults"></div>
-      <div class="city-status" id="wSearchStatus"></div>
-      <button type="button" id="wLocateBtn" class="locate-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg><span data-i18n="useLocation">Use my location</span></button>
-      <div class="city-status" id="wLocStatus"></div>
-    </div>
+    <!-- v28: the World picker is a step-by-step cascade (owner): first
+         the country, then its state (where the dataset has states),
+         then a search for your exact city, scoped to that country and
+         state. The state capital stays one tap away as a chip. -->
     <div class="city-picker">
       <label for="wCountrySel" data-i18n="countryLabel">Country</label>
       <select id="wCountrySel"></select>
@@ -1072,6 +1095,18 @@ if ('serviceWorker' in navigator) {
       <label for="wStateSel" data-i18n="stateLabel">State / Province</label>
       <select id="wStateSel"></select>
       <div class="city-status" id="wStateStatus"></div>
+    </div>
+    <div class="city-picker">
+      <label for="wSearch" data-i18n="searchLabel">Search your exact place</label>
+      <div id="wChips" class="wchips" hidden></div>
+      <div class="wsearch">
+        <input id="wSearch" type="search" placeholder="Search any city in the world…" autocomplete="off">
+        <button type="button" id="wSearchBtn" data-i18n="searchBtn">Search</button>
+      </div>
+      <div id="wResults"></div>
+      <div class="city-status" id="wSearchStatus"></div>
+      <button type="button" id="wLocateBtn" class="locate-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg><span data-i18n="useLocation">Use my location</span></button>
+      <div class="city-status" id="wLocStatus"></div>
     </div>
     <section class="list" id="wlist"></section>
     <p class="src-note" id="srcNoteWorld"></p>
@@ -1477,7 +1512,7 @@ if ('serviceWorker' in navigator) {
      what flashes on a phone GPU — so every recurring write below only happens when
      the value has actually changed. */
   function setText(el, val){ if(el && el.textContent!==val) el.textContent=val; }
-  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1, lastSpSig="";
+  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1;
   function fmtClockMain(d){
     var h=d.getHours(); h=h%12; if(h===0)h=12;
     return h+":"+pad(d.getMinutes());
@@ -1570,44 +1605,6 @@ if ('serviceWorker' in navigator) {
     return lang==="ar" ? (T("adhanWord")+" "+pName(p)) : (pName(p)+" "+T("adhanWord"));
   }
   var laSig="";
-  /* ---------- sun-path strip (v26, desktop hero) ----------
-     A small sun rides a shallow sine arc across a reserved band at the
-     hero's bottom, Sunrise (left) -> Maghrib (right), driven by the real
-     displayed times in state.dates; at night a moon rides the same arc
-     from Maghrib to the next Fajr. Painted from tick() with a signature
-     guard, so an ordinary second costs nothing. The strip is its own
-     block in the hero flow (desktop only — mobile's first screen is
-     already full), so the orb can never touch the hero's text. */
-  function paintSunPath(now){
-    var orb=$("spOrb"); if(!orb) return;
-    var d=state.dates; if(!d || !d[1] || !d[4]) return;
-    var sr=d[1], mg=d[4], p, night=false;
-    if(now>=sr && now<=mg){
-      p=(now-sr)/(mg-sr);
-    } else {
-      night=true;
-      var start, end;
-      if(now>mg){
-        start=mg;
-        end=(state.tomorrowDates && state.tomorrowDates[0]) ? state.tomorrowDates[0]
-            : new Date(d[0].getTime()+86400000);
-      } else {
-        /* before Fajr (or between Fajr and Sunrise): the moon's run began
-           at yesterday's Maghrib — approximated by today's, a minute or
-           two out — and ends at today's Fajr */
-        start=new Date(mg.getTime()-86400000);
-        end=d[0];
-      }
-      p=(now-start)/(end-start);
-    }
-    if(p<0)p=0; if(p>1)p=1;
-    var left=p*100, bottom=6+Math.sin(Math.PI*p)*15;
-    var sig=(night?"m":"s")+left.toFixed(1)+"|"+bottom.toFixed(1);
-    if(sig===lastSpSig) return; lastSpSig=sig;
-    orb.className="sp-orb "+(night?"moon":"sun");
-    orb.style.left="calc("+left.toFixed(2)+"% - 10px)";
-    orb.style.bottom=bottom.toFixed(1)+"px";
-  }
   /* ---------- Tahajjud line (v26, Dates view only) ----------
      The last third of tonight begins at Maghrib + 2/3 of the night span
      (tonight's Maghrib -> tomorrow's Fajr), from the selected UAE city's
@@ -1758,18 +1755,24 @@ if ('serviceWorker' in navigator) {
     if(progW!==lastProgW){ lastProgW=progW; $("prog").style.width=progW+"%"; }
     /* the list always shows today: badge the real next prayer while it is
        still ahead today; after Isha the next prayer is tomorrow's Fajr,
-       which is not in today's list, so nothing is badged */
+       which is not in today's list, so nothing is badged.
+       v28 highlight rule (owner): the GOLD row is the prayer whose time
+       we are IN — the latest row whose time has passed (before today's
+       Fajr that is Isha, whose period began yesterday evening). The
+       next prayer keeps only its NEXT badge, never the gold row. The
+       gold row itself is never dimmed as "passed". */
     var nextHere = !autoTomorrow;
+    var curIdx = nextHere ? autoNextIdx-1 : 5;
+    if(curIdx<0) curIdx=5;
     PRAYERS.forEach(function(pp,i){
       var row=$("row-"+pp.key); if(!row) return;
-      row.classList.toggle("now", nextHere && i===autoNextIdx);
+      row.classList.toggle("now", i===curIdx);
       row.classList.toggle("viewing", viewing && i===targetIdx);
-      row.classList.toggle("passed", state.dates[i] && now>=state.dates[i]);
+      row.classList.toggle("passed", i!==curIdx && !!state.dates[i] && now>=state.dates[i]);
       var b=$("badge-"+pp.key);
       if(b){ var bw=(nextHere && i===autoNextIdx)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
     });
     paintLastAdhan(now);
-    paintSunPath(now);
     paintTahajjud();
     /* The sky follows the real live period only, and the sky/orb/stars
        layers are re-applied ONLY when the phase actually changes, so an
@@ -2312,19 +2315,63 @@ if ('serviceWorker' in navigator) {
     for(var i=0;i<c.cities.length;i++){ if(c.cities[i].n===name) return c.cities[i]; }
     return null;
   }
-  function syncStatePicker(country, cityName){
+  function syncStatePicker(country, cityName, stateName){
     var wrap=$("wStatePicker"), sel=$("wStateSel");
     if(!wrap || !sel) return;
     var list=STATE_MAP[country]||null;
+    /* a fresh load re-syncs the picker, so any state-capital chip from a
+       deliberate state pick (below) goes away with it */
+    var chips=$("wChips"); if(chips){ chips.hidden=true; chips.innerHTML=""; }
     if(!list){ if(!wrap.hidden) wrap.hidden=true; sel.innerHTML=""; return; }
     var html='<option value="">Choose a state\u2026</option>', cur="";
     list.forEach(function(pair){
       html+='<option value="'+pair[1]+'">'+pair[0]+" \u2014 "+pair[1]+"</option>";
       if(pair[1]===cityName) cur=pair[1];
+      else if(stateName && pair[0].toLowerCase()===String(stateName).toLowerCase()) cur=pair[1];
     });
     sel.innerHTML=html;
     sel.value=cur;
     wrap.hidden=false;
+  }
+  /* ---------- v28 World cascade helpers ----------
+     The picker now runs country -> state -> city search. Picking a
+     state no longer loads anything by itself: it arms the search scope
+     and offers the state capital as one tappable chip (the quick-pick
+     this select used to perform on change). */
+  function stateNameFor(c, capitalName){
+    var list=(c && STATE_MAP[c.country])||[];
+    for(var i=0;i<list.length;i++){ if(list[i][1]===capitalName) return list[i][0]; }
+    return "";
+  }
+  function ccForCountry(name){
+    for(var k in CC_NAME){ if(CC_NAME[k]===name) return k.toLowerCase(); }
+    return "";
+  }
+  function resetCitySearch(){
+    var inp=$("wSearch"); if(inp) inp.value="";
+    var res=$("wResults"); if(res) res.innerHTML="";
+    var st=$("wSearchStatus"); if(st) st.textContent="";
+    var chips=$("wChips"); if(chips){ chips.hidden=true; chips.innerHTML=""; }
+  }
+  function paintStateChips(){
+    var chips=$("wChips"); if(!chips) return;
+    var c=worldCountry($("wCountrySel").value);
+    var capName=$("wStateSel") ? $("wStateSel").value : "";
+    var stName=stateNameFor(c, capName);
+    if(!capName || !stName){ chips.hidden=true; chips.innerHTML=""; return; }
+    chips.innerHTML="";
+    var b=document.createElement("button");
+    b.type="button"; b.className="wchip";
+    b.innerHTML="<span>"+escHtml(capName)+"</span><small>"+escHtml(stName)+"</small>";
+    b.addEventListener("click", function(){
+      var dc=datasetCity(c, capName); if(!dc) return;
+      var pl={name:dc.n, country:c.country, lat:dc.la, lon:dc.lo,
+        method:c.method, methodName:c.methodName, state:stName};
+      saveWorldChoice(pl);
+      loadWorldPlace(pl);
+    });
+    chips.appendChild(b);
+    chips.hidden=false;
   }
   /* API timings can carry suffixes in some locales — parse the leading HH:MM only */
   function parseHM(s){
@@ -2406,7 +2453,7 @@ if ('serviceWorker' in navigator) {
     worldMethodName=pl.methodName||"";
     $("wCityName").textContent=pl.name+(pl.country ? ", "+pl.country : "");
     var wt=$("wTagline"); if(wt && pl.country) wt.textContent="Prayer Times · "+pl.country;
-    syncStatePicker(pl.country||"", pl.name);
+    syncStatePicker(pl.country||"", pl.name, pl.state||"");
     $("wStatus").textContent="Loading times for "+pl.name+"…";
     fetchWorldCoords(dateStr(new Date()), pl.lat, pl.lon, pl.method)
       .then(function(data){
@@ -2446,11 +2493,24 @@ if ('serviceWorker' in navigator) {
   }
   var searchResults=[];
   function doSearch(){
-    var q=$("wSearch").value.trim();
-    if(!q) return;
+    var raw=$("wSearch").value.trim();
+    if(!raw) return;
+    /* v28 cascade scope: the search runs inside the chosen country —
+       and the chosen state, when one is picked — so results are local.
+       The typed text stays first; the scope is appended only when the
+       visitor did not already type it, and Nominatim's countrycodes
+       filter pins the country outright. */
+    var c=worldCountry($("wCountrySel").value);
+    var stName=stateNameFor(c, $("wStateSel") ? $("wStateSel").value : "");
+    var q=raw, low=raw.toLowerCase();
+    if(stName && low.indexOf(stName.toLowerCase())===-1) q+=", "+stName;
+    if(c && c.country && low.indexOf(c.country.toLowerCase())===-1) q+=", "+c.country;
+    var cc=ccForCountry(c ? c.country : "");
+    var url="https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=en&q="+encodeURIComponent(q);
+    if(cc) url+="&countrycodes="+cc;
     $("wSearchStatus").textContent="Searching…";
     $("wResults").innerHTML="";
-    fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=en&q="+encodeURIComponent(q))
+    fetch(url)
       .then(function(r){ return r.json(); })
       .then(function(list){
         if(!list || !list.length){ $("wSearchStatus").textContent="No place found — try another spelling"; return; }
@@ -2474,7 +2534,7 @@ if ('serviceWorker' in navigator) {
     if(!r) return;
     var a=r.address||{};
     var mm=methodForCC(a.country_code);
-    var pl={name:placeNameOf(r), country:a.country||"", lat:parseFloat(r.lat), lon:parseFloat(r.lon),
+    var pl={name:placeNameOf(r), country:a.country||"", state:a.state||"", lat:parseFloat(r.lat), lon:parseFloat(r.lon),
       method:mm.m, methodName:mm.n};
     if(!pl.name || isNaN(pl.lat) || isNaN(pl.lon)){
       $("wSearchStatus").textContent="No place found — try another spelling";
@@ -2626,24 +2686,30 @@ if ('serviceWorker' in navigator) {
     var wCls="iqamah"+(live?" live":""); if(line.className!==wCls) line.className=wCls;
   }
   function markWorldNext(nowMins){
-    var nextKey=null, passedCount=0;
+    /* v28 highlight rule (owner), same as the UAE list: gold marks the
+       CURRENT period — the latest prayer whose time has passed in the
+       shown city (before its Fajr, that is Isha); the next prayer keeps
+       only its NEXT badge. */
+    var nextKey=null, curKey=null;
     if(nowMins!==null && nowMins!==undefined && world.timings){
       for(var i=0;i<PRAYERS.length;i++){
         var hm=parseHM(world.timings[PRAYERS[i].key]);
-        if(hm && hm.mins>nowMins && nextKey===null){ nextKey=PRAYERS[i].key; }
-        if(hm && hm.mins<=nowMins){ passedCount++; }
+        if(!hm) continue;
+        if(hm.mins>nowMins && nextKey===null){ nextKey=PRAYERS[i].key; }
+        if(hm.mins<=nowMins){ curKey=PRAYERS[i].key; }
       }
+      if(!curKey) curKey="Isha";
     }
     /* the highlight only moves when the city's minute crosses a prayer — skip the
        DOM writes on every other second */
-    var sig=(nextKey||"-")+"|"+passedCount+"|"+(world.timings?1:0);
+    var sig=(nextKey||"-")+"|"+(curKey||"-")+"|"+(world.timings?1:0);
     if(sig===wNextSig) return;
     wNextSig=sig;
     PRAYERS.forEach(function(p){
       var row=$("wrow-"+p.key); if(!row) return;
       var hm=world.timings?parseHM(world.timings[p.key]):null;
-      row.classList.toggle("now", p.key===nextKey);
-      row.classList.toggle("passed", nowMins!==null && nowMins!==undefined && !!hm && hm.mins<=nowMins);
+      row.classList.toggle("now", p.key===curKey);
+      row.classList.toggle("passed", nowMins!==null && nowMins!==undefined && !!hm && hm.mins<=nowMins && p.key!==curKey);
       var b=$("wbadge-"+p.key);
       if(b){ var bw=(p.key===nextKey)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
     });
@@ -2900,15 +2966,17 @@ if ('serviceWorker' in navigator) {
     $("wCountrySel").innerHTML=html;
     buildWorldList();
   })();
-  $("wCountrySel").addEventListener("change", function(){ saveWorldCountry(this.value); loadWorld(); });
+  /* v28 cascade wiring: changing the country resets the state + city
+     steps and loads the new country's capital (as before); changing
+     the state resets the city step and offers the state capital as a
+     tappable chip instead of loading it outright — the search below
+     is the step that follows. */
+  $("wCountrySel").addEventListener("change", function(){ saveWorldCountry(this.value); resetCitySearch(); loadWorld(); });
   $("wStateSel").addEventListener("change", function(){
-    var cityName=this.value; if(!cityName) return;
-    var c=worldCountry($("wCountrySel").value);
-    var dc=datasetCity(c, cityName); if(!dc) return;
-    var pl={name:dc.n, country:c.country, lat:dc.la, lon:dc.lo,
-      method:c.method, methodName:c.methodName};
-    saveWorldChoice(pl);
-    loadWorldPlace(pl);
+    var inp=$("wSearch"); if(inp) inp.value="";
+    var res=$("wResults"); if(res) res.innerHTML="";
+    var st=$("wSearchStatus"); if(st) st.textContent="";
+    paintStateChips();
   });
   $("wSearchBtn").addEventListener("click", doSearch);
   $("wSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
@@ -2929,7 +2997,7 @@ if ('serviceWorker' in navigator) {
   function saveWorldChoice(pl){
     try{
       localStorage.setItem("pt-loc", "world");
-      localStorage.setItem("pt-wplace", JSON.stringify({name:pl.name, country:pl.country||"",
+      localStorage.setItem("pt-wplace", JSON.stringify({name:pl.name, country:pl.country||"", state:pl.state||"",
         lat:pl.lat, lon:pl.lon, method:pl.method, methodName:pl.methodName||""}));
       localStorage.removeItem("pt-wcountry");
     }catch(e){}
@@ -3073,7 +3141,7 @@ if ('serviceWorker' in navigator) {
         if(sel && wPlaceSaved.country) sel.value=wPlaceSaved.country;
         world.loaded=true;
         setTab("world");
-        loadWorldPlace({name:wPlaceSaved.name, country:wPlaceSaved.country||"",
+        loadWorldPlace({name:wPlaceSaved.name, country:wPlaceSaved.country||"", state:wPlaceSaved.state||"",
           lat:+wPlaceSaved.lat, lon:+wPlaceSaved.lon,
           method:wPlaceSaved.method||3, methodName:wPlaceSaved.methodName||""});
         return;
@@ -3260,7 +3328,7 @@ if ('serviceWorker' in navigator) {
         .then(function(j){
           var a=(j && j.address) || {};
           var mm=methodForCC(a.country_code);
-          var pl={name:placeNameOf(j)||"Your location", country:a.country||"",
+          var pl={name:placeNameOf(j)||"Your location", country:a.country||"", state:a.state||"",
             lat:lat, lon:lon, method:mm.m, methodName:mm.n};
           if(st) st.textContent="";
           saveWorldChoice(pl);
