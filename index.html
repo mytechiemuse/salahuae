@@ -527,17 +527,6 @@
      segmented controls, reminder block and Update button are the
      same elements wired to the same storage keys as before. */
   .drawer .setcard{margin:0;max-width:none;background:transparent;border:0;border-radius:0;padding:0 4px}
-  .prefs{flex-basis:100%;border-top:1px solid var(--card-line);padding-top:10px;margin-top:4px}
-  .prefs-note{font-size:.83rem;line-height:1.5;color:var(--ink-dim);margin:0 0 6px}
-  .pref-row{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    min-height:48px;padding:4px 2px;cursor:pointer;border-bottom:1px solid var(--card-line);
-  }
-  .pref-row:last-child{border-bottom:none}
-  .pref-nm{font-weight:700;font-size:.95rem}
-  .pref-ar{color:var(--gold-text);font-family:"Traditional Arabic","Amiri",serif;font-weight:600}
-  body:not(.dark) .pref-ar{color:#7E5C07}
-  .pref-row input{width:26px;height:26px;flex:none;accent-color:#C9A227;cursor:pointer}
   /* ---------- use-my-location ---------- */
   .locate-btn{
     margin:10px auto 0;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;
@@ -1304,14 +1293,6 @@ if ('serviceWorker' in navigator) {
         <p><b>iPhone:</b> open <b>Settings</b> &rarr; <b>Notifications</b> &rarr; <b>Salah</b> &rarr; turn on <b>Allow Notifications</b>, then come back and tap <b>Turn on</b>.</p>
         <p><b>Computer:</b> click the <b>lock icon</b> in the address bar &rarr; <b>Site settings</b> &rarr; <b>Notifications</b> &rarr; <b>Allow</b>, then come back and tap <b>Turn on</b>.</p>
       </div>
-      <div class="prefs" id="prayerPrefs" hidden>
-        <p class="prefs-note" data-i18n="prefsNote">Choose which prayers remind you. Changes apply to your subscription right away.</p>
-        <label class="pref-row"><span class="pref-nm">Fajr <span class="pref-ar">الفجر</span></span><input type="checkbox" id="pref-Fajr" checked></label>
-        <label class="pref-row"><span class="pref-nm">Dhuhr <span class="pref-ar">الظهر</span></span><input type="checkbox" id="pref-Dhuhr" checked></label>
-        <label class="pref-row"><span class="pref-nm">Asr <span class="pref-ar">العصر</span></span><input type="checkbox" id="pref-Asr" checked></label>
-        <label class="pref-row"><span class="pref-nm">Maghrib <span class="pref-ar">المغرب</span></span><input type="checkbox" id="pref-Maghrib" checked></label>
-        <label class="pref-row"><span class="pref-nm">Isha <span class="pref-ar">العشاء</span></span><input type="checkbox" id="pref-Isha" checked></label>
-      </div>
     </section>
     <p class="set-privacy"><a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a></p>
   </section>
@@ -1499,7 +1480,6 @@ if ('serviceWorker' in navigator) {
       remindOffState:"A notification when each prayer starts",
       remindOnState:"On — a notification when each prayer starts ({city})",
       remindBlockedState:"Reminders are blocked in your browser. Tap \u201CHow to fix\u201D to allow them again.",
-      prefsNote:"Choose which prayers remind you. Changes apply to your subscription right away.",
       officialUae:"Official timetable — IACAD / Awqaf (UAE)",
       calcUae:"Calculated — Aladhan (UAE method); the official table is not published for this date yet",
       calcWorld:"Calculated — Aladhan · {method}",
@@ -1549,7 +1529,6 @@ if ('serviceWorker' in navigator) {
       remindOffState:"إشعار عند بدء كل صلاة",
       remindOnState:"مفعّل — إشعار عند بدء كل صلاة ({city})",
       remindBlockedState:"التذكيرات محظورة في متصفحك. اضغط «كيفية الإصلاح» للسماح بها مجددًا.",
-      prefsNote:"اختر الصلوات التي تريد التذكير بها. تُطبق التغييرات على اشتراكك فورًا.",
       officialUae:"الجدول الرسمي — دائرة الشؤون الإسلامية والعمل الخيري / الأوقاف (الإمارات)",
       calcUae:"محسوب — Aladhan (طريقة الإمارات)؛ لم يُنشر الجدول الرسمي لهذا التاريخ بعد",
       calcWorld:"محسوب — Aladhan · {method}",
@@ -3826,17 +3805,11 @@ if ('serviceWorker' in navigator) {
   var sel = document.getElementById("citySel");
   var busy = false;
   row.hidden = false;
-  /* Per-prayer reminder choices (redesign 2026-12-31): stored on this
-     device and mirrored to the push server with the subscription, so
-     the server only sends the prayers the visitor kept on. Default is
-     every prayer ON — an untouched subscription behaves exactly as
-     before. Sunrise is never a reminder (same rule as the server). */
-  var PREF_PRAYERS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
-  var prefs = {Fajr:true, Dhuhr:true, Asr:true, Maghrib:true, Isha:true};
-  try {
-    var savedPrefs = JSON.parse(localStorage.getItem("pt-remind-prayers") || "null");
-    if (savedPrefs) PREF_PRAYERS.forEach(function(k){ if (typeof savedPrefs[k] === "boolean") prefs[k] = savedPrefs[k]; });
-  } catch(e){}
+  /* Reminders cover every prayer (v36, owner 2026-12-31): there is no
+     per-prayer selection any more, so the site sends no prefs with a
+     subscription and the server default applies — all five prayers on.
+     Existing subscriptions and their stored prefs are untouched.
+     Sunrise is never a reminder (same rule as the server). */
   var REMIND_EN = {turnOn:"Turn on", turnOff:"Turn off", blockedBtn:"Blocked", pleaseWait:"Please wait\u2026",
     remindOffState:"A notification when each prayer starts",
     remindOnState:"On — a notification when each prayer starts ({city})",
@@ -3884,31 +3857,9 @@ if ('serviceWorker' in navigator) {
     return navigator.serviceWorker.ready.then(function(reg){
       return reg.pushManager.getSubscription();
     }).then(function(sub){
-      if (sub) return post("/subscribe", { subscription: sub.toJSON(), city: city(), prayers: prefs });
+      if (sub) return post("/subscribe", { subscription: sub.toJSON(), city: city() });
     });
   }
-  function postPrefs(){
-    return navigator.serviceWorker.ready.then(function(reg){
-      return reg.pushManager.getSubscription();
-    }).then(function(sub){
-      if (sub) return post("/prefs", { endpoint: sub.endpoint, prayers: prefs });
-    });
-  }
-  (function(){
-    var prefsEl = document.getElementById("prayerPrefs");
-    if (!prefsEl) return;
-    prefsEl.hidden = false;
-    PREF_PRAYERS.forEach(function(k){
-      var box = document.getElementById("pref-" + k);
-      if (!box) return;
-      box.checked = prefs[k];
-      box.addEventListener("change", function(){
-        prefs[k] = box.checked;
-        try { localStorage.setItem("pt-remind-prayers", JSON.stringify(prefs)); } catch(e){}
-        if (isOn()) postPrefs().catch(function(){});
-      });
-    });
-  })();
   function keyBytes(s){
     var pad = "=".repeat((4 - s.length % 4) % 4);
     var b64 = (s + pad).replace(/-/g, "+").replace(/_/g, "/");
@@ -3944,7 +3895,7 @@ if ('serviceWorker' in navigator) {
       return navigator.serviceWorker.ready.then(function(reg){
         return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBKEY) });
       }).then(function(sub){
-        return post("/subscribe", { subscription: sub.toJSON(), city: city(), prayers: prefs });
+        return post("/subscribe", { subscription: sub.toJSON(), city: city() });
       }).then(function(){ setOn(true); });
     }).catch(function(){}).then(function(){ setBusy(false); });
   });
