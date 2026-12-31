@@ -86,7 +86,6 @@
   .topstrip .ts-date{color:var(--ink-dim);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topstrip .ts-clock{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px}
-  .topbar .tsec{font-size:.6em;font-weight:600;color:var(--ink-dim);margin-left:1px}
   /* dark-mode toggle: a plain icon button at the end of the top bar — no
      box, no border, so the top bar stays plain text as designed */
   .theme-btn{flex:none;width:44px;height:44px;margin:-7px 0 -7px -8px;padding:0;border:none;background:none;
@@ -373,7 +372,7 @@
   .wrap{position:relative;z-index:1}
   .topbar{background:var(--topbar-bg);border-bottom:1px solid var(--card-line);text-shadow:none}
   body:not(.dark) .topbar{color:var(--ink)}
-  body:not(.dark) .topbar .ts-date,body:not(.dark) .topbar .ts-day,body:not(.dark) .topbar .ts-hijri,body:not(.dark) .topbar .tsec{color:var(--ink-dim)}
+  body:not(.dark) .topbar .ts-date,body:not(.dark) .topbar .ts-day,body:not(.dark) .topbar .ts-hijri{color:var(--ink-dim)}
   .theme-btn{color:var(--gold-text)}
   .lang-btn{font-family:"Amiri","Traditional Arabic",serif;font-size:1.15rem!important}
   header{padding-top:14px}
@@ -612,7 +611,6 @@
   [dir="rtl"] .setcard{text-align:right}
   [dir="rtl"] .qibla{text-align:right}
   [dir="rtl"] .city-picker select{background-position:left 13px center;padding:7px 13px 7px 32px}
-  [dir="rtl"] .topbar .tsec{margin-left:0;margin-right:1px}
   [dir="rtl"] .wres{text-align:right;align-items:flex-end}
   [dir="rtl"] .verse .en{direction:ltr}
 
@@ -924,8 +922,9 @@
      and everything else starts below it. The sticky bar is now two
      rows on every viewport: (1) .topstrip — Gregorian date · weekday
      on the left, the ticking clock on the right (the same #topDate /
-     #topDay / #topClock / #topClockSec elements and fmt functions as
-     always; the date now localises EN/AR like the rest of the UI);
+     #topDay / #topClock elements and fmt functions as always
+     (seconds dropped in v38); the date now localises EN/AR like
+     the rest of the UI);
      (2) .toprow — the SALAH brand (moved up from #uaeHead) on the
      left and the control cluster ([EN | عربي] - theme - ☰) on the
      right, its 44px targets untouched. This supersedes the v27
@@ -1076,7 +1075,7 @@ if ('serviceWorker' in navigator) {
   </svg>
 </div>
 
-<div class="topbar"><div class="topstrip"><span class="ts-left"><span class="ts-date" id="topDate"></span><span class="ts-day" id="topDay"></span></span><span class="ts-right"><span class="ts-clock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><span class="ts-hijri" id="hijriDate">12 Rajab 1448 AH</span></span></div><div class="toprow"><span class="brand">Salah</span><span class="tright"><span class="ctl-cluster" dir="ltr"><span class="lang-seg" dir="ltr" role="group" aria-label="Language"><button type="button" id="langEn" class="on">EN</button><button type="button" id="langAr">عربي</button></span><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></span><button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div></div>
+<div class="topbar"><div class="topstrip"><span class="ts-left"><span class="ts-date" id="topDate"></span><span class="ts-day" id="topDay"></span></span><span class="ts-right"><span class="ts-clock"><span id="topClock">--:--</span></span><span class="ts-hijri" id="hijriDate">12 Rajab 1448 AH</span></span></div><div class="toprow"><span class="brand">Salah</span><span class="tright"><span class="ctl-cluster" dir="ltr"><span class="lang-seg" dir="ltr" role="group" aria-label="Language"><button type="button" id="langEn" class="on">EN</button><button type="button" id="langAr">عربي</button></span><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></span><button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand-ar">صلاة</div>
@@ -1570,13 +1569,13 @@ if ('serviceWorker' in navigator) {
      the value has actually changed. */
   function setText(el, val){ if(el && el.textContent!==val) el.textContent=val; }
   var lastSkyCls="", lastStarsCls="", lastProgW=-1;
+  /* v38: the strip clock shows hours:minutes + AM/PM only — no
+     seconds (owner). The AM/PM that used to ride in the seconds
+     span now closes fmtClockMain; the guarded setText in tick()
+     only rewrites it when the minute actually changes. */
   function fmtClockMain(d){
-    var h=d.getHours(); h=h%12; if(h===0)h=12;
-    return h+":"+pad(d.getMinutes());
-  }
-  function fmtClockSec(d){
-    var ap=d.getHours()>=12?"PM":"AM";
-    return ":"+pad(d.getSeconds())+" "+ap;
+    var h=d.getHours(); var ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
+    return h+":"+pad(d.getMinutes())+" "+ap;
   }
   var WEEKDAYS_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   function fmtTopDate(d){
@@ -1789,7 +1788,6 @@ if ('serviceWorker' in navigator) {
   function tick(){
     var now=new Date();
     setText($("topClock"), fmtClockMain(now));
-    setText($("topClockSec"), fmtClockSec(now));
     setText($("topDate"), fmtTopDate(now));
     setText($("topDay"), fmtTopDay(now));
     paintJummah(now);
