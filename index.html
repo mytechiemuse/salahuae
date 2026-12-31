@@ -401,7 +401,11 @@
   .row.now .tm small{color:#5C430A}
   .row.viewing{border-color:var(--gold-deep);background:var(--card);box-shadow:inset 0 0 0 1px var(--gold-deep)}
   .row.now.viewing{background:linear-gradient(92deg,#EBCE84,#D9AE5F)}
-  .badge{background:var(--navy);color:var(--gold)}
+  /* NEXT badge: solid deep-navy pill + bright white text (15.5:1). The old
+     rule lost the cascade to ".row.now .nm span{color:#5C430A}", so the text
+     actually rendered dark brown on navy — nearly invisible on a phone.
+     This selector (0,4,0) outranks that span rule in both themes. */
+  .row.now .nm .badge{background:#0B2447;color:#FFFFFF}
   .row:not(.now) .badge{background:var(--gold-deep);color:#0B2447}
   .hint{color:var(--ink-dim)}
   /* ---------- cards (verse / occasions / monthly) ---------- */
