@@ -885,6 +885,40 @@
     .lang-seg button{min-height:34px;padding:5px 12px}
     .region-pill{min-height:42px;padding:8px 18px;margin:0 0 2px}
   }
+  /* ---------- v27: top-bar zones + the date to the corner ----------
+     Owner's phone review of v26: the date belongs in a corner, the
+     clock stays in the centre, and the daylight (theme) toggle sits
+     beside the language toggle. The bar is now three zones - date at
+     the far edge, clock dead centre (the two side zones flex
+     equally), and one right-hand control cluster:
+     [EN | Arabic] - theme - menu. The bar stays direction-locked
+     LTR (see the v26 note), so the cluster keeps its exact place in
+     Arabic too. In the header, the Hijri date leaves the centre for
+     the header's top corner - small and quiet; it follows the
+     page's inline start, so in Arabic it mirrors to the opposite
+     corner with the rest of the header flow. */
+  .topbar .tleft{flex:1 1 0}
+  .topbar .tright{flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+  .ctl-cluster{display:flex;align-items:center;gap:10px;flex:none}
+  .ctl-cluster .theme-btn{margin:-7px 0}
+  #uaeHead{position:relative}
+  #uaeHead .dates{position:absolute;top:2px;inset-inline-start:2px;margin:0;text-align:start;line-height:1.35}
+  #uaeHead .dates .hijri{font-size:.82rem}
+  /* v27 mobile: at phone widths one row cannot hold a dead-centre
+     clock AND the full right-hand cluster - the cluster is wider
+     than half the bar, so the two would overlap and hide the time.
+     Below desktop width the bar therefore wraps: date and controls
+     share the first row, and the clock gets its own row under them,
+     centred. Small spacing trims (bar padding, hero gap) pay for
+     the extra row so the first screen stays where v26 had it. */
+  @media (max-width:1023px){
+    .topbar{flex-wrap:wrap;row-gap:4px;padding-top:4px;padding-bottom:4px}
+    .topbar .tleft{flex:0 1 auto}
+    .topbar .tright{flex:0 1 auto}
+    .topbar .tclock{order:3;flex:1 1 100%;text-align:center}
+    .hero{margin-top:12px}
+    .region-pill{margin-bottom:0}
+  }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
@@ -942,7 +976,7 @@ if ('serviceWorker' in navigator) {
   </svg>
 </div>
 
-<div class="topbar"><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><span class="lang-seg" dir="ltr" role="group" aria-label="Language"><button type="button" id="langEn" class="on">EN</button><button type="button" id="langAr">عربي</button></span><button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><span class="tright"><span class="ctl-cluster" dir="ltr"><span class="lang-seg" dir="ltr" role="group" aria-label="Language"><button type="button" id="langEn" class="on">EN</button><button type="button" id="langAr">عربي</button></span><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></span><button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand">Salah</div>
