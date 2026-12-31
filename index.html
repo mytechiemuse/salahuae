@@ -83,21 +83,16 @@
   .topbar .tday{font-size:.72rem;color:var(--ink-dim);white-space:nowrap}
   /* dark-mode toggle: a plain icon button at the end of the top bar — no
      box, no border, so the top bar stays plain text as designed */
-  .theme-btn{flex:none;width:38px;height:38px;margin:-7px -2px -7px 0;padding:0;border:none;background:none;
+  .theme-btn{flex:none;width:44px;height:44px;margin:-7px 0 -7px -8px;padding:0;border:none;background:none;
     cursor:pointer;color:var(--gold);display:flex;align-items:center;justify-content:center}
   .theme-btn svg{width:21px;height:21px;display:block}
   .theme-btn .ico-sun{display:none}
   body.dark .theme-btn .ico-sun{display:block}
   body.dark .theme-btn .ico-moon{display:none}
-  /* Dark mode: the living sky is pinned to the deep night palette whatever
-     the time of day — night gradient, faint moon, stars out. Cards, rows,
-     badges and text already use the same translucent whites and gold in
-     both themes, so everything stays readable. Pure CSS override: the
-     phase machinery and its guarded writes are untouched. */
-  body.dark .sky{background:linear-gradient(180deg,#050914 0%,#0b1026 45%,#1b2340 78%,#2a2a4a 100%)}
-  body.dark .stars{opacity:.9}
-  body.dark .orb{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);
-    box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.05}
+  /* v23: the living sky is back as a header band (see the v23 block at the
+     end of this stylesheet) and follows the real time-of-day phase in BOTH
+     themes — the manual theme choice governs the page body and cards, the
+     band keeps its own sky. The old body.dark night-pinning is gone. */
   .hero-reset{margin-top:14px;min-height:48px;padding:10px 20px;border-radius:99px;border:1px solid var(--gold);
     background:rgba(243,201,105,.16);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;visibility:hidden}
   .hero-reset.show{visibility:visible}
@@ -350,7 +345,6 @@
     --topbar-bg:#FFFFFF;
     background:linear-gradient(180deg,#DCE7F5 0,#EDF1F6 340px) fixed,#EDF1F6;
   }
-  .sky,.stars,.orb{display:none!important}
   /* skyline: a quiet gold-tinted silhouette behind the header only */
   .skyline{position:absolute;top:40px;bottom:auto;height:210px;z-index:0;overflow:hidden}
   .skyline svg{height:210px}
@@ -669,6 +663,88 @@
   [dir="rtl"] .row .tm{direction:ltr}
   [dir="rtl"] .topbar .tclock{direction:ltr}
   [dir="rtl"] .mday .mt{direction:ltr}
+
+  /* ============================================================
+     v23 (2026-12-31) — living-sky header band, Qibla view,
+     Islamic Dates view, last-adhan stopwatch.
+     ============================================================ */
+  /* ---------- living sky: a band across the top of the page ----------
+     The phase machinery (unchanged) still writes sky/orb/stars classes;
+     the layers are now painted again, but only as a band behind the
+     header + hero, fading into the themed page body below. The band is
+     absolutely positioned, so it adds no layout height. A soft shade at
+     the top of the band keeps the header text at WCAG AA on every phase
+     (checked against the brightest stop of the day gradient). */
+  .sky{position:absolute;inset:auto;top:0;left:0;right:0;height:600px;z-index:0;
+    -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 98%);
+    mask-image:linear-gradient(180deg,#000 70%,transparent 98%)}
+  .sky::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 52%,rgba(6,12,30,0) 80%)}
+  .stars{position:absolute;inset:auto;top:0;left:0;right:0;height:600px;z-index:0;overflow:hidden}
+  .orb{position:absolute;top:104px;left:auto;right:14px;transform:none;z-index:0}
+  @media (min-width:1024px){ .sky,.stars{height:880px} }
+  /* day gradient deepened at the top stop so white header text passes AA */
+  .sky-day{background:linear-gradient(180deg,#1F5C9E 0%,#4A90CC 45%,#9CC8EC 80%,#E8F2D8 100%)}
+  /* header text sits on the sky in both themes: light colours + shadow */
+  body.dark header .brand,body:not(.dark) header .brand{color:#E9C979;text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  body.dark header .brand-ar,body:not(.dark) header .brand-ar{color:#fff;text-shadow:0 1px 10px rgba(5,10,25,.45)}
+  body.dark header .tagline,body:not(.dark) header .tagline{color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  body.dark header h1,body:not(.dark) header h1,
+  body.dark header h2.city-name,body:not(.dark) header h2.city-name{color:#fff;text-shadow:0 2px 14px rgba(5,10,25,.45)}
+  body.dark header .dates,body:not(.dark) header .dates{color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  body.dark header .dates .hijri,body:not(.dark) header .dates .hijri{color:#fff}
+  body.dark header .wlocal,body:not(.dark) header .wlocal{color:rgba(255,255,255,.88)}
+  body.dark header .wlocal b,body:not(.dark) header .wlocal b{color:#fff}
+  body.dark header .iqamah,body:not(.dark) header .iqamah{color:rgba(255,255,255,.85)}
+  .jummah{text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  body.dark .city-picker label,body:not(.dark) .city-picker label{color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  /* ---------- last-adhan stopwatch (hero + world header) ---------- */
+  .lastadhan{margin-top:7px;font-size:.8rem;color:var(--ink-dim);letter-spacing:.02em}
+  .lastadhan .la-el{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold-text)}
+  body:not(.dark) .lastadhan .la-el{color:#7E5C07}
+  header .lastadhan{color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(5,10,25,.4)}
+  header .lastadhan .la-el{color:#F3C969}
+  /* ---------- Qibla view ---------- */
+  .qibla-stage{display:flex;justify-content:center;margin-top:16px}
+  .qibla-compass.big{width:208px;height:208px;border-width:3px}
+  .qibla-compass .q-e,.qibla-compass .q-s,.qibla-compass .q-w{
+    position:absolute;font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--ink-dim)}
+  .qibla-compass .q-e{right:7px;top:50%;transform:translateY(-50%)}
+  .qibla-compass .q-s{bottom:5px;left:50%;transform:translateX(-50%)}
+  .qibla-compass .q-w{left:7px;top:50%;transform:translateY(-50%)}
+  .qibla-compass .q-topmark{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:10px solid var(--gold-deep)}
+  .qibla-mark{position:absolute;inset:0;transition:transform .18s linear;pointer-events:none}
+  .qibla-mark i{position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:13px;height:13px;border-radius:50%;background:var(--gold-deep);
+    box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+  .qibla-compass.facing{border-color:#EBCE84;box-shadow:0 0 0 4px rgba(233,201,121,.35),0 0 34px 8px rgba(233,201,121,.45)}
+  .qibla-compass.facing .qibla-mark i{background:#EBCE84}
+  .qibla-meta{margin-top:14px;text-align:center}
+  .qibla-dist{color:var(--ink-dim);font-size:.9rem;margin-top:5px;font-variant-numeric:tabular-nums}
+  .qibla-status{margin-top:10px;font-size:.92rem;font-weight:700;color:var(--gold-text);min-height:1.3em;text-align:center}
+  body:not(.dark) .qibla-status{color:#7E5C07}
+  .qibla-status.note{color:var(--ink-dim);font-weight:600}
+  .qibla-actions{display:flex;justify-content:center;margin-top:6px}
+  [dir="rtl"] .qibla-meta,[dir="rtl"] .qibla-status{text-align:center}
+  /* ---------- Islamic Dates view ---------- */
+  .occ.past{opacity:.55}
+  .occ.next .on b{color:var(--gold-text)}
+  body:not(.dark) .occ.next .on b{color:#7E5C07}
+  .occ .exp{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    background:rgba(233,201,121,.18);color:var(--gold-text);border:1px solid var(--card-line);
+    border-radius:99px;padding:2px 8px;margin-left:7px;vertical-align:middle;white-space:nowrap}
+  body:not(.dark) .occ .exp{color:#7E5C07}
+  #datesCard{margin-top:18px}
+  /* ---------- first-screen fit: give the stopwatch line its room back ---------- */
+  @media (max-width:1023px){
+    .hero .progress{margin-top:6px}
+    .hero{padding-bottom:9px}
+    .countdown{margin-top:3px}
+    .iqamah{margin-top:4px}
+  }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
@@ -699,7 +775,7 @@ if ('serviceWorker' in navigator) {
   </svg>
 </div>
 
-<div class="topbar"><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn lang-btn" id="langBtn" aria-label="Switch language to Arabic" title="العربية" style="width:auto;padding:0 6px;font-weight:800;font-size:.95rem">ع</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
+<div class="topbar"><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><span class="tleft"><span class="tdate" id="topDate"></span><span class="tday" id="topDay"></span></span><span class="tclock"><span id="topClock">--:--</span><span class="tsec" id="topClockSec">:--</span></span><button type="button" class="theme-btn lang-btn" id="langBtn" aria-label="Switch language to Arabic" title="العربية" style="width:auto;padding:0 6px;font-weight:800;font-size:.95rem">ع</button></div>
 <div class="wrap">
   <header id="uaeHead">
     <div class="brand">Salah</div>
@@ -717,6 +793,7 @@ if ('serviceWorker' in navigator) {
       <div class="hijri" id="wHijri"></div>
       <div class="wlocal" id="wLocal"></div>
       <div class="iqamah" id="wIqamah" hidden><small id="wIqamahLabel">Iqamah</small><span id="wIqamahTxt"></span></div>
+      <div class="lastadhan" id="wLastAdhan" hidden><span id="wLaName"></span> · <span class="la-el" id="wLaElapsed" dir="ltr"></span></div>
     </div>
   </header>
   <header id="monthHead" hidden>
@@ -749,6 +826,7 @@ if ('serviceWorker' in navigator) {
     <div class="next-time" id="nextTime">6:56 PM</div>
     <div class="countdown"><small>remaining</small><span id="cd">--:--:--</span></div>
     <div class="iqamah" id="iqamahLine"><small id="iqamahLabel">Iqamah</small><span id="iqamahTxt">--:--</span></div>
+    <div class="lastadhan" id="lastAdhan" hidden><span id="laName"></span> · <span class="la-el" id="laElapsed" dir="ltr"></span></div>
     <div class="progress"><b id="prog"></b></div>
     <button class="hero-reset" id="resetBtn" type="button">↺ Next prayer</button>
   </section>
@@ -757,18 +835,6 @@ if ('serviceWorker' in navigator) {
 
   <section class="list" id="list"></section>
   <p class="src-note" id="srcNoteUae"></p>
-
-  <section class="qibla" id="qiblaCard" aria-label="Qibla direction">
-    <div class="qibla-head"><span class="qibla-title" data-i18n="qibla">Qibla direction</span><span class="qibla-deg" id="qiblaDeg">—</span></div>
-    <div class="qibla-body">
-      <div class="qibla-compass" aria-hidden="true"><span class="qibla-n">N</span><div class="qibla-arrow" id="qiblaArrow"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4"/><path d="M6 9l6-6 6 6"/></svg></div></div>
-      <div class="qibla-side">
-        <p class="qibla-note" id="qiblaNote"></p>
-        <button type="button" class="qibla-live" id="qiblaLiveBtn" hidden data-i18n="liveCompass">Live compass</button>
-      </div>
-    </div>
-  </section>
-
   <section class="verse">
     <div class="label" data-i18n="verseLabel">Verse of the Day</div>
     <div class="ar" id="verseAr">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
@@ -819,16 +885,6 @@ if ('serviceWorker' in navigator) {
     </div>
     <section class="list" id="wlist"></section>
     <p class="src-note" id="srcNoteWorld"></p>
-    <section class="qibla" id="wQiblaCard" aria-label="Qibla direction">
-      <div class="qibla-head"><span class="qibla-title" data-i18n="qibla">Qibla direction</span><span class="qibla-deg" id="wQiblaDeg">—</span></div>
-      <div class="qibla-body">
-        <div class="qibla-compass" aria-hidden="true"><span class="qibla-n">N</span><div class="qibla-arrow" id="wQiblaArrow"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4"/><path d="M6 9l6-6 6 6"/></svg></div></div>
-        <div class="qibla-side">
-          <p class="qibla-note" id="wQiblaNote"></p>
-          <button type="button" class="qibla-live" id="wQiblaLiveBtn" hidden data-i18n="liveCompass">Live compass</button>
-        </div>
-      </div>
-    </section>
     <footer>
       <span class="copyright">© Salahuae. All rights reserved.</span><br>
       <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
@@ -851,6 +907,43 @@ if ('serviceWorker' in navigator) {
       <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
     </footer>
   </div><!-- /monthView -->
+
+  <div id="qiblaView" hidden>
+    <section class="qibla" aria-label="Qibla direction">
+      <div class="qibla-head"><span class="qibla-title" data-i18n="qibla">Qibla direction</span><span class="qibla-deg" id="qDeg">—</span></div>
+      <div class="qibla-stage">
+        <div class="qibla-compass big" id="qCompass">
+          <span class="q-topmark" aria-hidden="true"></span>
+          <span class="qibla-n">N</span><span class="q-e" aria-hidden="true">E</span><span class="q-s" aria-hidden="true">S</span><span class="q-w" aria-hidden="true">W</span>
+          <div class="qibla-mark" id="qMark" aria-hidden="true"><i></i></div>
+          <div class="qibla-arrow" id="qArrow"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4"/><path d="M6 9l6-6 6 6"/></svg></div>
+        </div>
+      </div>
+      <div class="qibla-meta">
+        <p class="qibla-note" id="qNote"></p>
+        <p class="qibla-dist" id="qDist"></p>
+        <p class="qibla-status" id="qStatus" aria-hidden="true"></p>
+        <div class="qibla-actions"><button type="button" class="qibla-live" id="qCompassBtn" hidden data-i18n="enableCompass">Enable compass</button></div>
+      </div>
+    </section>
+    <footer>
+      <span class="copyright">© Salahuae. All rights reserved.</span><br>
+      <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
+    </footer>
+  </div><!-- /qiblaView -->
+
+  <div id="datesView" hidden>
+    <section class="verse" id="datesCard">
+      <div class="label" data-i18n="occLabel">Islamic Dates</div>
+      <div id="datesList"></div>
+      <div class="ref" data-i18n="datesNote">Expected dates — subject to moon sighting and official UAE announcement.</div>
+      <div class="ref" id="datesStatus"></div>
+    </section>
+    <footer>
+      <span class="copyright">© Salahuae. All rights reserved.</span><br>
+      <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
+    </footer>
+  </div><!-- /datesView -->
 
   <section class="setcard" id="settingsCard" aria-label="Settings">
     <h2 class="set-title" data-i18n="settings">Settings</h2>
@@ -898,8 +991,8 @@ if ('serviceWorker' in navigator) {
 
 <nav class="bottomnav" id="bottomNav" aria-label="Primary">
   <button type="button" id="bnToday" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="bnToday">Today</span></button>
-  <button type="button" id="bnMonthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="bnMonthly">Monthly</span></button>
-  <button type="button" id="bnWorld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><span data-i18n="bnWorld">World</span></button>
+  <button type="button" id="bnQibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="bnQibla">Qibla</span></button>
+  <button type="button" id="bnDates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="bnDates">Dates</span></button>
   <button type="button" id="bnSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="bnSettings">Settings</span></button>
 </nav>
 
@@ -926,7 +1019,7 @@ if ('serviceWorker' in navigator) {
     {key:"Maghrib",en:"Maghrib", ar:"المغرب",  icon:svgIcon('<path d="M9 3.6 12 6.2 15 3.6"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M5.2 12.8l1.6 1.6M18.8 12.8l-1.6 1.6"/><path d="M2.5 17h19M5.5 20.5h13"/>')},
     {key:"Isha",   en:"Isha",    ar:"العشاء",  icon:svgIcon('<path d="M20.5 14.5A9 9 0 1 1 9.5 3.5a7.5 7.5 0 0 0 11 11Z"/>')}
   ];
-  var state = {timings:FALLBACK.timings, dates:[], nextIdx:0, prevTime:null, nextTime:null, city:"Dubai", tomorrowFajr:null, viewIdx:null, tomorrowDates:null, greg:"", todayData:null, tab:"uae", hijriObj:{day:13, month:7, year:1448}};
+  var state = {timings:FALLBACK.timings, dates:[], nextIdx:0, prevTime:null, nextTime:null, city:"Dubai", tomorrowFajr:null, viewIdx:null, tomorrowDates:null, greg:"", todayData:null, tab:"uae", hijriObj:{day:13, month:7, year:1448}, yIshaDate:null, yKey:""};
   /* UAE emirate capitals. Timings come FIRST from the embedded official UAE
      calendar below (OFFICIAL_CAL); the Aladhan API (timingsByCity, method
      16 = UAE) is only the fallback for dates the calendar does not cover.
@@ -1060,6 +1153,17 @@ if ('serviceWorker' in navigator) {
       settings:"Settings", language:"Language", theme:"Theme",
       dark:"Dark", light:"Light", privacy:"Privacy Policy",
       bnToday:"Today", bnMonthly:"Monthly", bnWorld:"World", bnSettings:"Settings",
+      bnQibla:"Qibla", bnDates:"Dates",
+      yourLocation:"your location",
+      qiblaDist:"Distance to Makkah · {km} km",
+      enableCompass:"Enable compass",
+      qiblaFacing:"You are facing the Qibla",
+      qiblaNoCompass:"Compass isn't available on this device or browser — the arrow points from true north.",
+      qiblaLocOff:"Location is off — showing {place}.",
+      datesNote:"Expected dates — subject to moon sighting and official UAE announcement.",
+      datesFail:"Couldn't load the dates — check your connection, then reopen this view.",
+      daysToday:"Today", daysTomorrow:"Tomorrow", daysIn:"in {n} days",
+      occExpected:"expected", adhanWord:"adhan",
       remindTitle:"Prayer reminders", howToFix:"How to fix",
       turnOn:"Turn on", turnOff:"Turn off", blockedBtn:"Blocked", pleaseWait:"Please wait…",
       remindOffState:"A notification when each prayer starts",
@@ -1093,6 +1197,17 @@ if ('serviceWorker' in navigator) {
       settings:"الإعدادات", language:"اللغة", theme:"المظهر",
       dark:"داكن", light:"فاتح", privacy:"سياسة الخصوصية",
       bnToday:"اليوم", bnMonthly:"الشهري", bnWorld:"العالم", bnSettings:"الإعدادات",
+      bnQibla:"القبلة", bnDates:"المناسبات",
+      yourLocation:"موقعك",
+      qiblaDist:"المسافة إلى مكة · {km} كم",
+      enableCompass:"تفعيل البوصلة",
+      qiblaFacing:"أنت تواجه القبلة الآن",
+      qiblaNoCompass:"البوصلة غير متاحة على هذا الجهاز أو المتصفح — السهم يشير من الشمال الحقيقي.",
+      qiblaLocOff:"الموقع مغلق — يعرض {place}.",
+      datesNote:"تواريخ متوقعة — قد تتغير بحسب رؤية الهلال والإعلان الرسمي في الإمارات.",
+      datesFail:"تعذّر تحميل التواريخ — تحقق من الاتصال ثم أعد فتح هذه الصفحة.",
+      daysToday:"اليوم", daysTomorrow:"غدًا", daysIn:"بعد {n} يوم",
+      occExpected:"متوقع", adhanWord:"أذان",
       remindTitle:"تذكير بالصلاة", howToFix:"كيفية الإصلاح",
       turnOn:"تشغيل", turnOff:"إيقاف", blockedBtn:"محظور", pleaseWait:"يرجى الانتظار…",
       remindOffState:"إشعار عند بدء كل صلاة",
@@ -1206,6 +1321,59 @@ if ('serviceWorker' in navigator) {
     lastJummah=jf;
     var jl=$("jummahLine"); if(jl) jl.hidden=!jf;
   }
+  /* ---------- Last-adhan stopwatch ----------
+     One quiet line counting up from the most recent adhan (owner,
+     2026-12-31). Sunrise is not an adhan; before Fajr the count runs
+     from yesterday's Isha. Driven by the same per-second tick as the
+     countdown — no second timer — and kept out of aria-live, exactly
+     like the countdown. */
+  function fmtElapsed(ms){
+    var t=Math.max(0,Math.floor(ms/1000));
+    var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+    return h>0 ? (h+":"+pad(m)+":"+pad(s)) : (pad(m)+":"+pad(s));
+  }
+  function adhanLabel(p){
+    return lang==="ar" ? (T("adhanWord")+" "+pName(p)) : (pName(p)+" "+T("adhanWord"));
+  }
+  var laSig="";
+  function paintLastAdhan(now){
+    var line=$("lastAdhan"); if(!line) return;
+    var lastP=null, lastT=null;
+    for(var i=0;i<PRAYERS.length;i++){
+      if(PRAYERS[i].key==="Sunrise") continue;
+      var dt=state.dates[i];
+      if(dt && now>=dt){ lastP=PRAYERS[i]; lastT=dt; }
+    }
+    if(!lastP && state.yIshaDate){ lastP=PRAYERS[5]; lastT=state.yIshaDate; }
+    if(!lastP || !lastT){ if(!line.hidden) line.hidden=true; laSig=""; return; }
+    var sig=lastP.key+"|"+lastT.getDate()+"|"+lang;
+    if(sig!==laSig){ laSig=sig; setText($("laName"), adhanLabel(lastP)); }
+    if(line.hidden) line.hidden=false;
+    setText($("laElapsed"), fmtElapsed(now-lastT));
+  }
+  /* Sky phase source: the UAE view follows the UAE prayer period. The
+     World view follows the shown city's own local period (its timezone
+     and timings); until a city loads, the visitor's own clock gives an
+     approximate phase (dawn 05-07, day 07-17, sunset 17-19, else night). */
+  function skyNextIdx(now, uaeIdx){
+    if(state.tab!=="world") return uaeIdx;
+    if(world.tz && world.timings){
+      var parts=tzParts(world.tz);
+      if(parts){
+        var nm=(+parts.hour)*60+(+parts.minute), i, hm;
+        for(i=0;i<PRAYERS.length;i++){
+          hm=parseHM(world.timings[PRAYERS[i].key]);
+          if(hm && hm.mins>nm) return i;
+        }
+        return 0; /* past Isha there: night */
+      }
+    }
+    var h=now.getHours();
+    if(h>=5 && h<7) return 1;
+    if(h>=7 && h<17) return 2;
+    if(h>=17 && h<19) return 5;
+    return 0;
+  }
   function tick(){
     var now=new Date();
     setText($("topClock"), fmtClockMain(now));
@@ -1306,10 +1474,11 @@ if ('serviceWorker' in navigator) {
       var b=$("badge-"+pp.key);
       if(b){ var bw=(nextHere && i===autoNextIdx)?"inline-block":"none"; if(b.style.display!==bw) b.style.display=bw; }
     });
-    /* The sky follows the real live period only, and the fixed sky/orb/stars
+    paintLastAdhan(now);
+    /* The sky follows the real live period only, and the sky/orb/stars
        layers are re-applied ONLY when the phase actually changes, so an
        ordinary second never repaints them. */
-    var ph=phaseFor(autoNextIdx, now, state.dates);
+    var ph=phaseFor(skyNextIdx(now, autoNextIdx), now, state.dates);
     var skyCls="sky "+ph.sky;
     if(skyCls!==lastSkyCls){ lastSkyCls=skyCls; $("sky").className=skyCls; }
     var orbCls="orb "+ph.orb;
@@ -1321,6 +1490,19 @@ if ('serviceWorker' in navigator) {
     if(starsCls!==lastStarsCls){ lastStarsCls=starsCls; $("stars").className=starsCls; }
   }
 
+  /* Yesterday's Isha for the selected city (the last-adhan stopwatch
+     before Fajr). fetchTimings prefers the embedded OFFICIAL_CAL, so
+     this is the official row whenever one exists. */
+  function fetchYesterdayIsha(c){
+    var y=new Date(); y.setDate(y.getDate()-1);
+    var key=c.name+"|"+dateStr(y);
+    if(state.yKey===key) return;
+    state.yKey=key; state.yIshaDate=null;
+    fetchTimings(dateStr(y), c).then(function(data){
+      if(state.yKey!==key) return;
+      state.yIshaDate=parseT(data.timings.Isha, y);
+    }).catch(function(){});
+  }
   var tomorrowLoading=false;
   function fetchTomorrow(){
     if(tomorrowLoading || state.tomorrowFajr) return; tomorrowLoading=true;
@@ -1395,6 +1577,9 @@ if ('serviceWorker' in navigator) {
         state.hijriObj={day:+d.hijri.day, month:d.hijri.month.number, year:+d.hijri.year};
         uaeSource = data.src==="official" ? "official" : "calc";
         applyData(data.timings, greg, hijri);
+        fetchYesterdayIsha(c);
+        refreshQiblaView();
+        if(state.tab==="dates") loadDates();
         loadOccasions();
         $("cityStatus").textContent="";
         try{ localStorage.setItem("pt-city", c.name); }catch(e){}
@@ -1444,16 +1629,16 @@ if ('serviceWorker' in navigator) {
      next 6 are shown. If the conversions fail, the card simply stays
      hidden — wrong dates are never shown. */
   var OCCASIONS=[
-    {m:1,  d:1,  name:"Islamic New Year"},
-    {m:1,  d:10, name:"Ashura"},
-    {m:3,  d:12, name:"Mawlid"},
-    {m:7,  d:27, name:"Isra wal Mi'raj"},
-    {m:8,  d:15, name:"Mid-Sha'ban"},
-    {m:9,  d:1,  name:"Ramadan begins"},
-    {m:9,  d:27, name:"Laylat al-Qadr"},
-    {m:10, d:1,  name:"Eid al-Fitr"},
-    {m:12, d:9,  name:"Day of Arafah"},
-    {m:12, d:10, name:"Eid al-Adha"}
+    {m:1,  d:1,  name:"Islamic New Year", ar:"رأس السنة الهجرية"},
+    {m:1,  d:10, name:"Ashura", ar:"عاشوراء"},
+    {m:3,  d:12, name:"Mawlid", ar:"المولد النبوي"},
+    {m:7,  d:27, name:"Isra wal Mi'raj", ar:"الإسراء والمعراج"},
+    {m:8,  d:15, name:"Mid-Sha'ban", ar:"ليلة النصف من شعبان"},
+    {m:9,  d:1,  name:"Ramadan begins", ar:"بداية رمضان"},
+    {m:9,  d:27, name:"Laylat al-Qadr", ar:"ليلة القدر", exp:true},
+    {m:10, d:1,  name:"Eid al-Fitr", ar:"عيد الفطر"},
+    {m:12, d:9,  name:"Day of Arafah", ar:"يوم عرفة"},
+    {m:12, d:10, name:"Eid al-Adha", ar:"عيد الأضحى"}
   ];
   var occKey="";
   function loadOccasions(){
@@ -1501,6 +1686,80 @@ if ('serviceWorker' in navigator) {
     });
     $("occList").innerHTML=html;
     $("occCard").hidden=false;
+  }
+
+  /* ---------- Islamic Dates view ----------
+     The full list for the current Hijri year, in Hijri order, converted
+     with the same Aladhan hToG endpoint the occasions card uses — never
+     hand-typed Gregorian dates. Results are cached per Hijri year in
+     localStorage ("pt-dates-<year>"), so the view still works offline
+     after a first load; with neither cache nor network it shows a
+     plain note instead of wrong dates. */
+  var GREG_MONTHS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var datesYear=0, datesRows=null, datesLoading=false, datesCtxWorld=false;
+  function loadDates(){
+    var hj=(datesCtxWorld && world.hijriObj && world.hijriObj.year) ? world.hijriObj : state.hijriObj;
+    var year=hj ? +hj.year : 0;
+    if(!year) return;
+    if(datesRows && datesYear===year){ renderDates(); return; }
+    try{
+      var raw=localStorage.getItem("pt-dates-"+year);
+      if(raw){
+        var rows=JSON.parse(raw);
+        if(rows && rows.length===OCCASIONS.length){ datesRows=rows; datesYear=year; renderDates(); }
+      }
+    }catch(e){}
+    if(datesLoading) return;
+    datesLoading=true;
+    Promise.all(OCCASIONS.map(function(o){
+      var hd=pad(o.d)+"-"+pad(o.m)+"-"+year;
+      return fetch("https://api.aladhan.com/v1/hToG/"+hd)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(j && j.data && j.data.gregorian){
+            var gp=String(j.data.gregorian.date).split("-");
+            return {m:o.m, d:o.d, iso:gp[2]+"-"+gp[1]+"-"+gp[0]};
+          }
+          return null;
+        })
+        .catch(function(){ return null; });
+    })).then(function(list){
+      datesLoading=false;
+      var ok=true;
+      for(var i=0;i<list.length;i++){ if(!list[i]) ok=false; }
+      if(!ok){
+        if(!datesRows || datesYear!==year){ var st=$("datesStatus"); if(st) st.textContent=T("datesFail"); }
+        return;
+      }
+      datesRows=list; datesYear=year;
+      try{ localStorage.setItem("pt-dates-"+year, JSON.stringify(list)); }catch(e){}
+      var st2=$("datesStatus"); if(st2) st2.textContent="";
+      if(state.tab==="dates") renderDates();
+    }).catch(function(){
+      datesLoading=false;
+      if(!datesRows || datesYear!==year){ var st=$("datesStatus"); if(st) st.textContent=T("datesFail"); }
+    });
+  }
+  function renderDates(){
+    var list=$("datesList"); if(!list || !datesRows) return;
+    var today=new Date(); today.setHours(0,0,0,0);
+    var html="", nextMarked=false;
+    datesRows.forEach(function(r, i){
+      var o=OCCASIONS[i];
+      var gp=r.iso.split("-");
+      var gd=new Date(+gp[0], (+gp[1])-1, +gp[2]);
+      var days=Math.round((gd-today)/86400000);
+      var when = days<0 ? "" : (days===0 ? T("daysToday") : (days===1 ? T("daysTomorrow") : T("daysIn").replace("{n}", days)));
+      var cls = days<0 ? "occ past" : (!nextMarked ? "occ next" : "occ");
+      if(days>=0) nextMarked=true;
+      var gname = lang==="ar" ? GREG_MONTHS_AR[+gp[1]-1] : GREG_MONTHS_EN[+gp[1]-1];
+      var hname = lang==="ar" ? HIJRI_MONTHS_AR[o.m-1] : HIJRI_MONTHS_EN[o.m-1];
+      var nm = lang==="ar" ? (o.ar||o.name) : o.name;
+      html+='<div class="'+cls+'"><div class="on"><b>'+nm+(o.exp?'<span class="exp">'+T("occExpected")+'</span>':'')+'</b><span>'+
+        (+gp[2])+" "+gname+" "+gp[0]+" · "+o.d+" "+hname+" "+datesYear+" AH</span></div>"+
+        '<div class="od">'+when+'</div></div>';
+    });
+    list.innerHTML=html;
   }
 
   /* ---------- World tab ----------
@@ -1982,15 +2241,16 @@ if ('serviceWorker' in navigator) {
       var el=$("wtm-"+p.key); if(el) el.textContent= hm ? fmt12HM(hm) : "--:--";
     });
     paintSrcNotes();
-    updateQiblaWorld();
+    refreshQiblaView();
+    if(state.tab==="dates") loadDates();
     updateWorldClock();
   }
   var wClockHtml=null, wNextSig=null;
   function updateWorldClock(){
     var el=$("wLocal"); if(!el) return;
-    if(!world.tz || !world.timings){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); return; }
+    if(!world.tz || !world.timings){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); updateWorldLastAdhan(null); return; }
     var parts=tzParts(world.tz);
-    if(!parts){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); return; }
+    if(!parts){ if(wClockHtml!==""){ wClockHtml=""; el.textContent=""; } markWorldNext(null); updateWorldIqamah(null); updateWorldLastAdhan(null); return; }
     var disp="";
     try{
       disp=new Intl.DateTimeFormat("en-US",{timeZone:world.tz,weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date());
@@ -2001,6 +2261,27 @@ if ('serviceWorker' in navigator) {
        and mark every prayer as passed (harness find, 2026-12-25) */
     markWorldNext(parts.hour*60 + (+parts.minute));
     updateWorldIqamah(parts);
+    updateWorldLastAdhan(parts);
+  }
+  /* World last-adhan stopwatch: the same rule as the UAE hero line,
+     in the shown city's own local time. Before that city's Fajr there
+     is no yesterday data in World mode, so the line simply hides. */
+  var wLaSig="";
+  function updateWorldLastAdhan(parts){
+    var line=$("wLastAdhan"); if(!line) return;
+    if(!parts || !world.timings){ if(!line.hidden) line.hidden=true; wLaSig=""; return; }
+    var nowSec=(+parts.hour)*3600+(+parts.minute)*60+(+parts.second);
+    var lastP=null, lastSec=null;
+    for(var i=0;i<PRAYERS.length;i++){
+      if(PRAYERS[i].key==="Sunrise") continue;
+      var hm=parseHM(world.timings[PRAYERS[i].key]);
+      if(hm && hm.mins*60<=nowSec){ lastP=PRAYERS[i]; lastSec=hm.mins*60; }
+    }
+    if(!lastP){ if(!line.hidden) line.hidden=true; wLaSig=""; return; }
+    var sig=lastP.key+"|"+lang;
+    if(sig!==wLaSig){ wLaSig=sig; setText($("wLaName"), adhanLabel(lastP)); }
+    if(line.hidden) line.hidden=false;
+    setText($("wLaElapsed"), fmtElapsed((nowSec-lastSec)*1000));
   }
   /* World iqamah line (owner, 2026-12-28): the same adhan +10 (Maghrib +5)
      rule on the Aladhan times, in the city's own local time; Sunrise has no
@@ -2071,29 +2352,35 @@ if ('serviceWorker' in navigator) {
   function setTab(t){
     var from=state.tab;
     state.tab=t;
+    if(t==="world") datesCtxWorld=true;
+    if(t==="uae") datesCtxWorld=false;
     $("tabUae").classList.toggle("on", t==="uae");
     $("tabWorld").classList.toggle("on", t==="world");
     $("tabMonthly").classList.toggle("on", t==="monthly");
     $("tabUae").setAttribute("aria-selected", t==="uae" ? "true" : "false");
     $("tabWorld").setAttribute("aria-selected", t==="world" ? "true" : "false");
     $("tabMonthly").setAttribute("aria-selected", t==="monthly" ? "true" : "false");
-    var bnT=$("bnToday"), bnW=$("bnWorld"), bnM=$("bnMonthly"), bnS=$("bnSettings");
-    if(bnT) bnT.classList.toggle("on", t==="uae");
-    if(bnW) bnW.classList.toggle("on", t==="world");
-    if(bnM) bnM.classList.toggle("on", t==="monthly");
-    if(bnS) bnS.classList.remove("on");
+    var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates"), bnS=$("bnSettings");
+    if(bnT){ bnT.classList.toggle("on", t==="uae"); bnT.setAttribute("aria-selected", t==="uae" ? "true" : "false"); }
+    if(bnQ){ bnQ.classList.toggle("on", t==="qibla"); bnQ.setAttribute("aria-selected", t==="qibla" ? "true" : "false"); }
+    if(bnD){ bnD.classList.toggle("on", t==="dates"); bnD.setAttribute("aria-selected", t==="dates" ? "true" : "false"); }
+    if(bnS){ bnS.classList.remove("on"); bnS.setAttribute("aria-selected", "false"); }
     $("uaeHead").hidden = t!=="uae";
     $("worldHead").hidden = t!=="world";
     $("monthHead").hidden = t!=="monthly";
     $("uaeView").hidden = t!=="uae";
     $("worldView").hidden = t!=="world";
     $("monthView").hidden = t!=="monthly";
-    $("cityPickerTop").hidden = t==="world";
+    $("qiblaView").hidden = t!=="qibla";
+    $("datesView").hidden = t!=="dates";
+    $("cityPickerTop").hidden = (t==="world" || t==="qibla" || t==="dates");
     if(t==="world"){
       if(!world.loaded){ world.loaded=true; loadWorld(); }
       updateWorldClock();
     }
     if(t==="monthly"){ ensureMonth(from); }
+    if(t==="qibla"){ startQiblaView(from); }
+    if(t==="dates"){ loadDates(); }
   }
 
   /* ---------- Monthly timetable ----------
@@ -2500,13 +2787,18 @@ if ('serviceWorker' in navigator) {
     if(loc!=="uae") detectAndLand();
   })();
 
-  /* ---------- Qibla ----------
-     Bearing to the Kaaba (21.4225, 39.8262) from the place whose times
-     are on screen — the selected UAE city's coordinates, or the World
-     place's coordinates. Great-circle initial bearing, the standard
-     formula; the arrow points from true north. With the device-compass
-     permission granted, the arrow rotates live against the phone's
-     heading so it keeps pointing at the Kaaba in the real world. */
+  /* ---------- Qibla (dedicated view) ----------
+     One compass for the place the visitor actually cares about. Opening
+     the view tries the phone's LIVE location first, so the bearing is
+     exact for where they stand; if location is denied or unavailable it
+     falls back to the selected place — the UAE city, or the World place
+     when the visitor came from the World view. The needle follows the
+     device compass (webkitCompassHeading on iOS, absolute alpha
+     elsewhere), low-pass smoothed so it does not jitter; within ~3° of
+     the bearing the compass glows gold and the phone buzzes once. Where
+     orientation events never fire (insecure context, no sensor), the
+     arrow simply points from true north and a note says so — never a
+     dead screen. */
   var KAABA={lat:21.4225, lon:39.8262};
   function qiblaBearing(lat, lon){
     var p1=lat*Math.PI/180, p2=KAABA.lat*Math.PI/180, dl=(KAABA.lon-lon)*Math.PI/180;
@@ -2514,56 +2806,140 @@ if ('serviceWorker' in navigator) {
     var x=Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dl);
     return (Math.atan2(y, x)*180/Math.PI+360)%360;
   }
-  var qibla={uae:null, world:null, heading:null};
-  function paintQibla(degId, arrowId, noteId, bearing, placeName){
-    var deg=$(degId), arrow=$(arrowId), note=$(noteId);
-    if(!deg) return;
-    if(bearing===null || bearing===undefined){
-      deg.textContent="—"; if(arrow) arrow.style.transform=""; if(note) note.textContent=""; return;
-    }
-    deg.textContent=Math.round(bearing)+"°";
-    var rot=bearing-(qibla.heading||0);
-    if(arrow) arrow.style.transform="rotate("+rot+"deg)";
-    if(note) note.textContent=T("qiblaFrom").replace("{place}", placeName||"");
+  function qiblaDistanceKm(lat, lon){
+    var p1=lat*Math.PI/180, p2=KAABA.lat*Math.PI/180;
+    var dp=(KAABA.lat-lat)*Math.PI/180, dl=(KAABA.lon-lon)*Math.PI/180;
+    var a=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+    return Math.round(6371*2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
   }
-  function updateQiblaUae(){
+  var qv={lat:null, lon:null, place:"", live:false, bearing:null, fromTab:"uae",
+          heading:null, oriSeen:false, noteSticky:false, aligned:false, started:false};
+  function qiblaFallbackPlace(fromTab){
+    if((fromTab==="world" || (fromTab!=="uae" && fromTab!=="qibla" && world.place)) && world.coords){
+      return {lat:world.coords.lat, lon:world.coords.lon, name:world.city||""};
+    }
     var c=cityObj(state.city);
-    qibla.uae=qiblaBearing(c.lat, c.lon);
-    paintQibla("qiblaDeg","qiblaArrow","qiblaNote", qibla.uae, c.name);
+    return {lat:c.lat, lon:c.lon, name:c.name};
   }
-  function updateQiblaWorld(){
-    if(world.coords){
-      qibla.world=qiblaBearing(world.coords.lat, world.coords.lon);
-      paintQibla("wQiblaDeg","wQiblaArrow","wQiblaNote", qibla.world, world.city||"");
+  function paintQibla(){
+    var deg=$("qDeg"); if(!deg) return;
+    if(qv.bearing===null){
+      deg.textContent="—";
+      var a0=$("qArrow"); if(a0) a0.style.transform="";
+      var m0=$("qMark"); if(m0) m0.style.transform="";
+      return;
+    }
+    deg.textContent=Math.round(qv.bearing)+"°";
+    var rot=qv.bearing-(qv.heading||0);
+    var arrow=$("qArrow"); if(arrow) arrow.style.transform="rotate("+rot+"deg)";
+    var mark=$("qMark"); if(mark) mark.style.transform="rotate("+rot+"deg)";
+    var note=$("qNote");
+    if(note) note.textContent=T("qiblaFrom").replace("{place}", qv.live ? T("yourLocation") : (qv.place||""));
+    var dist=$("qDist");
+    if(dist) dist.textContent = qv.lat!==null
+      ? T("qiblaDist").replace("{km}", qiblaDistanceKm(qv.lat, qv.lon).toLocaleString("en-US")) : "";
+    /* facing state: gold glow, and one short buzz on entering alignment */
+    var aligned=false;
+    if(qv.heading!==null){
+      var dd=Math.abs(((qv.bearing-qv.heading+540)%360)-180);
+      aligned = dd<=3;
+    }
+    var comp=$("qCompass");
+    if(comp) comp.classList.toggle("facing", aligned);
+    var st=$("qStatus");
+    if(aligned){
+      if(!qv.aligned){
+        qv.aligned=true;
+        try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+      }
+      if(st){ st.textContent=T("qiblaFacing"); st.classList.remove("note"); }
+    } else {
+      qv.aligned=false;
+      if(st && !qv.noteSticky) st.textContent="";
     }
   }
-  function repaintQibla(){
-    if(qibla.uae!==null) paintQibla("qiblaDeg","qiblaArrow","qiblaNote", qibla.uae, state.city);
-    if(qibla.world!==null) paintQibla("wQiblaDeg","wQiblaArrow","wQiblaNote", qibla.world, world.city||"");
+  function qiblaStatusNote(txt){
+    var st=$("qStatus"); if(!st) return;
+    qv.noteSticky=true;
+    st.textContent=txt; st.classList.add("note");
   }
-  function enableLiveCompass(btn){
-    function onOri(e){
-      var h=null;
-      if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
-      else if(e.absolute && typeof e.alpha==="number") h=(360-e.alpha)%360;
-      if(h===null || isNaN(h)) return;
-      qibla.heading=h;
-      repaintQibla();
+  function setQiblaPlace(lat, lon, place, live){
+    qv.lat=lat; qv.lon=lon; qv.place=place; qv.live=!!live;
+    qv.bearing=qiblaBearing(lat, lon);
+    paintQibla();
+  }
+  function refreshQiblaView(){
+    if(qv.live && qv.lat!==null){ paintQibla(); return; }
+    var fp=qiblaFallbackPlace(qv.fromTab);
+    setQiblaPlace(fp.lat, fp.lon, fp.name, false);
+  }
+  function onOri(e){
+    var h=null;
+    if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)) h=e.webkitCompassHeading;
+    else if(e.absolute && typeof e.alpha==="number" && !isNaN(e.alpha)) h=(360-e.alpha)%360;
+    if(h===null) return;
+    if(!qv.oriSeen){
+      qv.oriSeen=true; qv.noteSticky=false;
+      var st=$("qStatus"); if(st) st.textContent="";
     }
-    function start(){
-      window.addEventListener("deviceorientationabsolute", onOri, true);
-      window.addEventListener("deviceorientation", onOri, true);
-      if(btn) btn.hidden=true;
+    if(qv.heading===null){ qv.heading=h; }
+    else {
+      /* low-pass filter on the shortest arc: smooth, never jittery */
+      var delta=((h-qv.heading+540)%360)-180;
+      qv.heading=(qv.heading+delta*0.18+360)%360;
     }
+    paintQibla();
+  }
+  var oriListening=false;
+  function startOrientation(){
+    if(oriListening) return;
+    oriListening=true;
+    window.addEventListener("deviceorientationabsolute", onOri, true);
+    window.addEventListener("deviceorientation", onOri, true);
+    var btn=$("qCompassBtn"); if(btn) btn.hidden=true;
+    setTimeout(function(){
+      if(!qv.oriSeen) qiblaStatusNote(T("qiblaNoCompass"));
+    }, 3000);
+  }
+  function startQiblaView(fromTab){
+    if(fromTab && fromTab!=="qibla") qv.fromTab=fromTab;
+    var fp=qiblaFallbackPlace(qv.fromTab);
+    if(!qv.live) setQiblaPlace(fp.lat, fp.lon, fp.name, false);
+    else paintQibla();
+    /* live location: asked once; the browser remembers the permission,
+       and a denial quietly keeps the selected place (with a note) */
+    if(!qv.started){
+      qv.started=true;
+      if("geolocation" in navigator){
+        navigator.geolocation.getCurrentPosition(function(pos){
+          setQiblaPlace(pos.coords.latitude, pos.coords.longitude, "", true);
+        }, function(){
+          qiblaStatusNote(T("qiblaLocOff").replace("{place}", fp.name));
+        }, {timeout:10000, maximumAge:600000});
+      }
+    }
+    /* compass: iOS needs an explicit permission tap (button in the view);
+       elsewhere listening starts straight away, and the watchdog note
+       speaks up if no orientation event ever arrives */
     if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
-      DeviceOrientationEvent.requestPermission().then(function(r){ if(r==="granted") start(); }).catch(function(){});
-    } else if("DeviceOrientationEvent" in window){ start(); }
+      var btn=$("qCompassBtn");
+      if(btn && !oriListening) btn.hidden=false;
+    } else if("DeviceOrientationEvent" in window){
+      startOrientation();
+    } else {
+      qiblaStatusNote(T("qiblaNoCompass"));
+    }
   }
   (function(){
-    if(!("DeviceOrientationEvent" in window)) return;
-    var b1=$("qiblaLiveBtn"), b2=$("wQiblaLiveBtn");
-    if(b1){ b1.hidden=false; b1.addEventListener("click", function(){ enableLiveCompass(b1); }); }
-    if(b2){ b2.hidden=false; b2.addEventListener("click", function(){ enableLiveCompass(b2); }); }
+    var btn=$("qCompassBtn");
+    if(btn) btn.addEventListener("click", function(){
+      if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+        DeviceOrientationEvent.requestPermission().then(function(r){
+          if(r==="granted") startOrientation();
+          else qiblaStatusNote(T("qiblaNoCompass"));
+        }).catch(function(){ qiblaStatusNote(T("qiblaNoCompass")); });
+      } else { startOrientation(); }
+    });
   })();
 
   /* ---------- Use my location (World) ----------
@@ -2635,8 +3011,8 @@ if ('serviceWorker' in navigator) {
     paintToday();
     if(world.lastData) renderWorld(world.lastData);
     paintSrcNotes();
-    updateQiblaUae();
-    updateQiblaWorld();
+    refreshQiblaView();
+    if(datesRows) renderDates();
     if(window.__salahRemindPaint) window.__salahRemindPaint();
     lastSrSig="";
     tick();
@@ -2669,18 +3045,19 @@ if ('serviceWorker' in navigator) {
   paintThemeSeg();
 
   /* ---------- Bottom navigation (mobile) ---------- */
-  var bnT=$("bnToday"), bnW=$("bnWorld"), bnM=$("bnMonthly"), bnS=$("bnSettings");
+  var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates"), bnS=$("bnSettings");
   function scrollTopSmooth(){ window.scrollTo({top:0, behavior:"smooth"}); }
   if(bnT) bnT.addEventListener("click", function(){ setTab("uae"); scrollTopSmooth(); });
-  if(bnW) bnW.addEventListener("click", function(){ setTab("world"); scrollTopSmooth(); });
-  if(bnM) bnM.addEventListener("click", function(){ setTab("monthly"); scrollTopSmooth(); });
+  if(bnQ) bnQ.addEventListener("click", function(){ setTab("qibla"); scrollTopSmooth(); });
+  if(bnD) bnD.addEventListener("click", function(){ setTab("dates"); scrollTopSmooth(); });
   if(bnS) bnS.addEventListener("click", function(){
-    bnT.classList.remove("on"); bnW.classList.remove("on"); bnM.classList.remove("on"); bnS.classList.add("on");
+    if(bnT) bnT.classList.remove("on"); if(bnQ) bnQ.classList.remove("on"); if(bnD) bnD.classList.remove("on"); bnS.classList.add("on");
+    bnS.setAttribute("aria-selected", "true");
     var s=$("settingsCard"); if(s) s.scrollIntoView({behavior:"smooth", block:"start"});
   });
 
   /* first paint of the new pieces */
-  updateQiblaUae();
+  refreshQiblaView();
   if(lang==="ar") applyLang();
   else { paintSrcNotes(); }
 })();
