@@ -1389,11 +1389,14 @@ if ('serviceWorker' in navigator) {
     var h=d.getHours(), m=d.getMinutes(), ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
     return h+":"+(m<10?"0":"")+m+" "+ap;
   }
-  /* Iqamah (owner, 2026-12-28): iqamah = adhan +10 min, Maghrib +5 — the same
-     "prayer starts" rule the salah-push reminders use. Sunrise has no iqamah
-     (it marks the end of Fajr time), exactly as in the reminder worker, so
-     the iqamah line then points at the next real prayer's iqamah. */
-  function iqamahOffsetMin(p){ return p.key==="Maghrib" ? 5 : 10; }
+  /* Iqamah (owner, 2026-12-31): iqamah = adhan + a per-prayer offset —
+     Fajr +25, Dhuhr +10, Asr +20, Maghrib +5, Isha +10 — the same rule
+     the salah-push reminders use (they fire 5 minutes before iqamah).
+     Sunrise has no iqamah (it marks the end of Fajr time), exactly as
+     in the reminder worker, so the iqamah line then points at the next
+     real prayer's iqamah. (Replaces the 2026-12-28 blanket +10/+5.) */
+  var IQAMAH_OFFSET_MIN={Fajr:25, Dhuhr:10, Asr:20, Maghrib:5, Isha:10};
+  function iqamahOffsetMin(p){ return IQAMAH_OFFSET_MIN[p.key]||0; }
   function fmtRemain(ms){
     var t=Math.floor(Math.max(0,ms)/1000);
     var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
@@ -2720,10 +2723,11 @@ if ('serviceWorker' in navigator) {
     if(line.hidden) line.hidden=false;
     setText($("wLaElapsed"), fmtElapsed((nowSec-lastSec)*1000));
   }
-  /* World iqamah line (owner, 2026-12-28): the same adhan +10 (Maghrib +5)
-     rule on the Aladhan times, in the city's own local time; Sunrise has no
-     iqamah, so the line then names the next real prayer. Guarded by a
-     signature so the DOM is only touched when the text actually changes. */
+  /* World iqamah line (owner, 2026-12-28; offsets 2026-12-31): the same
+     per-prayer iqamah offsets as the UAE view, on the Aladhan times, in
+     the city's own local time; Sunrise has no iqamah, so the line then
+     names the next real prayer. Guarded by a signature so the DOM is
+     only touched when the text actually changes. */
   var wIqSig=null;
   function updateWorldIqamah(parts){
     var line=$("wIqamah"); if(!line) return;
@@ -3061,10 +3065,12 @@ if ('serviceWorker' in navigator) {
 
   /* ---------- Saved manual choices ----------
      A choice the visitor makes on purpose (UAE city picker, World
-     country picker, state picker, place search) is remembered and
-     always wins on the next visit. Auto-detected places (below) are
-     NEVER saved — detection runs fresh each visit until the visitor
-     picks something themselves. */
+     country picker, state picker, place search) is remembered. On the
+     next visit it is restored ONLY when it belongs to the country the
+     visitor is actually in (see the landing rule below, 2026-12-31) —
+     a saved place from another country never hijacks the landing
+     view. Auto-detected places are NEVER saved — detection runs fresh
+     each visit. */
   function saveWorldCountry(name){
     try{
       localStorage.setItem("pt-loc", "world");
@@ -3081,17 +3087,27 @@ if ('serviceWorker' in navigator) {
     }catch(e){}
   }
 
-  /* ---------- Landing location (owner, 2026-12-25) ----------
-     The Gold site's proven pattern, applied to Salah: the first view
-     follows the visitor. Order: saved manual choice (handled in the
-     boot block below) -> geo country (api.country.is, short timeout)
-     -> timezone hint -> the UAE official view, which is already on
-     screen by then, so a UAE visitor never sees a change. A non-UAE
-     visitor lands on the World view for their country: the national
-     capital by default, or the state capital their timezone names
-     when the dataset has it (the state picker above the list then
-     shows their state). The place name is always on screen in the
-     header, and the search box is right there to correct it. */
+  /* ---------- Landing location (owner, 2026-12-31, v30) ----------
+     The first view follows the country the visitor is ACTUALLY in —
+     never a stale saved place from another country (the owner, in
+     Dubai, was landed on a saved Imphal view; that is the bug this
+     rule fixes). Detection order on every fresh visit:
+       1. Browser timezone (strongest client-side signal, synchronous):
+          Asia/Dubai -> the UAE official view (already on screen, so a
+          UAE visitor never sees a change); any other known timezone
+          country -> the World view for THAT country.
+       2. IP country (api.country.is, short timeout) — only when the
+          timezone names no country we know.
+       3. Saved state — only when detection fails entirely.
+     Within the detected country, the visitor's own saved place is
+     restored (same-country continuity); a saved place from any other
+     country is ignored for landing, though it is left untouched in
+     storage and manual browsing in the session works exactly as
+     before. A non-UAE landing shows the national capital by default,
+     or the state capital the timezone names when the dataset has it
+     (the state picker above the list then shows their state). The
+     place name is always on screen in the header, and the search box
+     is right there to correct it. */
   var CC_NAME={"IN":"India","AF":"Afghanistan","AL":"Albania","DZ":"Algeria","AD":"Andorra","AO":"Angola","AG":"Antigua and Barbuda","AR":"Argentina","AM":"Armenia","AU":"Australia","AT":"Austria","AZ":"Azerbaijan","BS":"Bahamas","BH":"Bahrain","BD":"Bangladesh","BB":"Barbados","BY":"Belarus","BE":"Belgium","BZ":"Belize","BJ":"Benin","BT":"Bhutan","BO":"Bolivia","BA":"Bosnia and Herzegovina","BW":"Botswana","BR":"Brazil","BN":"Brunei","BG":"Bulgaria","BF":"Burkina Faso","BI":"Burundi","CV":"Cabo Verde","KH":"Cambodia","CM":"Cameroon","CA":"Canada","CF":"Central African Republic","TD":"Chad","CL":"Chile","CN":"China","CO":"Colombia","KM":"Comoros","CG":"Congo Republic","CR":"Costa Rica","HR":"Croatia","CU":"Cuba","CY":"Cyprus","CZ":"Czechia","CI":"C\u00f4te d'Ivoire","DK":"Denmark","DJ":"Djibouti","DM":"Dominica","DO":"Dominican Republic","CD":"DR Congo","EC":"Ecuador","EG":"Egypt","SV":"El Salvador","GQ":"Equatorial Guinea","ER":"Eritrea","EE":"Estonia","SZ":"Eswatini","ET":"Ethiopia","FJ":"Fiji","FI":"Finland","FR":"France","GA":"Gabon","GM":"Gambia","GE":"Georgia","DE":"Germany","GH":"Ghana","GR":"Greece","GD":"Grenada","GT":"Guatemala","GN":"Guinea","GW":"Guinea-Bissau","GY":"Guyana","HT":"Haiti","HN":"Honduras","HU":"Hungary","IS":"Iceland","ID":"Indonesia","IR":"Iran","IQ":"Iraq","IE":"Ireland","IL":"Israel","IT":"Italy","JM":"Jamaica","JP":"Japan","JO":"Jordan","KZ":"Kazakhstan","KE":"Kenya","KI":"Kiribati","KW":"Kuwait","KG":"Kyrgyzstan","LA":"Laos","LV":"Latvia","LB":"Lebanon","LS":"Lesotho","LR":"Liberia","LY":"Libya","LI":"Liechtenstein","LT":"Lithuania","LU":"Luxembourg","MG":"Madagascar","MW":"Malawi","MY":"Malaysia","MV":"Maldives","ML":"Mali","MT":"Malta","MH":"Marshall Islands","MR":"Mauritania","MU":"Mauritius","MX":"Mexico","FM":"Micronesia","MD":"Moldova","MC":"Monaco","MN":"Mongolia","ME":"Montenegro","MA":"Morocco","MZ":"Mozambique","MM":"Myanmar","NA":"Namibia","NR":"Nauru","NP":"Nepal","NL":"Netherlands","NZ":"New Zealand","NI":"Nicaragua","NE":"Niger","NG":"Nigeria","KP":"North Korea","MK":"North Macedonia","NO":"Norway","OM":"Oman","PK":"Pakistan","PW":"Palau","PS":"Palestine","PA":"Panama","PG":"Papua New Guinea","PY":"Paraguay","PE":"Peru","PH":"Philippines","PL":"Poland","PT":"Portugal","QA":"Qatar","RO":"Romania","RU":"Russia","RW":"Rwanda","KN":"Saint Kitts and Nevis","LC":"Saint Lucia","VC":"Saint Vincent and the Grenadines","WS":"Samoa","SM":"San Marino","SA":"Saudi Arabia","SN":"Senegal","RS":"Serbia","SC":"Seychelles","SL":"Sierra Leone","SG":"Singapore","SK":"Slovakia","SI":"Slovenia","SB":"Solomon Islands","SO":"Somalia","ZA":"South Africa","KR":"South Korea","SS":"South Sudan","ES":"Spain","LK":"Sri Lanka","SD":"Sudan","SR":"Suriname","SE":"Sweden","CH":"Switzerland","SY":"Syria","ST":"S\u00e3o Tom\u00e9 and Pr\u00edncipe","TW":"Taiwan","TJ":"Tajikistan","TZ":"Tanzania","TH":"Thailand","TL":"Timor-Leste","TG":"Togo","TO":"Tonga","TT":"Trinidad and Tobago","TN":"Tunisia","TR":"Turkey","TM":"Turkmenistan","TV":"Tuvalu","UG":"Uganda","UA":"Ukraine","AE":"United Arab Emirates","GB":"United Kingdom","UK":"United Kingdom","US":"United States","UY":"Uruguay","UZ":"Uzbekistan","VU":"Vanuatu","VA":"Vatican City","VE":"Venezuela","VN":"Vietnam","YE":"Yemen","ZM":"Zambia","ZW":"Zimbabwe"};
   /* timezone -> a dataset city in that zone (a state capital for the
      large countries) — used to refine the landing city, and as the
@@ -3175,63 +3191,112 @@ if ('serviceWorker' in navigator) {
     }
     return true;
   }
-  function landFromTZ(){
-    var tz=tzName(); if(!tz) return false;
+  /* The country the browser timezone names, with the dataset city the
+     zone refines it to when TZ_PLACE has one; null when the timezone
+     is silent or unknown to both maps. */
+  function tzCountryHint(){
+    var tz=tzName(); if(!tz) return null;
     var pl=TZ_PLACE[tz];
-    if(pl) return landWorld(pl[0], pl[1]);
+    if(pl) return {country:pl[0], city:pl[1]};
     var cn=TZ_COUNTRY[tz];
-    if(cn && cn!=="United Arab Emirates") return landWorld(cn, null);
-    return false;
+    if(cn) return {country:cn, city:null};
+    return null;
+  }
+  function savedLanding(){
+    var s={loc:null, wCountry:null, wPlace:null};
+    try{
+      s.loc=localStorage.getItem("pt-loc");
+      s.wCountry=localStorage.getItem("pt-wcountry");
+      var raw=localStorage.getItem("pt-wplace");
+      if(raw) s.wPlace=JSON.parse(raw);
+    }catch(e){}
+    return s;
+  }
+  function savedPlaceValid(wp){
+    return !!(wp && wp.name && isFinite(wp.lat) && isFinite(wp.lon));
+  }
+  function restoreSavedPlace(wp){
+    var sel=$("wCountrySel");
+    if(sel && wp.country) sel.value=wp.country;
+    world.loaded=true;
+    setTab("world");
+    loadWorldPlace({name:wp.name, country:wp.country||"", state:wp.state||"",
+      lat:+wp.lat, lon:+wp.lon, method:wp.method||3, methodName:wp.methodName||""});
+  }
+  function restoreSavedCountry(name){
+    var sel=$("wCountrySel");
+    if(sel) sel.value=name;
+    setTab("world");
+  }
+  /* Last resort (detection failed entirely): the pre-v30 behaviour —
+     restore the saved World place/country if there is one, else stay
+     on the UAE official view that is already on screen. */
+  function restoreSavedFallback(){
+    if(state.tab!=="uae") return; /* never move a view the visitor picked */
+    var s=savedLanding();
+    if(s.loc!=="world") return;
+    if(savedPlaceValid(s.wPlace)){ restoreSavedPlace(s.wPlace); return; }
+    if(s.wCountry) restoreSavedCountry(s.wCountry);
+  }
+  /* Land on the view for a DETECTED country. UAE -> the official view
+     (already on screen; nothing to do). Any other country -> World
+     for that country: the visitor's own saved place when it belongs
+     to the SAME country (continuity), their saved country selection
+     when it matches, otherwise the geo-default place for the country
+     (the timezone-refined dataset city, else the national capital
+     through landWorld). A saved place from a different country is
+     ignored here — it can never hijack the landing view. */
+  function landDetected(countryName, cityHint){
+    if(!countryName) return false;
+    if(countryName==="United Arab Emirates") return true;
+    if(state.tab!=="uae") return false; /* never move a view the visitor picked */
+    var s=savedLanding();
+    if(savedPlaceValid(s.wPlace) && (s.wPlace.country||"")===countryName){
+      restoreSavedPlace(s.wPlace);
+      return true;
+    }
+    if(s.wCountry===countryName){ restoreSavedCountry(countryName); return true; }
+    return landWorld(countryName, cityHint);
+  }
+  function landFromTZ(){
+    var t=tzCountryHint();
+    if(!t) return false;
+    return landDetected(t.country, t.city);
   }
   function detectAndLand(){
     var settled=false;
-    function fromTZ(){ if(!settled){ settled=true; landFromTZ(); } }
+    function fail(){ if(!settled){ settled=true; restoreSavedFallback(); } }
     var ctl=("AbortController" in window) ? new AbortController() : null;
-    var to=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } fromTZ(); }, 2500);
+    var to=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } fail(); }, 2500);
     fetch("https://api.country.is/", ctl ? {signal:ctl.signal} : undefined)
       .then(function(r){ return r.json(); })
       .then(function(j){
         if(settled) return; settled=true; clearTimeout(to);
         var cc=(j && j.country) ? String(j.country).toUpperCase() : "";
-        if(cc==="AE") return; /* UAE: the official view is already on screen */
         var name=CC_NAME[cc];
-        if(name && name!=="United Arab Emirates"){
+        if(name){
           var pl=TZ_PLACE[tzName()], city=null;
           if(pl && pl[0]===name) city=pl[1];
-          if(!landWorld(name, city)) landFromTZ();
-        } else {
-          landFromTZ();
+          if(landDetected(name, city)) return;
         }
+        restoreSavedFallback();
       })
-      .catch(function(){ clearTimeout(to); fromTZ(); });
+      .catch(function(){ clearTimeout(to); fail(); });
   }
   (function(){
-    var loc=null, wCountrySaved=null, wPlaceSaved=null;
-    try{
-      loc=localStorage.getItem("pt-loc");
-      wCountrySaved=localStorage.getItem("pt-wcountry");
-      var raw=localStorage.getItem("pt-wplace");
-      if(raw) wPlaceSaved=JSON.parse(raw);
-    }catch(e){}
-    if(loc==="world"){
-      if(wPlaceSaved && wPlaceSaved.name && isFinite(wPlaceSaved.lat) && isFinite(wPlaceSaved.lon)){
-        var sel=$("wCountrySel");
-        if(sel && wPlaceSaved.country) sel.value=wPlaceSaved.country;
-        world.loaded=true;
-        setTab("world");
-        loadWorldPlace({name:wPlaceSaved.name, country:wPlaceSaved.country||"", state:wPlaceSaved.state||"",
-          lat:+wPlaceSaved.lat, lon:+wPlaceSaved.lon,
-          method:wPlaceSaved.method||3, methodName:wPlaceSaved.methodName||""});
-        return;
-      }
-      if(wCountrySaved){
-        var sel2=$("wCountrySel");
-        if(sel2) sel2.value=wCountrySaved;
-        setTab("world");
-        return;
-      }
+    /* v30 landing rule (owner, 2026-12-31): EVERY fresh visit first
+       asks the browser timezone which country the visitor is in.
+       Asia/Dubai -> the UAE official view stays (it is already on
+       screen). Any other timezone country -> World for THAT country.
+       Only when the timezone names no known country does the IP
+       lookup run; the saved state is restored solely when detection
+       fails entirely. */
+    var t=tzCountryHint();
+    if(t){
+      if(t.country!=="United Arab Emirates") landDetected(t.country, t.city);
+      return;
     }
-    if(loc!=="uae") detectAndLand();
+    detectAndLand();
   })();
 
   /* ---------- Qibla (dedicated view) ----------
