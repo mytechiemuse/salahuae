@@ -1,0 +1,38 @@
+name: Extend official UAE prayer calendar
+
+on:
+  schedule:
+    # 05:30 UTC = 09:30 Dubai. 25th: early window top-up. 2nd: full month.
+    - cron: '30 5 25 * *'
+    - cron: '30 5 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch and embed the next official month
+        run: node tools/fetch-official-calendar.mjs
+
+      - name: Commit and push if anything changed
+        run: |
+          if git diff --quiet; then
+            echo "Calendar unchanged — nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html official-calendar-data.json
+          git commit -m "Auto-extend: official UAE prayer calendar"
+          git push
