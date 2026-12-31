@@ -47,11 +47,16 @@
   }
   /* ---------- living sky ---------- */
   .sky{position:fixed;inset:0;z-index:-3;transition:opacity 1.2s ease}
-  .sky-night {background:linear-gradient(180deg,#050914 0%,#0b1026 45%,#1b2340 78%,#2a2a4a 100%)}
-  .sky-fajr  {background:linear-gradient(180deg,#1c2340 0%,#4a3a63 42%,#b85c70 72%,#f0a35e 100%)}
-  .sky-day   {background:linear-gradient(180deg,#2f6fb4 0%,#5f9fd8 45%,#a8d0ee 80%,#e8f2d8 100%)}
-  .sky-asr   {background:linear-gradient(180deg,#3a6ea8 0%,#7fa8cf 40%,#e9c98a 78%,#f7b267 100%)}
-  .sky-maghrib{background:linear-gradient(180deg,#2b2350 0%,#7a3b63 38%,#d95d43 68%,#f7a54d 100%)}
+  /* v31: every phase gradient now MELTS into the page colour — the
+     final stop is var(--skyend) (defined per theme in the v29 block),
+     reached over a long lower ramp, so the band has no visible edge
+     in either theme. The pale final stops that used to sit against
+     the dark page as a separate bright strip are gone. */
+  .sky-night {background:linear-gradient(180deg,#050914 0%,#0b1026 40%,#182242 62%,var(--skyend) 100%)}
+  .sky-fajr  {background:linear-gradient(180deg,#1c2340 0%,#4a3a63 30%,#a34e68 46%,#e8945e 58%,var(--skyend) 100%)}
+  .sky-day   {background:linear-gradient(180deg,#1f5c9e 0%,#4a90cc 36%,#84b6e2 56%,var(--skyend) 100%)}
+  .sky-asr   {background:linear-gradient(180deg,#3a6ea8 0%,#7fa8cf 30%,#d9b87e 46%,#efa45f 58%,var(--skyend) 100%)}
+  .sky-maghrib{background:linear-gradient(180deg,#2b2350 0%,#7a3b63 28%,#d95d43 46%,#f7a54d 58%,var(--skyend) 100%)}
   /* (the sun/moon orb that used to sit here was removed entirely in
      v29 — the owner asked for no disc in the sky; the daylight effect
      now lives inside the hero box, see paintAmbience) */
@@ -343,16 +348,16 @@
     --topbar-bg:#FFFFFF;
     background:linear-gradient(180deg,#DCE7F5 0,#EDF1F6 340px) fixed,#EDF1F6;
   }
-  /* skyline: a quiet gold-tinted silhouette behind the header only */
+  /* skyline: ONE quiet gold-tinted silhouette behind the header
+     only — soft and low-opacity (the site's premium treatment), so
+     mosque and sky read as one piece in every phase. v31 removed
+     the v28 second/back layer entirely: the owner saw "two mosque
+     images". The single layer's opacity is a touch stronger than
+     the old front layer's, to keep its presence on its own. */
   .skyline{position:absolute;top:40px;bottom:auto;height:210px;z-index:0;overflow:hidden}
   .skyline svg{height:210px}
-  #skylinePath{fill:rgba(233,201,121,.13)}
-  body:not(.dark) #skylinePath{fill:rgba(11,36,71,.10)}
-  /* v28: a second, fainter skyline layer behind the first — distant
-     domes and minarets for depth; both layers stay whisper-quiet so
-     header text keeps its contrast in every sky phase */
-  #skylineBack{fill:rgba(233,201,121,.055)}
-  body:not(.dark) #skylineBack{fill:rgba(11,36,71,.05)}
+  #skylinePath{fill:rgba(233,201,121,.16)}
+  body:not(.dark) #skylinePath{fill:rgba(11,36,71,.12)}
   .wrap{position:relative;z-index:1}
   .topbar{background:var(--topbar-bg);border-bottom:1px solid var(--card-line);text-shadow:none}
   body:not(.dark) .topbar{color:var(--ink)}
@@ -686,20 +691,28 @@
      verse sit on the clean themed page background again; the old
      600/880px band with its mask fade washed a pale fog over the
      cards and is gone. The band's own bottom edge blends into the
-     page colour (--skyend) inside ::after, so there is no hard line
-     and no fade over content. The band is absolutely positioned, so
+     page colour, so there is no hard line and no fade over content
+     (since v31 the melt is the phase gradients' own final stop,
+     var(--skyend); ::after keeps only the top text shade). The band
+     is absolutely positioned, so
      it adds no layout height. A soft shade at the top of the band
      keeps the header text at WCAG AA on every phase (checked
      against the brightest stop of the day gradient). The sun/moon
      orb was removed entirely in v29 — the daylight effect now lives
      inside the hero box (see the v29 block and paintAmbience()). */
   .sky{position:absolute;inset:auto;top:0;left:0;right:0;height:310px;z-index:0}
+  /* v31: ::after is now ONLY the soft top shade that keeps header
+     text at AA — the melt into the page colour lives in the phase
+     gradients themselves (final stop var(--skyend)), so there is no
+     overlay ramp left to read as a separate strip. */
   .sky::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 46%,rgba(6,12,30,0) 66%,var(--skyend) 100%)}
+    background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 46%,rgba(6,12,30,0) 72%)}
   .stars{position:absolute;inset:auto;top:0;left:0;right:0;height:310px;z-index:0;overflow:hidden}
   @media (min-width:1024px){ .sky,.stars{height:430px} }
-  /* day gradient deepened at the top stop so white header text passes AA */
-  .sky-day{background:linear-gradient(180deg,#1F5C9E 0%,#4A90CC 45%,#9CC8EC 80%,#E8F2D8 100%)}
+  /* day gradient: deep top stop so white header text passes AA;
+     v31 — identical to the base .sky-day above (long melt into
+     var(--skyend), no pale final stop) */
+  .sky-day{background:linear-gradient(180deg,#1f5c9e 0%,#4a90cc 36%,#84b6e2 56%,var(--skyend) 100%)}
   /* header text sits on the sky in both themes: light colours + shadow */
   body.dark header .brand,body:not(.dark) header .brand{color:#E9C979;text-shadow:0 1px 8px rgba(5,10,25,.4)}
   body.dark header .brand-ar,body:not(.dark) header .brand-ar{color:#fff;text-shadow:0 1px 10px rgba(5,10,25,.45)}
@@ -1022,7 +1035,6 @@ if ('serviceWorker' in navigator) {
 <div class="stars" id="stars"></div>
 <div class="skyline" aria-hidden="true">
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path id="skylineBack" fill="rgba(5,8,20,.30)" d="M20,120 L20,100 C20,76 48,60 65,58 C82,60 110,76 110,100 L110,120 Z M180,120 L180,96 C180,64 220,44 258,42 C296,44 336,64 336,96 L336,120 Z M462,120 L462,52 L458,52 L458,44 L466,44 L466,20 L470,8 L474,20 L474,44 L482,44 L482,52 L478,52 L478,120 Z M700,120 L700,94 C700,60 748,38 790,36 C832,38 880,60 880,94 L880,120 Z M1002,120 L1002,56 L998,56 L998,48 L1006,48 L1006,24 L1010,12 L1014,24 L1014,48 L1022,48 L1022,56 L1018,56 L1018,120 Z M1180,120 L1180,98 C1180,70 1218,50 1255,48 C1292,50 1330,70 1330,98 L1330,120 Z"/>
     <path id="skylinePath" fill="rgba(5,8,20,.55)" d="M0,120 L0,103 L6,103 C6,93 16,87 25,86 C34,87 44,93 44,103 L56,103 L56,76 L53,76 L53,69 L59,69 L59,50 L62,40 L65,50 L65,69 L71,69 L71,76 L68,76 L68,103 L84,103 C84,86 100,74 111,73 C122,74 138,86 138,103 L150,103 C150,95 160,89 166,88 C172,89 182,95 182,103 L196,103 L196,58 L192,58 L192,50 L200,50 L200,26 L204,13 L208,26 L208,50 L216,50 L216,58 L212,58 L212,103 L232,103 C232,84 256,69 266,68 C276,69 300,84 300,103 L308,103 C308,96 316,91 322,90 C328,91 336,96 336,103 L344,103 L344,94 L356,94 L356,88 L368,88 L368,94 L380,94 L380,88 L392,88 L392,94 L404,94 L404,103 L420,103 L420,92 C420,58 462,40 480,38 C498,40 540,58 540,92 L540,103 L552,103 C552,88 566,77 572,76 C578,77 592,88 592,103 L606,103 L606,64 L602,64 L602,56 L610,56 L610,34 L614,22 L618,34 L618,56 L626,56 L626,64 L622,64 L622,103 L638,103 C638,85 656,71 669,70 C682,71 700,85 700,103 L708,103 C708,96 716,91 722,90 C728,91 736,96 736,103 L744,103 L744,96 L756,96 L756,90 L768,90 L768,96 L780,96 L780,90 L792,90 L792,96 L800,96 L800,103 L814,103 L814,58 L810,58 L810,50 L818,50 L818,26 L822,13 L826,26 L826,50 L834,50 L834,58 L830,58 L830,103 L846,103 L846,90 C846,60 872,46 884,45 C896,46 922,60 922,90 L922,103 L934,103 C934,94 944,87 951,86 C958,87 968,94 968,103 L980,103 L980,78 L977,78 L977,71 L983,71 L983,54 L986,45 L989,54 L989,71 L995,71 L995,78 L992,78 L992,103 L1006,103 C1006,87 1022,73 1035,72 C1048,73 1064,87 1064,103 L1074,103 C1074,96 1082,91 1088,90 C1094,91 1102,96 1102,103 L1116,103 L1116,60 L1112,60 L1112,52 L1120,52 L1120,30 L1124,17 L1128,30 L1128,52 L1136,52 L1136,60 L1132,60 L1132,103 L1148,103 C1148,83 1170,67 1182,66 C1194,67 1216,83 1216,103 L1224,103 L1224,95 L1236,95 L1236,89 L1248,89 L1248,95 L1260,95 L1260,89 L1272,89 L1272,103 L1284,103 C1284,95 1294,89 1301,88 C1308,89 1318,95 1318,103 L1330,103 L1330,80 L1327,80 L1327,73 L1333,73 L1333,56 L1336,47 L1339,56 L1339,73 L1345,73 L1345,80 L1342,80 L1342,103 L1354,103 C1354,92 1366,85 1375,84 C1384,85 1396,92 1396,103 L1440,103 L1440,120 Z M477,40 L480,22 L483,40 Z M881,47 L884,30 L887,47 Z"/>
   </svg>
 </div>
