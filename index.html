@@ -52,12 +52,9 @@
   .sky-day   {background:linear-gradient(180deg,#2f6fb4 0%,#5f9fd8 45%,#a8d0ee 80%,#e8f2d8 100%)}
   .sky-asr   {background:linear-gradient(180deg,#3a6ea8 0%,#7fa8cf 40%,#e9c98a 78%,#f7b267 100%)}
   .sky-maghrib{background:linear-gradient(180deg,#2b2350 0%,#7a3b63 38%,#d95d43 68%,#f7a54d 100%)}
-  .orb{position:fixed;z-index:-2;width:92px;height:92px;border-radius:50%;pointer-events:none;
-    left:50%;top:16%;transform:translate(-50%,0);transition:transform 1.2s ease,background 1.2s ease,box-shadow 1.2s ease,opacity 1.2s ease}
-  .orb-sun{background:radial-gradient(circle at 40% 40%,#fff7d6,#ffd94d 62%,#ffb52e);box-shadow:0 0 60px 18px rgba(255,205,80,.45)}
-  /* Moon kept deliberately faint: it sits behind the content (z-index:-2) and must never distract from or wash out text/cards */
-  .orb-moon{background:radial-gradient(circle at 62% 38%,#fdfdf8 58%,#d9dce8 60%,#eef0f7);box-shadow:0 0 16px 4px rgba(220,228,255,.10);width:56px;height:56px;opacity:.05}
-  .orb-low{background:radial-gradient(circle at 40% 40%,#ffe9c4,#ff9d45 65%,#ff7b39);box-shadow:0 0 70px 22px rgba(255,140,60,.5)}
+  /* (the sun/moon orb that used to sit here was removed entirely in
+     v29 — the owner asked for no disc in the sky; the daylight effect
+     now lives inside the hero box, see paintAmbience) */
   .stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
   .stars i{position:absolute;background:#fff;border-radius:50%}
   .stars-on{opacity:.9}
@@ -324,9 +321,10 @@
   /* ============================================================
      PREMIUM REDESIGN (2026-12-31) — deep navy + soft gold.
      Everything below overrides the living-sky era styles above.
-     The sky/orb/stars layers stay in the DOM (the phase code still
-     writes to them) but are no longer painted; the skyline now sits
-     behind the header only. Dark navy is the default theme; the
+     The sky/stars layers stay in the DOM (the phase code still
+     writes to them); the skyline sits behind the header only, and
+     since v29 the sky band is confined to the header zone too and
+     the sun/moon orb is removed. Dark navy is the default theme; the
      light theme is a soft paper background with navy text. All
      colours were picked for WCAG AA text contrast in both themes.
      ============================================================ */
@@ -681,27 +679,25 @@
      v23 (2026-12-31) — living-sky header band, Qibla view,
      Islamic Dates view, last-adhan stopwatch.
      ============================================================ */
-  /* ---------- living sky: a band across the top of the page ----------
-     The phase machinery (unchanged) still writes sky/orb/stars classes;
-     the layers are now painted again, but only as a band behind the
-     header + hero, fading into the themed page body below. The band is
-     absolutely positioned, so it adds no layout height. A soft shade at
-     the top of the band keeps the header text at WCAG AA on every phase
-     (checked against the brightest stop of the day gradient). */
-  .sky{position:absolute;inset:auto;top:0;left:0;right:0;height:600px;z-index:0;
-    -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 98%);
-    mask-image:linear-gradient(180deg,#000 70%,transparent 98%)}
+  /* ---------- living sky: a band behind the header zone only ----------
+     The phase machinery (unchanged) still writes sky/stars classes.
+     v29 (owner): the band is confined to the header zone — it ends
+     just below the city picker, so the hero, the prayer list and the
+     verse sit on the clean themed page background again; the old
+     600/880px band with its mask fade washed a pale fog over the
+     cards and is gone. The band's own bottom edge blends into the
+     page colour (--skyend) inside ::after, so there is no hard line
+     and no fade over content. The band is absolutely positioned, so
+     it adds no layout height. A soft shade at the top of the band
+     keeps the header text at WCAG AA on every phase (checked
+     against the brightest stop of the day gradient). The sun/moon
+     orb was removed entirely in v29 — the daylight effect now lives
+     inside the hero box (see the v29 block and paintAmbience()). */
+  .sky{position:absolute;inset:auto;top:0;left:0;right:0;height:310px;z-index:0}
   .sky::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 52%,rgba(6,12,30,0) 80%)}
-  .stars{position:absolute;inset:auto;top:0;left:0;right:0;height:600px;z-index:0;overflow:hidden}
-  /* orb centred in the band (the JS phase transform already carries
-     translate(-50%,…) so left:50% centres it) and kept very faint — a soft
-     light glow behind the header content, never a solid disc (owner, v25) */
-  .orb{position:absolute;top:104px;left:50%;right:auto;transform:none;z-index:0}
-  .orb-sun{opacity:.35}
-  .orb-low{opacity:.30}
-  .orb-moon{opacity:.15}
-  @media (min-width:1024px){ .sky,.stars{height:880px} }
+    background:linear-gradient(180deg,rgba(6,12,30,.36),rgba(6,12,30,.15) 46%,rgba(6,12,30,0) 66%,var(--skyend) 100%)}
+  .stars{position:absolute;inset:auto;top:0;left:0;right:0;height:310px;z-index:0;overflow:hidden}
+  @media (min-width:1024px){ .sky,.stars{height:430px} }
   /* day gradient deepened at the top stop so white header text passes AA */
   .sky-day{background:linear-gradient(180deg,#1F5C9E 0%,#4A90CC 45%,#9CC8EC 80%,#E8F2D8 100%)}
   /* header text sits on the sky in both themes: light colours + shadow */
@@ -937,6 +933,31 @@
   }
   .wchip small{color:var(--ink-dim);font-weight:600;font-size:.78rem}
   .wchip:active{transform:scale(.97)}
+
+  /* ============================================================
+     v29 (2026-12-31) — wash removed, orb removed, hero daylight.
+     The sky band itself is sized in the v23 block above (310px /
+     430px, no mask fade); --skyend is the page colour its bottom
+     edge blends into, per theme. The daylight now lives INSIDE the
+     Next-Prayer hero box (and, softer, behind the World header):
+     two warm radial glows whose alphas — --ambA (daylight) and
+     --ambB (sunset) — are set by paintAmbience() from the displayed
+     city's real prayer times. Bright and warm by day, dimming
+     through Asr, warmest at Maghrib, near-flat at night. No disc,
+     no moving graphic; with JS off both alphas stay 0.
+     ============================================================ */
+  body{--skyend:#081426}
+  body:not(.dark){--skyend:#EDF1F6}
+  .hero{position:relative;overflow:hidden;--ambA:0;--ambB:0}
+  .hero::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(125% 100% at 50% -12%, rgba(255,138,54,var(--ambB)) 0%, rgba(255,138,54,0) 62%),
+      radial-gradient(125% 100% at 50% -12%, rgba(255,216,140,var(--ambA)) 0%, rgba(255,216,140,0) 66%)}
+  .hero>*{position:relative;z-index:1}
+  #worldHead{--ambA:0;--ambB:0;
+    background:
+      radial-gradient(90% 130% at 50% -25%, rgba(255,138,54,var(--ambB)) 0%, rgba(255,138,54,0) 60%),
+      radial-gradient(90% 130% at 50% -25%, rgba(255,216,140,var(--ambA)) 0%, rgba(255,216,140,0) 64%)}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPLVFNG7F4"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPLVFNG7F4');</script>
@@ -999,7 +1020,6 @@ if ('serviceWorker' in navigator) {
 <body>
 <div class="sky sky-night" id="sky"></div>
 <div class="stars" id="stars"></div>
-<div class="orb orb-moon" id="orb"></div>
 <div class="skyline" aria-hidden="true">
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
     <path id="skylineBack" fill="rgba(5,8,20,.30)" d="M20,120 L20,100 C20,76 48,60 65,58 C82,60 110,76 110,100 L110,120 Z M180,120 L180,96 C180,64 220,44 258,42 C296,44 336,64 336,96 L336,120 Z M462,120 L462,52 L458,52 L458,44 L466,44 L466,20 L470,8 L474,20 L474,44 L482,44 L482,52 L478,52 L478,120 Z M700,120 L700,94 C700,60 748,38 790,36 C832,38 880,60 880,94 L880,120 Z M1002,120 L1002,56 L998,56 L998,48 L1006,48 L1006,24 L1010,12 L1014,24 L1014,48 L1022,48 L1022,56 L1018,56 L1018,120 Z M1180,120 L1180,98 C1180,70 1218,50 1255,48 C1292,50 1330,70 1330,98 L1330,120 Z"/>
@@ -1508,11 +1528,11 @@ if ('serviceWorker' in navigator) {
   var lastSrSig="";
   /* Guarded DOM writes: assigning textContent / className / style forces style
      recalculation and repaint even when the value is identical. With backdrop-filter
-     cards layered over the fixed sky/orb/stars, those redundant writes are exactly
+     cards layered over the sky/stars layers, those redundant writes are exactly
      what flashes on a phone GPU — so every recurring write below only happens when
      the value has actually changed. */
   function setText(el, val){ if(el && el.textContent!==val) el.textContent=val; }
-  var lastSkyCls="", lastOrbCls="", lastOrbT="", lastStarsCls="", lastProgW=-1;
+  var lastSkyCls="", lastStarsCls="", lastProgW=-1;
   function fmtClockMain(d){
     var h=d.getHours(); h=h%12; if(h===0)h=12;
     return h+":"+pad(d.getMinutes());
@@ -1570,13 +1590,74 @@ if ('serviceWorker' in navigator) {
     /* idx = index of next prayer; the current period is the one before it */
     var period = (idx===0) ? 5 : idx-1; /* before Fajr => Isha period (night) */
     switch(period){
-      case 0: return {sky:"sky-fajr",   orb:"orb-sun",  orbT:"translate(-50%,26vh)", stars:false}; /* Fajr->Sunrise dawn */
-      case 1: return {sky:"sky-day",    orb:"orb-sun",  orbT:"translate(-50%,0)",    stars:false}; /* morning */
-      case 2: return {sky:"sky-day",    orb:"orb-sun",  orbT:"translate(-50%,-4vh)", stars:false}; /* afternoon to Asr */
-      case 3: return {sky:"sky-asr",    orb:"orb-low",  orbT:"translate(-50%,18vh)", stars:false}; /* Asr->Maghrib golden */
-      case 4: return {sky:"sky-maghrib",orb:"orb-low",  orbT:"translate(-50%,34vh)", stars:false}; /* sunset */
-      default:return {sky:"sky-night",  orb:"orb-moon", orbT:"translate(-50%,0)",    stars:true }; /* night */
+      case 0: return {sky:"sky-fajr",   stars:false}; /* Fajr->Sunrise dawn */
+      case 1: return {sky:"sky-day",    stars:false}; /* morning */
+      case 2: return {sky:"sky-day",    stars:false}; /* afternoon to Asr */
+      case 3: return {sky:"sky-asr",    stars:false}; /* Asr->Maghrib golden */
+      case 4: return {sky:"sky-maghrib",stars:false}; /* sunset */
+      default:return {sky:"sky-night",  stars:true }; /* night */
     }
+  }
+
+  /* ---------- v29 hero daylight ambience (owner) ----------
+     The daylight effect moved out of the sky and INTO the Next-Prayer
+     hero box: a soft warm glow whose light level L and warmth W are
+     interpolated from the DISPLAYED city's own prayer times for the
+     day — Fajr (faint dawn) -> Sunrise -> Dhuhr (peak) -> Asr
+     (softened) -> Maghrib (dim, warmth at its peak) -> Isha -> night
+     (near-flat calm) -> next Fajr. Anchors are minutes-of-day with
+     (L, W) pairs; between anchors the value is cosine-eased so the
+     light breathes gradually, never steps. paintAmbience writes two
+     CSS alphas (--ambA daylight, --ambB sunset) on the hero — and,
+     at 55% strength, behind the World header, which is that view's
+     next-prayer surface — and only when the displayed minute or the
+     times actually change. Monthly/Dates/Qibla keep no ambience:
+     no hero is on screen there. */
+  function ambAt(anchors, t){
+    for(var i=0;i<anchors.length-1;i++){
+      var a=anchors[i], b=anchors[i+1];
+      if(t<=b[0] || i===anchors.length-2){
+        var f=(t-a[0])/Math.max(1,(b[0]-a[0])); if(f<0)f=0; if(f>1)f=1;
+        var e=0.5-0.5*Math.cos(Math.PI*f);
+        return { L:a[1]+(b[1]-a[1])*e, W:a[2]+(b[2]-a[2])*e };
+      }
+    }
+    return { L:0.05, W:0.06 };
+  }
+  function ambFromMins(m, t){
+    /* m = [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha] in minutes */
+    var F=m[0],S=m[1],D=m[2],A=m[3],M=m[4],I=m[5];
+    return ambAt([
+      [I-1440,0.05,0.06],[F,0.10,0.18],[S,0.62,0.52],[D,1.00,0.30],
+      [A,0.55,0.55],[M,0.22,1.00],[I,0.05,0.08],[F+1440,0.10,0.18]
+    ], t);
+  }
+  var lastAmbSig="";
+  function paintAmbience(now){
+    var el=null, mins=null, t=null, key="", k=1;
+    if(state.tab==="uae"){
+      el=$("heroCard"); if(!el || !state.dates.length) return;
+      mins=state.dates.map(function(d){ return d.getHours()*60+d.getMinutes(); });
+      t=now.getHours()*60+now.getMinutes();
+      key="uae|"+state.city;
+    } else if(state.tab==="world"){
+      el=$("worldHead"); if(!el || !world.tz || !world.timings) return;
+      var parts=tzParts(world.tz); if(!parts) return;
+      mins=PRAYERS.map(function(p){ var hm=parseHM(world.timings[p.key]); return hm?hm.mins:null; });
+      if(mins.indexOf(null)>=0) return;
+      t=(+parts.hour)*60+(+parts.minute);
+      key="world|"+(world.city||"");
+      k=0.55; /* softer behind header text, which sits on the bright sky */
+    } else return;
+    var sig=key+"|"+t+"|"+mins.join(",");
+    if(sig===lastAmbSig) return;
+    lastAmbSig=sig;
+    var amb=ambFromMins(mins, t);
+    var aA=amb.L*(1-0.45*amb.W)*0.24*k;
+    var aB=Math.pow(amb.W,1.5)*(0.10+0.55*amb.L)*0.28*k;
+    el.style.setProperty("--ambA", aA.toFixed(3));
+    el.style.setProperty("--ambB", aB.toFixed(3));
+    el.setAttribute("data-amb", amb.L.toFixed(3)+"/"+amb.W.toFixed(3));
   }
 
   /* Friday greeting (owner, 2026-12-25): the slim gold line above the
@@ -1774,19 +1855,16 @@ if ('serviceWorker' in navigator) {
     });
     paintLastAdhan(now);
     paintTahajjud();
-    /* The sky follows the real live period only, and the sky/orb/stars
+    /* The sky follows the real live period only, and the sky/stars
        layers are re-applied ONLY when the phase actually changes, so an
-       ordinary second never repaints them. */
+       ordinary second never repaints them. The hero daylight ambience
+       (v29) is painted alongside, from the same displayed times. */
     var ph=phaseFor(skyNextIdx(now, autoNextIdx), now, state.dates);
     var skyCls="sky "+ph.sky;
     if(skyCls!==lastSkyCls){ lastSkyCls=skyCls; $("sky").className=skyCls; }
-    var orbCls="orb "+ph.orb;
-    if(orbCls!==lastOrbCls || ph.orbT!==lastOrbT){
-      lastOrbCls=orbCls; lastOrbT=ph.orbT;
-      var orb=$("orb"); orb.className=orbCls; orb.style.transform=ph.orbT;
-    }
     var starsCls="stars"+(ph.stars?" stars-on":"");
     if(starsCls!==lastStarsCls){ lastStarsCls=starsCls; $("stars").className=starsCls; }
+    paintAmbience(now);
   }
 
   /* Yesterday's Isha for the selected city (the last-adhan stopwatch

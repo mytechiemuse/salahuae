@@ -1,4 +1,4 @@
-/* Salah — service worker (salah-v28)
+/* Salah — service worker (salah-v29)
    Prayer times must never get stuck stale: the document is NETWORK-FIRST
    (fresh page wins whenever online; the cache is only an offline fallback).
    Same-origin static assets (icons, manifest) are cache-first.
@@ -9,7 +9,7 @@
    the push and notificationclick handlers are unchanged. */
 'use strict';
 
-var CACHE = 'salah-v28';
+var CACHE = 'salah-v29';
 var CORE = [
   './',
   './index.html',
