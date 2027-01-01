@@ -481,6 +481,24 @@
   }
   .src-note::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold-deep)}
   .src-note:empty{display:none}
+  /* ---------- Ramadan / fasting view (v41) ---------- */
+  .fastcard{
+    margin:18px auto 0;max-width:520px;background:var(--card);border:1px solid var(--card-line);
+    border-radius:var(--radius);padding:18px;
+  }
+  .fastcard .label{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);text-align:center}
+  .fast-place{text-align:center;margin-top:8px;font-weight:800;font-size:1.15rem}
+  .fast-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .fast-box{background:var(--card-2);border:1px solid var(--card-line);border-radius:var(--radius);padding:14px 8px;text-align:center}
+  .fast-lab{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
+  .fast-time{font-size:1.85rem;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--gold-text);line-height:1.1}
+  body:not(.dark) .fast-time{color:#7E5C07}
+  .fast-sub{margin-top:4px;color:var(--ink-dim);font-size:.95rem;min-height:1.2em}
+  .fast-cd{margin-top:18px;text-align:center}
+  .fast-cd small{display:block;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim)}
+  .fast-cd span{display:block;font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+  .fastcard .ref{margin-top:12px;text-align:center;font-size:.8rem;color:var(--ink-dim);line-height:1.5}
+  .fastcard .occ:first-child{margin-top:10px}
   /* ---------- Qibla ---------- */
   .qibla{
     margin:18px auto 0;max-width:520px;background:var(--card);border:1px solid var(--card-line);
@@ -1238,10 +1256,41 @@ if ('serviceWorker' in navigator) {
     </footer>
   </div><!-- /datesView -->
 
+  <div id="fastView" hidden>
+    <section class="fastcard">
+      <div class="label" data-i18n="bnRamadan">Ramadan</div>
+      <div class="fast-place" id="fastPlace"></div>
+      <div class="fast-grid">
+        <div class="fast-box">
+          <div class="fast-lab" data-i18n="sehriEnds">Sehri ends</div>
+          <div class="fast-time" id="fastSehri" dir="ltr">--:--</div>
+          <div class="fast-sub" id="fastSehriSub"></div>
+        </div>
+        <div class="fast-box">
+          <div class="fast-lab" data-i18n="iftar">Iftar</div>
+          <div class="fast-time" id="fastIftar" dir="ltr">--:--</div>
+          <div class="fast-sub" id="fastIftarSub"></div>
+        </div>
+      </div>
+      <div class="fast-cd"><small id="fastCdLabel"></small><span id="fastCd" dir="ltr">--:--:--</span></div>
+      <p class="src-note" id="srcNoteFast"></p>
+    </section>
+    <section class="fastcard">
+      <div class="label" data-i18n="ramadanDates">Ramadan dates</div>
+      <div id="ramadanBox"></div>
+      <div class="ref" data-i18n="datesNote">Expected dates — subject to moon sighting and official UAE announcement.</div>
+    </section>
+    <footer>
+      <span class="copyright">© 2026 SalahQo. All rights reserved.</span><br>
+      <a class="foot-link" href="privacy.html" data-i18n="privacy">Privacy Policy</a>
+    </footer>
+  </div><!-- /fastView -->
+
 </div>
 
 <nav class="bottomnav" id="bottomNav" aria-label="Primary">
   <button type="button" id="bnToday" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="bnToday">Today</span></button>
+  <button type="button" id="bnRamadan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span data-i18n="bnRamadan">Ramadan</span></button>
   <button type="button" id="bnQibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="bnQibla">Qibla</span></button>
   <button type="button" id="bnDates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="bnDates">Dates</span></button>
 </nav>
@@ -1265,6 +1314,7 @@ if ('serviceWorker' in navigator) {
   <button type="button" class="drawer-item on" id="dwUae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21.5v-17"/><path d="M5 4.8h11.6L14.2 8.4l2.4 3.6H5"/></svg><span data-i18n="tabUae">UAE</span></button>
   <button type="button" class="drawer-item" id="dwWorld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.5 3.9 5.6 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.6-3.9-9S9.4 5.5 12 3z"/></svg><span data-i18n="tabWorld">World</span></button>
   <button type="button" class="drawer-item" id="dwMonthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9.5 10v11M15.5 10v11"/></svg><span data-i18n="tabMonthly">Monthly</span></button>
+  <button type="button" class="drawer-item" id="dwRamadan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span data-i18n="bnRamadan">Ramadan</span></button>
   <button type="button" class="drawer-item" id="dwQibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="bnQibla">Qibla</span></button>
   <button type="button" class="drawer-item" id="dwDates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7 1.1-5.6-4.2-3.9 5.7-.7z"/></svg><span data-i18n="occLabel">Islamic Dates</span></button>
   <div class="drawer-sep"></div>
@@ -1327,7 +1377,7 @@ if ('serviceWorker' in navigator) {
   var PRAYERS = [
     {key:"Fajr",   en:"Fajr",    ar:"الفجر",   icon:svgIcon('<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5Z"/><path d="M18.6 3.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="currentColor" stroke="none"/>')},
     {key:"Sunrise",en:"Sunrise", ar:"الشروق",  icon:svgIcon('<path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 9.5V7.5M5.2 12.3l1.6 1.6M18.8 12.3l-1.6 1.6"/><path d="M9.3 5.2 12 2.8l2.7 2.4"/><path d="M2.5 18h19M5.5 21h13"/>')},
-    {key:"Dhuhr",  en:"Dhuhr",   ar:"الظهر",   icon:svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')},
+    {key:"Dhuhr",  en:"Dhuhr",   ar:"الظهر",   fen:"Jummah", far:"الجمعة", icon:svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')},
     {key:"Asr",    en:"Asr",     ar:"العصر",   icon:svgIcon('<circle cx="12" cy="12" r="4.4"/><path d="M12 9.4V12l1.9 1.3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>')},
     {key:"Maghrib",en:"Maghrib", ar:"المغرب",  icon:svgIcon('<path d="M9 3.6 12 6.2 15 3.6"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M5.2 12.8l1.6 1.6M18.8 12.8l-1.6 1.6"/><path d="M2.5 17h19M5.5 20.5h13"/>')},
     {key:"Isha",   en:"Isha",    ar:"العشاء",  icon:svgIcon('<path d="M20.5 14.5A9 9 0 1 1 9.5 3.5a7.5 7.5 0 0 0 11 11Z"/>')}
@@ -1475,7 +1525,11 @@ if ('serviceWorker' in navigator) {
       settings:"Settings", language:"Language", theme:"Theme",
       dark:"Dark", light:"Light", privacy:"Privacy Policy",
       bnToday:"Today", bnMonthly:"Monthly", bnWorld:"World",
-      bnQibla:"Qibla", bnDates:"Dates",
+      bnQibla:"Qibla", bnDates:"Dates", bnRamadan:"Ramadan",
+      sehriEnds:"Sehri ends", iftar:"Iftar",
+      untilSehri:"Until Sehri", untilIftar:"Until Iftar",
+      ramadanDates:"Ramadan dates",
+      ramadanBegins:"Ramadan begins", ramadanEnds:"Ramadan ends",
       yourLocation:"your location",
       qiblaDist:"Distance to Makkah · {km} km",
       enableCompass:"Enable compass",
@@ -1525,7 +1579,11 @@ if ('serviceWorker' in navigator) {
       settings:"الإعدادات", language:"اللغة", theme:"المظهر",
       dark:"داكن", light:"فاتح", privacy:"سياسة الخصوصية",
       bnToday:"اليوم", bnMonthly:"الشهري", bnWorld:"العالم",
-      bnQibla:"القبلة", bnDates:"المناسبات",
+      bnQibla:"القبلة", bnDates:"المناسبات", bnRamadan:"رمضان",
+      sehriEnds:"ينتهي السحور", iftar:"الإفطار",
+      untilSehri:"المتبقي على السحور", untilIftar:"المتبقي على الإفطار",
+      ramadanDates:"تواريخ رمضان",
+      ramadanBegins:"بداية رمضان", ramadanEnds:"نهاية رمضان",
       yourLocation:"موقعك",
       qiblaDist:"المسافة إلى مكة · {km} كم",
       enableCompass:"تفعيل البوصلة",
@@ -1561,6 +1619,16 @@ if ('serviceWorker' in navigator) {
   }
   function pName(p){ return lang==="ar" ? p.ar : p.en; }
   function pSub(p){ return lang==="ar" ? p.en : p.ar; }
+  /* Friday rule (v41, owner): on a Friday the Dhuhr prayer is Jummah —
+     official timetables print "Jummah" / «الجمعة» in its place, and the
+     Friday Dhuhr time IS the Jummah time, so only the NAME changes,
+     never the time. The friday flag is always local to the displayed
+     place/day: the UAE view uses the device's own day, the World view
+     uses the weekday in the shown city's own data. */
+  function pNameD(p, friday){ return (friday && p.key==="Dhuhr" && p.fen) ? (lang==="ar" ? p.far : p.fen) : pName(p); }
+  function pSubD(p, friday){ return (friday && p.key==="Dhuhr" && p.fen) ? (lang==="ar" ? p.fen : p.far) : pSub(p); }
+  function uaeIsFriday(){ return new Date().getDay()===5; }
+  var worldFriday=false; /* set by renderWorld from the data's own weekday */
   /* source tracking for the Official / Calculated labels */
   var uaeSource="official";
   var worldMethodName="";
@@ -1595,9 +1663,9 @@ if ('serviceWorker' in navigator) {
   function buildList(){
     var html="";
     PRAYERS.forEach(function(p,i){
-      html+='<div class="row" id="row-'+p.key+'" role="button" tabindex="0" data-idx="'+i+'" aria-label="Count down to '+p.en+'">'+
+      html+='<div class="row" id="row-'+p.key+'" role="button" tabindex="0" data-idx="'+i+'" aria-label="Count down to '+pNameD(p, uaeIsFriday())+'">'+
         '<div class="ic">'+p.icon+'</div>'+
-        '<div class="nm"><b>'+pName(p)+'<span class="badge" id="badge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span>'+pSub(p)+'</span></div>'+
+        '<div class="nm"><b><span id="nm-'+p.key+'">'+pNameD(p, uaeIsFriday())+'</span><span class="badge" id="badge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span id="nmsub-'+p.key+'">'+pSubD(p, uaeIsFriday())+'</span></div>'+
         '<div class="tm"><span id="tm-'+p.key+'">--:--</span></div></div>';
     });
     $("list").innerHTML=html;
@@ -1724,8 +1792,8 @@ if ('serviceWorker' in navigator) {
     var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
     return h>0 ? (h+":"+pad(m)+":"+pad(s)) : (pad(m)+":"+pad(s));
   }
-  function adhanLabel(p){
-    return lang==="ar" ? (T("adhanWord")+" "+pName(p)) : (pName(p)+" "+T("adhanWord"));
+  function adhanLabel(p, friday){
+    return lang==="ar" ? (T("adhanWord")+" "+pNameD(p, friday)) : (pNameD(p, friday)+" "+T("adhanWord"));
   }
   var laSig="";
   /* ---------- Tahajjud line (v26, Dates view only) ----------
@@ -1761,7 +1829,7 @@ if ('serviceWorker' in navigator) {
     if(!lastP && state.yIshaDate){ lastP=PRAYERS[5]; lastT=state.yIshaDate; }
     if(!lastP || !lastT){ if(!line.hidden) line.hidden=true; laSig=""; return; }
     var sig=lastP.key+"|"+lastT.getDate()+"|"+lang;
-    if(sig!==laSig){ laSig=sig; setText($("laName"), adhanLabel(lastP)); }
+    if(sig!==laSig){ laSig=sig; setText($("laName"), adhanLabel(lastP, lastT.getDay()===5)); }
     if(line.hidden) line.hidden=false;
     setText($("laElapsed"), fmtElapsed(now-lastT));
   }
@@ -1795,6 +1863,7 @@ if ('serviceWorker' in navigator) {
     setText($("topDay"), fmtTopDay(now));
     paintJummah(now);
     if(state.tab==="world") updateWorldClock();
+    if(state.tab==="ramadan") updateFasting();
     if(!state.dates.length) return;
     var idx=-1, i;
     for(i=0;i<state.dates.length;i++){ if(now < state.dates[i]){ idx=i; break; } }
@@ -1826,9 +1895,12 @@ if ('serviceWorker' in navigator) {
       }
     }
     var p=PRAYERS[targetIdx];
-    setText($("nextName"), pName(p)); setText($("nextAr"), pSub(p));
+    /* the hero name follows the day the SHOWN prayer falls on — a
+       Friday Dhuhr is Jummah, including tomorrow's when counted to */
+    var heroFri = targetTime.getDay()===5;
+    setText($("nextName"), pNameD(p, heroFri)); setText($("nextAr"), pSubD(p, heroFri));
     setText($("nextTime"), fmt12(targetTime));
-    if(viewing){ setText($("heroLabel"), isTomorrow ? (T("tomorrowPfx")+pName(p)) : (T("countingTo")+" "+pName(p))); }
+    if(viewing){ setText($("heroLabel"), isTomorrow ? (T("tomorrowPfx")+pNameD(p, heroFri)) : (T("countingTo")+" "+pNameD(p, heroFri))); }
     else { setText($("heroLabel"), autoTomorrow ? T("firstTomorrow") : T("nextPrayer")); }
     /* screen readers: announce only when the next prayer itself changes —
        the countdown element is deliberately NOT a live region */
@@ -1836,7 +1908,7 @@ if ('serviceWorker' in navigator) {
     if(srSig!==lastSrSig){
       lastSrSig=srSig;
       var srEl=$("srAnnounce");
-      if(srEl) srEl.textContent=T("nextPrayer")+": "+pName(p)+" · "+fmt12(targetTime);
+      if(srEl) srEl.textContent=T("nextPrayer")+": "+pNameD(p, heroFri)+" · "+fmt12(targetTime);
     }
     var rb=$("resetBtn"); if(rb) rb.classList.toggle("show", viewing);
     var diff=Math.max(0, targetTime-now);
@@ -1852,7 +1924,7 @@ if ('serviceWorker' in navigator) {
       var curIdx = autoTomorrow ? 5 : autoNextIdx-1;
       if(curIdx>=0 && state.dates[curIdx] && PRAYERS[curIdx].key!=="Sunrise"){
         var curIq=new Date(state.dates[curIdx].getTime()+iqamahOffsetMin(PRAYERS[curIdx])*60000);
-        if(now<curIq){ iqLive=true; iqLabel=pName(PRAYERS[curIdx])+" "+T("iqamah"); iqTxt="in "+fmtRemain(curIq-now); }
+        if(now<curIq){ iqLive=true; iqLabel=pNameD(PRAYERS[curIdx], state.dates[curIdx].getDay()===5)+" "+T("iqamah"); iqTxt="in "+fmtRemain(curIq-now); }
       }
     }
     if(!iqLive){
@@ -1861,7 +1933,7 @@ if ('serviceWorker' in navigator) {
         iqP=PRAYERS[targetIdx+1];
         iqBase = isTomorrow ? (state.tomorrowDates ? state.tomorrowDates[targetIdx+1] : null)
                             : state.dates[targetIdx+1];
-        iqLabel=pName(iqP)+" "+T("iqamah");
+        iqLabel=pNameD(iqP, iqBase ? iqBase.getDay()===5 : heroFri)+" "+T("iqamah");
       }
       if(iqBase){
         var tIq=new Date(iqBase.getTime()+iqamahOffsetMin(iqP)*60000);
@@ -1943,6 +2015,7 @@ if ('serviceWorker' in navigator) {
     state.dates=PRAYERS.map(function(p){ return parseT(timings[p.key], base); });
     paintToday();
     paintSrcNotes();
+    paintFasting();
     tick();
   }
 
@@ -1952,8 +2025,11 @@ if ('serviceWorker' in navigator) {
     var data = state.todayData;
     if(!data) return;
     var base=new Date();
+    var fri=uaeIsFriday();
     PRAYERS.forEach(function(p){
       setText($("tm-"+p.key), fmt12(parseT(data.timings[p.key], base)));
+      setText($("nm-"+p.key), pNameD(p, fri));
+      setText($("nmsub-"+p.key), pSubD(p, fri));
     });
     if(data.hijri) setText($("hijriDate"), data.hijri);
     if(lang==="ar" && state.hijriObj && state.hijriObj.month) setText($("hijriDate"), fmtHijriAr(state.hijriObj));
@@ -1974,6 +2050,17 @@ if ('serviceWorker' in navigator) {
       else if(month.ctx && month.ctx.oman) m.innerHTML = escHtml(T("officialOman")) + ' · <a href="https://www.mara.gov.om/" target="_blank" rel="noopener">mara.gov.om</a>';
       else if(month.ctx && month.ctx.methodName) m.textContent=T("calcWorld").replace("{method}", month.ctx.methodName);
       else m.textContent="";
+    }
+    var f=$("srcNoteFast");
+    if(f){
+      /* the fasting view shows the same place's times, so it carries
+         the same source label as the view it follows */
+      if(fastIsWorld()){
+        if(worldOfficial) f.innerHTML = escHtml(T("officialOman")) + ' · <a href="https://www.mara.gov.om/" target="_blank" rel="noopener">mara.gov.om</a>';
+        else f.textContent = worldMethodName ? T("calcWorld").replace("{method}", worldMethodName) : "";
+      } else {
+        f.textContent = uaeSource==="official" ? T("officialUae") : T("calcUae");
+      }
     }
   }
 
@@ -2185,6 +2272,132 @@ if ('serviceWorker' in navigator) {
         '<div class="od">'+when+'</div></div>';
     });
     list.innerHTML=html;
+  }
+
+  /* ---------- Ramadan / fasting view (v41) ----------
+     Sehri ends at Fajr and Iftar is at Maghrib. The view reads ONLY
+     the timings already shown for the selected place — UAE official,
+     Oman MERA-official, or Calculated — so it inherits the existing
+     source label (paintSrcNotes) and never computes a time of its
+     own. Like Qibla and Dates, it follows the last region the visitor
+     was in (fastCtxWorld). The Ramadan dates come from the same
+     hToG conversions as the Islamic Dates view, with the same
+     expected / moon-sighting note. */
+  var fastCtxWorld=false;
+  function fastIsWorld(){ return fastCtxWorld && !!world.timings; }
+  function paintFasting(){
+    var place=$("fastPlace"), se=$("fastSehri"), si=$("fastSehriSub"),
+        ie=$("fastIftar"), ii=$("fastIftarSub");
+    if(!place) return;
+    if(fastIsWorld()){
+      place.textContent=$("wCityName").textContent;
+      var f=parseHM(world.timings.Fajr), m=parseHM(world.timings.Maghrib);
+      se.textContent=f ? fmt12HM(f) : "--:--";
+      ie.textContent=m ? fmt12HM(m) : "--:--";
+    } else {
+      place.textContent=state.city;
+      var data=state.todayData;
+      if(data && data.timings){
+        var base=new Date();
+        se.textContent=fmt12(parseT(data.timings.Fajr, base));
+        ie.textContent=fmt12(parseT(data.timings.Maghrib, base));
+      }
+    }
+    si.textContent=pSub(PRAYERS[0]);
+    ii.textContent=pSub(PRAYERS[4]);
+    paintSrcNotes();
+  }
+  function fmtCountdown(ms){
+    var t=Math.floor(Math.max(0,ms)/1000);
+    var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+    return pad(h)+":"+pad(m)+":"+pad(s);
+  }
+  function updateFasting(){
+    var lab=$("fastCdLabel"), cd=$("fastCd");
+    if(!lab || state.tab!=="ramadan") return;
+    var label="", txt="--:--:--";
+    if(fastIsWorld()){
+      var parts=tzParts(world.tz);
+      var f=parseHM(world.timings.Fajr), m=parseHM(world.timings.Maghrib);
+      if(parts && f && m){
+        var nowSec=(+parts.hour)*3600+(+parts.minute)*60+(+parts.second);
+        var fS=f.mins*60, mS=m.mins*60, rem;
+        if(nowSec<fS){ label=T("untilSehri"); rem=fS-nowSec; }
+        else if(nowSec<mS){ label=T("untilIftar"); rem=mS-nowSec; }
+        else { label=T("untilSehri"); rem=86400-nowSec+fS; }
+        txt=fmtCountdown(rem*1000);
+      }
+    } else if(state.dates && state.dates.length){
+      var now=new Date(), fajr=state.dates[0], magh=state.dates[4], target=null;
+      if(now<fajr){ label=T("untilSehri"); target=fajr; }
+      else if(now<magh){ label=T("untilIftar"); target=magh; }
+      else {
+        label=T("untilSehri");
+        target=(state.tomorrowDates && state.tomorrowDates[0]) || state.tomorrowFajr || null;
+        if(!target){ target=new Date(fajr); target.setDate(target.getDate()+1); fetchTomorrow(); }
+      }
+      if(target) txt=fmtCountdown(target-now);
+    }
+    if(lab.textContent!==label) lab.textContent=label;
+    if(cd.textContent!==txt) cd.textContent=txt;
+  }
+  var ramData=null, ramYear=0, ramLoading=false;
+  function loadRamadan(){
+    var hj=(fastCtxWorld && world.hijriObj && world.hijriObj.year) ? world.hijriObj : state.hijriObj;
+    if(!hj || !hj.year) return;
+    /* the Ramadan to show: this Hijri year's while it is still ahead
+       or being lived (months 1–9), otherwise next year's */
+    var y=(+hj.month<=9) ? +hj.year : +hj.year+1;
+    if(ramData && ramYear===y){ renderRamadan(); return; }
+    try{
+      var raw=localStorage.getItem("pt-ramadan-"+y);
+      if(raw){ var r0=JSON.parse(raw); if(r0 && r0.start && r0.end){ ramData=r0; ramYear=y; renderRamadan(); } }
+    }catch(e){}
+    if(ramLoading) return;
+    ramLoading=true;
+    function h2g(hd){
+      return fetch("https://api.aladhan.com/v1/hToG/"+hd)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(j && j.data && j.data.gregorian){
+            var gp=String(j.data.gregorian.date).split("-");
+            return gp[2]+"-"+gp[1]+"-"+gp[0];
+          }
+          return null;
+        }).catch(function(){ return null; });
+    }
+    Promise.all([h2g("01-09-"+y), h2g("01-10-"+y)]).then(function(res){
+      ramLoading=false;
+      if(!res[0] || !res[1]) return; /* stay quiet — a later visit retries */
+      var sp=res[0].split("-"), ep=res[1].split("-");
+      var startD=new Date(+sp[0], +sp[1]-1, +sp[2]);
+      var shawD=new Date(+ep[0], +ep[1]-1, +ep[2]);
+      var endD=new Date(shawD); endD.setDate(endD.getDate()-1);
+      ramData={ start:res[0],
+        end:endD.getFullYear()+"-"+pad(endD.getMonth()+1)+"-"+pad(endD.getDate()),
+        len:Math.round((shawD-startD)/86400000) };
+      ramYear=y;
+      try{ localStorage.setItem("pt-ramadan-"+y, JSON.stringify(ramData)); }catch(e){}
+      if(state.tab==="ramadan") renderRamadan();
+    }).catch(function(){ ramLoading=false; });
+  }
+  function ramRow(nameKey, iso, hijriTxt){
+    var gp=iso.split("-");
+    var gd=new Date(+gp[0], (+gp[1])-1, +gp[2]);
+    var today=new Date(); today.setHours(0,0,0,0);
+    var days=Math.round((gd-today)/86400000);
+    var when = days<0 ? "" : (days===0 ? T("daysToday") : (days===1 ? T("daysTomorrow") : T("daysIn").replace("{n}", days)));
+    var gname = lang==="ar" ? GREG_MONTHS_AR[+gp[1]-1] : GREG_MONTHS_EN[+gp[1]-1];
+    return '<div class="occ"><div class="on"><b>'+T(nameKey)+'</b><span>'+
+      (+gp[2])+" "+gname+" "+gp[0]+" · "+hijriTxt+"</span></div>"+
+      '<div class="od">'+when+'</div></div>';
+  }
+  function renderRamadan(){
+    var box=$("ramadanBox"); if(!box || !ramData) return;
+    var hname = lang==="ar" ? HIJRI_MONTHS_AR[8] : HIJRI_MONTHS_EN[8];
+    box.innerHTML =
+      ramRow("ramadanBegins", ramData.start, "1 "+hname+" "+ramYear+" AH") +
+      ramRow("ramadanEnds", ramData.end, ramData.len+" "+hname+" "+ramYear+" AH");
   }
 
   /* ---------- World tab ----------
@@ -2522,7 +2735,7 @@ if ('serviceWorker' in navigator) {
     PRAYERS.forEach(function(p){
       html+='<div class="row" id="wrow-'+p.key+'">'+
         '<div class="ic">'+p.icon+'</div>'+
-        '<div class="nm"><b>'+pName(p)+'<span class="badge" id="wbadge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span>'+pSub(p)+'</span></div>'+
+        '<div class="nm"><b><span id="wnm-'+p.key+'">'+pNameD(p, worldFriday)+'</span><span class="badge" id="wbadge-'+p.key+'" style="display:none">'+T("nextBadge")+'</span></b><span id="wnmsub-'+p.key+'">'+pSubD(p, worldFriday)+'</span></div>'+
         '<div class="tm"><span id="wtm-'+p.key+'">--:--</span></div></div>';
     });
     $("wlist").innerHTML=html;
@@ -2803,13 +3016,20 @@ if ('serviceWorker' in navigator) {
     world.hijriObj={day:+d.hijri.day, month:d.hijri.month.number, year:+d.hijri.year};
     $("wHijri").textContent = lang==="ar" ? fmtHijriAr(world.hijriObj)
       : (d.hijri.day+" "+d.hijri.month.en+" "+d.hijri.year+" AH");
+    /* the Friday rule is local to the shown city: the weekday in the
+       city's own data decides, never the visitor's clock */
+    worldFriday = !!(d.gregorian && d.gregorian.weekday && d.gregorian.weekday.en==="Friday");
     PRAYERS.forEach(function(p){
       var hm=parseHM(data.timings[p.key]);
       var el=$("wtm-"+p.key); if(el) el.textContent= hm ? fmt12HM(hm) : "--:--";
+      setText($("wnm-"+p.key), pNameD(p, worldFriday));
+      setText($("wnmsub-"+p.key), pSubD(p, worldFriday));
     });
     paintSrcNotes();
+    paintFasting();
     refreshQiblaView();
     if(state.tab==="dates") loadDates();
+    if(state.tab==="ramadan") loadRamadan();
     updateWorldClock();
   }
   var wClockHtml=null, wNextSig=null;
@@ -2846,7 +3066,7 @@ if ('serviceWorker' in navigator) {
     }
     if(!lastP){ if(!line.hidden) line.hidden=true; wLaSig=""; return; }
     var sig=lastP.key+"|"+lang;
-    if(sig!==wLaSig){ wLaSig=sig; setText($("wLaName"), adhanLabel(lastP)); }
+    if(sig!==wLaSig){ wLaSig=sig; setText($("wLaName"), adhanLabel(lastP, worldFriday)); }
     if(line.hidden) line.hidden=false;
     setText($("wLaElapsed"), fmtElapsed((nowSec-lastSec)*1000));
   }
@@ -2870,13 +3090,13 @@ if ('serviceWorker' in navigator) {
     for(i=0;i<PRAYERS.length;i++){
       if(mins[i]===null || PRAYERS[i].key==="Sunrise") continue;
       var iqS=mins[i]*60+iqamahOffsetMin(PRAYERS[i])*60;
-      if(nowSec>=mins[i]*60 && nowSec<iqS){ live=true; label=pName(PRAYERS[i])+" "+T("iqamah"); txt="in "+fmtRemain((iqS-nowSec)*1000); break; }
+      if(nowSec>=mins[i]*60 && nowSec<iqS){ live=true; label=pNameD(PRAYERS[i], worldFriday)+" "+T("iqamah"); txt="in "+fmtRemain((iqS-nowSec)*1000); break; }
     }
     if(!live){
       var nIdx=-1;
       for(i=0;i<PRAYERS.length;i++){ if(mins[i]!==null && mins[i]*60>nowSec){ nIdx=i; break; } }
       var tIdx=(nIdx===-1)?0:nIdx;
-      if(mins[tIdx]!==null && PRAYERS[tIdx].key==="Sunrise"){ label=pName(PRAYERS[tIdx+1])+" "+T("iqamah"); tIdx=tIdx+1; }
+      if(mins[tIdx]!==null && PRAYERS[tIdx].key==="Sunrise"){ label=pNameD(PRAYERS[tIdx+1], worldFriday)+" "+T("iqamah"); tIdx=tIdx+1; }
       if(mins[tIdx]!==null){
         var iqM=mins[tIdx]+iqamahOffsetMin(PRAYERS[tIdx]);
         var remSec=iqM*60-nowSec; if(remSec<0) remSec+=86400;
@@ -2929,19 +3149,22 @@ if ('serviceWorker' in navigator) {
     state.tab=t;
     if(t==="world") datesCtxWorld=true;
     if(t==="uae") datesCtxWorld=false;
+    if(t==="world") fastCtxWorld=true;
+    if(t==="uae") fastCtxWorld=false;
     /* the segmented tabs are gone (v26) — the drawer items carry the
        current-view highlight now, kept in sync here */
-    var dwIds={uae:"dwUae", world:"dwWorld", monthly:"dwMonthly", qibla:"dwQibla", dates:"dwDates"};
+    var dwIds={uae:"dwUae", world:"dwWorld", monthly:"dwMonthly", qibla:"dwQibla", dates:"dwDates", ramadan:"dwRamadan"};
     for(var dwk in dwIds){ var dwEl=$(dwIds[dwk]); if(dwEl) dwEl.classList.toggle("on", t===dwk); }
     if(t==="uae" || t==="world" || t==="monthly"){
       regionTab=t;
       var rp=$("regionPill");
       if(rp) rp.textContent=T(t==="uae" ? "tabUae" : t==="world" ? "tabWorld" : "tabMonthly");
     }
-    var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates");
+    var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates"), bnR=$("bnRamadan");
     if(bnT){ bnT.classList.toggle("on", t==="uae"); bnT.setAttribute("aria-selected", t==="uae" ? "true" : "false"); }
     if(bnQ){ bnQ.classList.toggle("on", t==="qibla"); bnQ.setAttribute("aria-selected", t==="qibla" ? "true" : "false"); }
     if(bnD){ bnD.classList.toggle("on", t==="dates"); bnD.setAttribute("aria-selected", t==="dates" ? "true" : "false"); }
+    if(bnR){ bnR.classList.toggle("on", t==="ramadan"); bnR.setAttribute("aria-selected", t==="ramadan" ? "true" : "false"); }
     $("uaeHead").hidden = t!=="uae";
     $("worldHead").hidden = t!=="world";
     $("monthHead").hidden = t!=="monthly";
@@ -2950,7 +3173,8 @@ if ('serviceWorker' in navigator) {
     $("monthView").hidden = t!=="monthly";
     $("qiblaView").hidden = t!=="qibla";
     $("datesView").hidden = t!=="dates";
-    $("cityPickerTop").hidden = (t==="world" || t==="qibla" || t==="dates");
+    $("fastView").hidden = t!=="ramadan";
+    $("cityPickerTop").hidden = (t==="world" || t==="qibla" || t==="dates" || t==="ramadan");
     if(t==="world"){
       if(!world.loaded){ world.loaded=true; loadWorld(); }
       updateWorldClock();
@@ -2958,6 +3182,7 @@ if ('serviceWorker' in navigator) {
     if(t==="monthly"){ ensureMonth(from); }
     if(t==="qibla"){ startQiblaView(from); }
     if(t==="dates"){ loadDates(); }
+    if(t==="ramadan"){ paintFasting(); loadRamadan(); updateFasting(); }
   }
 
   /* ---------- Monthly timetable ----------
@@ -3094,7 +3319,7 @@ if ('serviceWorker' in navigator) {
         +'</div><div class="mday-grid">';
       PRAYERS.forEach(function(p){
         var hm=parseHM(d.timings[p.key]);
-        html+='<div class="mp"><span>'+p.en+'</span><b>'+(hm ? fmt12HM(hm) : "--:--")+'</b></div>';
+        html+='<div class="mp"><span>'+((p.key==="Dhuhr" && g.weekday.en==="Friday") ? p.fen : p.en)+'</span><b>'+(hm ? fmt12HM(hm) : "--:--")+'</b></div>';
       });
       html+='</div></div>';
     });
@@ -3669,6 +3894,8 @@ if ('serviceWorker' in navigator) {
     paintToday();
     if(world.lastData) renderWorld(world.lastData);
     paintSrcNotes();
+    paintFasting();
+    if(ramData) renderRamadan();
     refreshQiblaView();
     if(datesRows) renderDates();
     if(window.__salahRemindPaint) window.__salahRemindPaint();
@@ -3707,9 +3934,10 @@ if ('serviceWorker' in navigator) {
   paintThemeSeg();
 
   /* ---------- Bottom navigation (mobile) ---------- */
-  var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates");
+  var bnT=$("bnToday"), bnQ=$("bnQibla"), bnD=$("bnDates"), bnR=$("bnRamadan");
   function scrollTopSmooth(){ window.scrollTo({top:0, behavior:"smooth"}); }
   if(bnT) bnT.addEventListener("click", function(){ setTab("uae"); scrollTopSmooth(); });
+  if(bnR) bnR.addEventListener("click", function(){ setTab("ramadan"); scrollTopSmooth(); });
   if(bnQ) bnQ.addEventListener("click", function(){ setTab("qibla"); scrollTopSmooth(); });
   if(bnD) bnD.addEventListener("click", function(){ setTab("dates"); scrollTopSmooth(); });
 
@@ -3758,10 +3986,11 @@ if ('serviceWorker' in navigator) {
   function dwGo(t){
     return function(){ closeDrawer(false); setTab(t); scrollTopSmooth(); };
   }
-  var dwU=$("dwUae"), dwW=$("dwWorld"), dwM=$("dwMonthly"), dwQ=$("dwQibla"), dwD=$("dwDates");
+  var dwU=$("dwUae"), dwW=$("dwWorld"), dwM=$("dwMonthly"), dwQ=$("dwQibla"), dwD=$("dwDates"), dwR=$("dwRamadan");
   if(dwU) dwU.addEventListener("click", dwGo("uae"));
   if(dwW) dwW.addEventListener("click", dwGo("world"));
   if(dwM) dwM.addEventListener("click", dwGo("monthly"));
+  if(dwR) dwR.addEventListener("click", dwGo("ramadan"));
   if(dwQ) dwQ.addEventListener("click", dwGo("qibla"));
   if(dwD) dwD.addEventListener("click", dwGo("dates"));
 
