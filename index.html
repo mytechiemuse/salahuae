@@ -499,6 +499,15 @@
   .fast-cd span{display:block;font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
   .fastcard .ref{margin-top:12px;text-align:center;font-size:.8rem;color:var(--ink-dim);line-height:1.5}
   .fastcard .occ:first-child{margin-top:10px}
+  /* "Ramadan Coming" hero (v42) — shown on top of the Ramadan view
+     only while the expected Ramadan is still ahead */
+  .ram-coming{text-align:center}
+  .ram-moon{display:flex;justify-content:center;color:var(--gold-text)}
+  body:not(.dark) .ram-moon{color:#7E5C07}
+  .ram-moon svg{width:54px;height:54px}
+  .ram-coming-title{font-size:1.7rem;font-weight:800;line-height:1.2;margin-top:10px;color:var(--gold-text)}
+  body:not(.dark) .ram-coming-title{color:#7E5C07}
+  .ram-coming-line{margin-top:8px;font-size:1.02rem;font-weight:600;line-height:1.5}
   /* ---------- Qibla ---------- */
   .qibla{
     margin:18px auto 0;max-width:520px;background:var(--card);border:1px solid var(--card-line);
@@ -1257,6 +1266,12 @@ if ('serviceWorker' in navigator) {
   </div><!-- /datesView -->
 
   <div id="fastView" hidden>
+    <section class="fastcard ram-coming" id="ramComing" hidden>
+      <div class="ram-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+      <div class="ram-coming-title" data-i18n="ramadanComing">Ramadan Coming</div>
+      <div class="ram-coming-line" id="ramComingLine"></div>
+      <div class="ref" data-i18n="datesNote">Expected dates — subject to moon sighting and official UAE announcement.</div>
+    </section>
     <section class="fastcard">
       <div class="label" data-i18n="bnRamadan">Ramadan</div>
       <div class="fast-place" id="fastPlace"></div>
@@ -1530,6 +1545,7 @@ if ('serviceWorker' in navigator) {
       untilSehri:"Until Sehri", untilIftar:"Until Iftar",
       ramadanDates:"Ramadan dates",
       ramadanBegins:"Ramadan begins", ramadanEnds:"Ramadan ends",
+      ramadanComing:"Ramadan Coming", expBegin:"Expected to begin {date} · {when}",
       yourLocation:"your location",
       qiblaDist:"Distance to Makkah · {km} km",
       enableCompass:"Enable compass",
@@ -1584,6 +1600,7 @@ if ('serviceWorker' in navigator) {
       untilSehri:"المتبقي على السحور", untilIftar:"المتبقي على الإفطار",
       ramadanDates:"تواريخ رمضان",
       ramadanBegins:"بداية رمضان", ramadanEnds:"نهاية رمضان",
+      ramadanComing:"رمضان قادم", expBegin:"من المتوقع أن يبدأ في {date} · {when}",
       yourLocation:"موقعك",
       qiblaDist:"المسافة إلى مكة · {km} كم",
       enableCompass:"تفعيل البوصلة",
@@ -2306,6 +2323,7 @@ if ('serviceWorker' in navigator) {
     si.textContent=pSub(PRAYERS[0]);
     ii.textContent=pSub(PRAYERS[4]);
     paintSrcNotes();
+    paintRamadanHero();
   }
   function fmtCountdown(ms){
     var t=Math.floor(Math.max(0,ms)/1000);
@@ -2398,6 +2416,43 @@ if ('serviceWorker' in navigator) {
     box.innerHTML =
       ramRow("ramadanBegins", ramData.start, "1 "+hname+" "+ramYear+" AH") +
       ramRow("ramadanEnds", ramData.end, ramData.len+" "+hname+" "+ramYear+" AH");
+    paintRamadanHero();
+  }
+  /* ---------- "Ramadan Coming" hero (v42) ----------
+     Outside Ramadan the view opens with a coming hero built from the
+     SAME expected begin date as the dates section below (ramData,
+     hToG-derived, moon-sighting note attached). "Today" is read in
+     the displayed place — the world city's own timezone when the
+     fasting view follows a world place, the device's day otherwise —
+     so the hero and the countdown never disagree about the day.
+     Inside the expected window (start..end) the hero hides and the
+     view is exactly v41. */
+  function fastTodayISO(){
+    if(fastCtxWorld && world.tz){
+      var p=tzParts(world.tz);
+      if(p && p.year) return p.year+"-"+pad(+p.month)+"-"+pad(+p.day);
+    }
+    var n=new Date();
+    return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate());
+  }
+  function paintRamadanHero(){
+    var hero=$("ramComing"), line=$("ramComingLine");
+    if(!hero || !line) return;
+    var show=false;
+    if(ramData && ramData.start){
+      var iso=fastTodayISO();
+      if(iso < ramData.start){
+        var gp=ramData.start.split("-"), tp=iso.split("-");
+        var gd=new Date(+gp[0], (+gp[1])-1, +gp[2]);
+        var td=new Date(+tp[0], (+tp[1])-1, +tp[2]);
+        var days=Math.round((gd-td)/86400000);
+        var when = days<=0 ? T("daysToday") : (days===1 ? T("daysTomorrow") : T("daysIn").replace("{n}", days));
+        var gname = lang==="ar" ? GREG_MONTHS_AR[+gp[1]-1] : GREG_MONTHS_EN[+gp[1]-1];
+        line.textContent=T("expBegin").replace("{date}", (+gp[2])+" "+gname+" "+gp[0]).replace("{when}", when);
+        show=true;
+      }
+    }
+    hero.hidden=!show;
   }
 
   /* ---------- World tab ----------
