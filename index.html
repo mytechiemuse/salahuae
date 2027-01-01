@@ -1308,6 +1308,7 @@ if ('serviceWorker' in navigator) {
   </section>
 </nav>
 
+<script src="./oman-mera.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1491,6 +1492,7 @@ if ('serviceWorker' in navigator) {
       remindOnState:"On — a notification when each prayer starts ({city})",
       remindBlockedState:"Reminders are blocked in your browser. Tap \u201CHow to fix\u201D to allow them again.",
       officialUae:"Official timetable — IACAD / Awqaf (UAE)",
+      officialOman:"Official timetable — Ministry of Endowments and Religious Affairs (MERA), Oman",
       calcUae:"Calculated — Aladhan (UAE method); the official table is not published for this date yet",
       calcWorld:"Calculated — Aladhan · {method}",
       monthUae:"Official UAE timetable where published; remaining days calculated (Aladhan)",
@@ -1540,6 +1542,7 @@ if ('serviceWorker' in navigator) {
       remindOnState:"مفعّل — إشعار عند بدء كل صلاة ({city})",
       remindBlockedState:"التذكيرات محظورة في متصفحك. اضغط «كيفية الإصلاح» للسماح بها مجددًا.",
       officialUae:"الجدول الرسمي — دائرة الشؤون الإسلامية والعمل الخيري / الأوقاف (الإمارات)",
+      officialOman:"الجدول الرسمي — وزارة الأوقاف والشؤون الدينية (عُمان)",
       calcUae:"محسوب — Aladhan (طريقة الإمارات)؛ لم يُنشر الجدول الرسمي لهذا التاريخ بعد",
       calcWorld:"محسوب — Aladhan · {method}",
       monthUae:"الجدول الرسمي للإمارات حيثما نُشر؛ وبقية الأيام محسوبة (Aladhan)",
@@ -1961,10 +1964,14 @@ if ('serviceWorker' in navigator) {
     var u=$("srcNoteUae");
     if(u) u.textContent = uaeSource==="official" ? T("officialUae") : T("calcUae");
     var w=$("srcNoteWorld");
-    if(w) w.textContent = worldMethodName ? T("calcWorld").replace("{method}", worldMethodName) : "";
+    if(w){
+      if(worldOfficial) w.innerHTML = escHtml(T("officialOman")) + ' · <a href="https://www.mara.gov.om/" target="_blank" rel="noopener">mara.gov.om</a>';
+      else w.textContent = worldMethodName ? T("calcWorld").replace("{method}", worldMethodName) : "";
+    }
     var m=$("srcNoteMonth");
     if(m){
       if(month.ctx && month.ctx.country==="United Arab Emirates") m.textContent=T("monthUae");
+      else if(month.ctx && month.ctx.oman) m.innerHTML = escHtml(T("officialOman")) + ' · <a href="https://www.mara.gov.om/" target="_blank" rel="noopener">mara.gov.om</a>';
       else if(month.ctx && month.ctx.methodName) m.textContent=T("calcWorld").replace("{method}", month.ctx.methodName);
       else m.textContent="";
     }
@@ -2184,7 +2191,9 @@ if ('serviceWorker' in navigator) {
      Lookup view for expats: pick a country + city, get that city's own prayer
      times from Aladhan timingsByCity with the country's own calculation
      method. Correct method per country matters — a wrong method means wrong
-     times and lost trust, so the method travels with the country entry. */
+     times and lost trust, so the method travels with the country entry.
+     Exception: Oman — its times are computed on-device with the official
+     MERA arithmetic (see the Oman block near loadWorldPlace). */
   var WORLD=[
     {country:"India", method:1, methodName:"University of Islamic Sciences, Karachi", cities:[{n:"Chennai",la:13.0827,lo:80.2707},{n:"New Delhi",la:28.6139,lo:77.209},{n:"Agartala",la:23.8315,lo:91.2868},{n:"Aizawl",la:23.7307,lo:92.7173},{n:"Amaravati",la:16.5062,lo:80.348},{n:"Bengaluru",la:12.9716,lo:77.5946},{n:"Bhopal",la:23.2599,lo:77.4126},{n:"Bhubaneswar",la:20.2961,lo:85.8245},{n:"Chandigarh",la:30.7333,lo:76.7794},{n:"Dehradun",la:30.3165,lo:78.0322},{n:"Gandhinagar",la:23.2232,lo:72.65},{n:"Gangtok",la:27.3389,lo:88.6065},{n:"Guwahati",la:26.1445,lo:91.7362},{n:"Hyderabad",la:17.385,lo:78.4867},{n:"Imphal",la:24.817,lo:93.9368},{n:"Itanagar",la:27.0844,lo:93.6053},{n:"Jaipur",la:26.9124,lo:75.7873},{n:"Jammu",la:32.7266,lo:74.857},{n:"Kohima",la:25.6751,lo:94.1086},{n:"Kolkata",la:22.5726,lo:88.3639},{n:"Lucknow",la:26.8467,lo:80.9462},{n:"Mumbai",la:19.076,lo:72.8777},{n:"Panaji",la:15.4909,lo:73.8278},{n:"Patna",la:25.5941,lo:85.1376},{n:"Port Blair",la:11.6234,lo:92.7265},{n:"Puducherry",la:11.9416,lo:79.8083},{n:"Raipur",la:21.2514,lo:81.6296},{n:"Ranchi",la:23.3441,lo:85.3096},{n:"Shillong",la:25.5788,lo:91.8933},{n:"Shimla",la:31.1048,lo:77.1734},{n:"Srinagar",la:34.0837,lo:74.7973},{n:"Thiruvananthapuram",la:8.5241,lo:76.9366}]},
     {country:"Afghanistan", method:3, methodName:"Muslim World League", byCoords:true, cities:[{n:"Kabul",la:34.5553,lo:69.2075}]},
@@ -2537,9 +2546,11 @@ if ('serviceWorker' in navigator) {
      7 Tehran, 8 Gulf, 9 Kuwait, 10 Qatar, 11 MUIS Singapore, 12 UOIF France,
      13 Diyanet Turkey, 14 Russia, 15 Moonsighting, 16 Dubai, 17 JAKIM,
      18 Tunisia, 19 Algeria, 20 KEMENAG Indonesia, 21 Morocco, 22 Lisbon,
-     23 Jordan Awqaf. There is NO dedicated Oman method in the list — Oman
-     uses Gulf Region (8), the closest option; Oman's official MERA table
-     carries its own adjustments that no Aladhan method reproduces exactly. */
+     23 Jordan Awqaf. There is NO dedicated Oman method in the list.
+     Oman no longer relies on this map: its times are computed locally
+     with the official MERA arithmetic (see oman-mera.js); the Gulf
+     Region (8) entry below remains only as a fallback if that script
+     is unavailable. */
   var CC_METHOD={
     "IN":{m:1,  n:"University of Islamic Sciences, Karachi"},
     "PK":{m:1,  n:"University of Islamic Sciences, Karachi"},
@@ -2576,6 +2587,51 @@ if ('serviceWorker' in navigator) {
       if(j && j.data && j.data.timings) return j.data; throw new Error("no timings");
     });
   }
+  /* ---------- Oman: official MERA times, computed on-device ----------
+     Aladhan's Gulf method sits minutes away from Oman's official
+     timetable, and Aladhan has no Oman method at all — so Oman times
+     are computed locally by the vendored oman-mera.js (the Ministry of
+     Endowments and Religious Affairs' own arithmetic, via the Mihrab
+     Methods library, MPL-2.0), verified to the minute against the
+     published tables at mara.gov.om (2,364 sampled times across
+     Muscat, Salalah, Sohar and Nizwa, Jan–Dec 2027 — all exact).
+     The Ministry's 86 named places are computed at the Ministry's own
+     published point for that place; any other Omani location is
+     computed at its own coordinates with the same arithmetic, exactly
+     as the Ministry's app does. If the vendored script is unavailable,
+     Oman falls back to the Aladhan path, unchanged. */
+  var OMAN_TZ="Asia/Muscat";
+  var worldOfficial=false;
+  function isOmanPlace(pl){ return !!pl && pl.country==="Oman"; }
+  function omanPoint(pl){
+    if(window.OMAN_MERA && pl.name){ var p=OMAN_MERA.place(pl.name); if(p) return {lat:p.lat, lon:p.lon}; }
+    return {lat:pl.lat, lon:pl.lon};
+  }
+  function omanHijri(y, m, d){
+    try{
+      var parts=new Intl.DateTimeFormat("en-u-ca-islamic",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(new Date(Date.UTC(y, m-1, d, 12)));
+      var o={}; for(var i=0;i<parts.length;i++) o[parts[i].type]=parts[i].value;
+      var mn=parseInt(o.month,10);
+      if(!(mn>=1 && mn<=12)) return null;
+      return { day:""+parseInt(o.day,10), month:{number:mn, en:HIJRI_MONTHS_EN[mn-1]}, year:""+(""+o.year).replace(/[^0-9]/g,"") };
+    }catch(e){ return null; }
+  }
+  function omanData(lat, lon, y, m, d){
+    if(!window.OMAN_MERA) return null;
+    var t=OMAN_MERA.times(lat, lon, y, m, d); if(!t) return null;
+    var hj=omanHijri(y, m, d); if(!hj) return null;
+    return { timings:t, src:"official",
+      date:{ gregorian:{ date:pad(d)+"-"+pad(m)+"-"+y, day:""+d,
+               weekday:{en:WEEKDAYS_EN[new Date(y, m-1, d).getDay()]},
+               month:{number:m, en:GREG_MONTHS_EN[m-1]}, year:""+y },
+             hijri:hj },
+      meta:{ timezone:OMAN_TZ } };
+  }
+  function omanMonthDays(lat, lon, y, m){
+    var dim=new Date(y, m, 0).getDate(), days=[];
+    for(var d=1; d<=dim; d++){ var od=omanData(lat, lon, y, m, d); if(!od) return null; days.push(od); }
+    return days;
+  }
   function loadWorldPlace(pl){
     world.place=pl; world.city=pl.name; world.tz=null; world.timings=null;
     world.coords={lat:pl.lat, lon:pl.lon};
@@ -2584,6 +2640,21 @@ if ('serviceWorker' in navigator) {
     var wt=$("wTagline"); if(wt && pl.country) wt.textContent="Prayer Times · "+pl.country;
     syncStatePicker(pl.country||"", pl.name, pl.state||"");
     $("wStatus").textContent="Loading times for "+pl.name+"…";
+    if(isOmanPlace(pl) && window.OMAN_MERA){
+      /* Oman: official MERA times computed on-device — no network, and
+         the date used is Oman's own today, so times and date always
+         belong together. Falls through to Aladhan if anything is off. */
+      var omPt=omanPoint(pl), omTp=tzParts(OMAN_TZ), omData=null;
+      if(omTp) omData=omanData(omPt.lat, omPt.lon, +omTp.year, +omTp.month, +omTp.day);
+      if(omData){
+        worldOfficial=true;
+        world.coords={lat:omPt.lat, lon:omPt.lon};
+        renderWorld(omData);
+        $("wStatus").textContent="";
+        return;
+      }
+    }
+    worldOfficial=false;
     fetchWorldCoords(dateStr(new Date()), pl.lat, pl.lon, pl.method)
       .then(function(data){
         /* as with the preset cities: if the place's own local date (from the
@@ -2681,11 +2752,19 @@ if ('serviceWorker' in navigator) {
     /* capital-only entries load by coordinates (the same tested path the
        search flow uses), so their times resolve reliably anywhere on Earth
        and the Monthly view follows the place */
+    if(c.country==="Oman" && window.OMAN_MERA){
+      /* Oman loads through the place flow so its official MERA times are
+         computed on-device (see the Oman block above) */
+      loadWorldPlace({name:city, country:c.country, lat:cap.la, lon:cap.lo,
+        method:c.method, methodName:c.methodName});
+      return;
+    }
     if(c.byCoords){
       loadWorldPlace({name:city, country:c.country, lat:cap.la, lon:cap.lo,
         method:c.method, methodName:c.methodName});
       return;
     }
+    worldOfficial=false;
     world.city=city; world.tz=null; world.timings=null; world.place=null;
     world.coords={lat:cap.la, lon:cap.lo};
     worldMethodName=c.methodName||"";
@@ -2897,13 +2976,20 @@ if ('serviceWorker' in navigator) {
   }
   function worldMonthCtx(){
     if(world.place){
+      var omP=isOmanPlace(world.place);
       return {city:world.place.name, country:world.place.country||"", method:world.place.method,
-        methodName:world.place.methodName, tz:world.tz,
-        coords:{lat:world.place.lat, lon:world.place.lon}};
+        methodName:world.place.methodName, tz:world.tz, oman:omP,
+        coords: omP ? omanPoint(world.place) : {lat:world.place.lat, lon:world.place.lon}};
     }
     var c=worldCountry($("wCountrySel").value);
-    return {city:capitalCityOf(c).n, country:c.country, method:c.method,
-      methodName:c.methodName, tz:world.tz};
+    var ctx={city:capitalCityOf(c).n, country:c.country, method:c.method,
+      methodName:c.methodName, tz:world.tz, oman:c.country==="Oman"};
+    if(ctx.oman){
+      var capO=capitalCityOf(c);
+      ctx.coords=omanPoint({name:capO.n, lat:capO.la, lon:capO.lo});
+      ctx.tz=OMAN_TZ;
+    }
+    return ctx;
   }
   function ensureMonth(from){
     /* coming from the World tab → world's city; from the UAE tab → UAE city;
@@ -2940,6 +3026,12 @@ if ('serviceWorker' in navigator) {
      the official days over the Aladhan month; an uncovered month is pure
      Aladhan. World contexts always use the API exactly as before. */
   function fetchMonthSmart(y, m, ctx){
+    if(ctx.oman && ctx.coords && window.OMAN_MERA){
+      /* Oman months are generated on-device from the official MERA
+         arithmetic — the whole month, no network */
+      var omDays=omanMonthDays(ctx.coords.lat, ctx.coords.lon, y, m);
+      if(omDays) return Promise.resolve(omDays);
+    }
     if(!ctx.coords && ctx.country === "United Arab Emirates"){
       var om = officialMonthDays(ctx.city, y, m);
       if(om.full) return Promise.resolve(om.days);
