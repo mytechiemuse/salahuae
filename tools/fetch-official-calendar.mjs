@@ -24,11 +24,32 @@
  *     umm-al-quwain-city. The athkarapp FUJAIRAH page is Fujairah CITY,
  *     which does NOT match the official Khor Fakkan table we embed
  *     (verified 2026-12-30) — it is never fetched.
+ *   - REFEREE ONLY (never a source of rows): invest-emirates.ae city
+ *     pages, whose tables state their source as the General Authority
+ *     of Islamic Affairs, Endowments and Zakat (Awqaf):
+ *       https://invest-emirates.ae/living-in-the-uae/prayer-times-<city>
+ *     Dedicated pages exist only for Dubai and Abu Dhabi (verified
+ *     2027-01-02; the parser reproduces the referee tables saved during
+ *     the manual January 2027 resolution EXACTLY, all 31 days x 6
+ *     times for both cities). The referee is fetched LAZILY, only when
+ *     a disagreement on an unfilled day needs settling, and only for
+ *     that city. Its rows are never embedded directly — it can only
+ *     pick a winner between the two trusted sources above.
  *
  * Rules (fail-safe — on ANY validation failure the script exits non-zero
  * and writes NOTHING):
  *   - A day is embedded only when its six times come from a source above
- *     and, where both sources cover the day, they agree EXACTLY.
+ *     and, where both sources cover the day, they agree EXACTLY — or the
+ *     disagreement is settled by the referee: on an unfilled day where
+ *     quranmajeed and athkarapp disagree, the referee's row for that day
+ *     is consulted, and a winner is accepted ONLY when the referee's six
+ *     times exactly equal one side's six times (the decision is logged
+ *     as a warning). If the referee is unavailable, does not cover the
+ *     city/day, or matches neither side, the run aborts exactly as it
+ *     did before the referee existed — the referee changes nothing
+ *     else: embedded rows are still never overwritten, the
+ *     source-vs-embedded abort still stands, and disagreements on
+ *     already-embedded days stay warning-only.
  *   - Any source value that disagrees with an already-embedded row for
  *     the same day aborts the whole run (possible source misprint — a
  *     human must look; quranmajeed once misprinted Abu Dhabi Asr by
@@ -72,6 +93,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; SalahOfficialCalendarRobot/
 const CITIES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain'];
 const QM_SLUG = { 'Dubai': 'dubai', 'Abu Dhabi': 'abu-dhabi', 'Ajman': 'ajman', 'Ras Al Khaimah': 'ras-al-khaimah', 'Fujairah': 'fujairah', 'Umm Al Quwain': 'umm-al-quwain-city' }; // no Sharjah — calculated there
 const AK_SLUG = { 'Dubai': 'dubai', 'Abu Dhabi': 'abu-dhabi', 'Sharjah': 'sharjah', 'Ajman': 'ajman', 'Ras Al Khaimah': 'ras-al-khaimah', 'Umm Al Quwain': 'umm-al-quwain-city' }; // no Fujairah — wrong table there
+const IE_SLUG = { 'Dubai': 'prayer-times-dubai', 'Abu Dhabi': 'prayer-times-abu-dhabi' }; // referee only — invest-emirates has dedicated pages for these two cities only (verified 2027-01-02)
 
 const HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabi al-awwal', 'Rabi al-thani', 'Jumada al-ula', 'Jumada al-akhirah', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
 function hijriMonthNum(name) {
@@ -146,6 +168,33 @@ function parseAthkar(html) {
     const times = p[4].split(',');
     if (times.length !== 6 || times.some(t => !/^\d{2}:\d{2}$/.test(t))) return null;
     out.set(dkey(Number(p[3]), Number(p[2]), Number(p[1])), times);
+  }
+  return out.size ? out : null;
+}
+
+/* invest-emirates (REFEREE ONLY) month table -> Map<'YYYY-MM-DD', [6 x 'HH:MM']>.
+   Rows are machine-readable: <tr data-day="YYYY-MM-DD"> with six
+   <td data-time="0..5">12h times</td>. Any malformed row, out-of-order
+   data-time, or conflicting duplicate day makes the whole table
+   unusable (null) — a referee that cannot be parsed exactly settles
+   nothing. Verified 2027-01-02: reproduces the saved January 2027
+   referee tables for Abu Dhabi and Dubai EXACTLY (31 days x 6 times). */
+function parseInvestEmirates(html) {
+  const out = new Map();
+  const rowRe = /<tr data-day="(\d{4}-\d{2}-\d{2})"[^>]*>([\s\S]*?)<\/tr>/g;
+  let m;
+  while ((m = rowRe.exec(html)) !== null) {
+    const tds = [...m[2].matchAll(/<td data-time="(\d)">([^<]*)<\/td>/g)];
+    if (tds.length !== 6) return null;
+    const times = [];
+    for (let i = 0; i < 6; i++) {
+      if (Number(tds[i][1]) !== i) return null;
+      const v = to24(tds[i][2]);
+      if (!v) return null;
+      times.push(v);
+    }
+    if (out.has(m[1]) && JSON.stringify(out.get(m[1])) !== JSON.stringify(times)) return null;
+    out.set(m[1], times);
   }
   return out.size ? out : null;
 }
@@ -296,6 +345,30 @@ async function main() {
   }
   console.log('Hijri anchors: ' + anchors.size + ' (embedded + ' + srcAnchors.length + ' source anchor(s) today)');
 
+  /* ---- referee (invest-emirates, Awqaf-sourced) — lazy, dispute-only ----
+     Fetched per city ONLY when a disagreement on an unfilled day needs
+     settling. Returns 'quranmajeed' or 'athkarapp' when the referee's
+     six times exactly equal that side's six times; otherwise null
+     (referee unavailable, city/day not covered, or matches neither
+     side) and the caller aborts exactly as before. */
+  const ieCache = {}; // city -> Map<date, times> | null (null = unavailable/unparseable)
+  async function settleByReferee(city, dk, q, a) {
+    if (!IE_SLUG[city]) return null;
+    if (!(city in ieCache)) {
+      ieCache[city] = null;
+      try {
+        const h = await fetchText('https://invest-emirates.ae/living-in-the-uae/' + IE_SLUG[city]);
+        ieCache[city] = parseInvestEmirates(h);
+        console.log('  referee (invest-emirates) ' + city + ': ' + (ieCache[city] ? ieCache[city].size + ' day(s) loaded — consulted for a dispute' : 'month table not parseable — settles nothing'));
+      } catch (e) { console.log('  referee (invest-emirates) ' + city + ': fetch failed (' + e.message + ') — settles nothing'); }
+    }
+    const r = ieCache[city] ? ieCache[city].get(dk) : undefined;
+    if (!r) return null;
+    if (JSON.stringify(r) === JSON.stringify(q)) return 'quranmajeed';
+    if (JSON.stringify(r) === JSON.stringify(a)) return 'athkarapp';
+    return null;
+  }
+
   /* ---- merge + validate ---- */
   const lastDayNeeded = parseKey(months[months.length - 1] + '-' + daysInMonth(...months[months.length - 1].split('-').map(Number)));
   const hijriExt = extendHijri(anchors, lastDayNeeded);
@@ -326,18 +399,33 @@ async function main() {
         const q = qm[city] ? qm[city].get(dk) : undefined;
         const a = ak[city] ? ak[city].get(dk) : undefined;
         const emb0 = existing[d - 1];
+        let src = null;
         if (q && a && JSON.stringify(q) !== JSON.stringify(a)) {
-          /* For a day we would newly embed there is no referee — a
-             disagreement aborts the run. For an already-embedded day the
-             embedded row is the referee: the disagreement is reported
-             (found live 2026-12-30: athkarapp Abu Dhabi Asr runs 1 min
-             later than quranmajeed/embedded on some days) and the source
-             matching the embedded row is used for overlap purposes. */
-          if (!emb0)
-            fail(city + ' ' + dk + ': quranmajeed (' + q.join(' ') + ') and athkarapp (' + a.join(' ') + ') DISAGREE on an unfilled day — refusing to choose.');
-          warnings.push(city + ' ' + dk + ': sources disagree (quranmajeed ' + q.join(' ') + ' vs athkarapp ' + a.join(' ') + '); embedded row kept as referee.');
+          /* For an already-embedded day the embedded row is the referee:
+             the disagreement is reported (found live 2026-12-30:
+             athkarapp Abu Dhabi Asr runs 1 min later than
+             quranmajeed/embedded on some days) and the source matching
+             the embedded row is used for overlap purposes. For a day we
+             would newly embed, the invest-emirates (Awqaf) referee is
+             consulted: it settles the dispute ONLY by matching one
+             side's six times exactly (added 2027-01-02, after
+             quranmajeed's January tables proved to carry +1-minute
+             misprints against both athkarapp and the Awqaf table). If
+             it cannot settle the dispute, the run aborts, exactly as
+             it did before the referee existed. */
+          if (!emb0) {
+            const winner = await settleByReferee(city, dk, q, a);
+            if (!winner)
+              fail(city + ' ' + dk + ': quranmajeed (' + q.join(' ') + ') and athkarapp (' + a.join(' ') + ') DISAGREE on an unfilled day, and the referee (invest-emirates/Awqaf) could not settle it — refusing to choose.');
+            src = winner === 'quranmajeed' ? q : a;
+            const note = city + ' ' + dk + ': REFEREE (invest-emirates/Awqaf) settled a source disagreement — quranmajeed (' + q.join(' ') + ') vs athkarapp (' + a.join(' ') + '); referee matches ' + winner + ' exactly, so the ' + winner + ' row is used.';
+            warnings.push(note);
+            console.log('  ' + note);
+          } else {
+            warnings.push(city + ' ' + dk + ': sources disagree (quranmajeed ' + q.join(' ') + ' vs athkarapp ' + a.join(' ') + '); embedded row kept as referee.');
+          }
         }
-        let src = q || a;
+        if (!src) src = q || a;
         const emb = existing[d - 1];
         if (emb && q && a && JSON.stringify(q) !== JSON.stringify(emb) && JSON.stringify(a) === JSON.stringify(emb)) src = a;
         if (emb && src && JSON.stringify(emb) !== JSON.stringify(src)) {
